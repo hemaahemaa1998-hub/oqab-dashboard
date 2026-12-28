@@ -11,6 +11,8 @@ button{padding:11px 16px;border:0;border-radius:10px;background:#1e293b;color:#f
 button.active{background:#22c55e;color:#000;font-weight:bold}
 main{padding:16px;max-width:1100px;margin:auto}.page{display:none}.page.active{display:block}
 .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.grid b{font-size:24px;color:#22c55e;display:block}
 input{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box}
 table{width:100%;border-collapse:collapse;background:#1e293b}th,td{padding:10px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
 th{background:#020617;color:#22c55e}h2{color:#facc15}
@@ -24,61 +26,104 @@ th{background:#020617;color:#22c55e}h2{color:#facc15}
 <button onclick="openPage('store',this)">🏭 المخازن</button>
 </nav>
 <main>
-<section id="home" class="page active"><h2>الرئيسية</h2><div class="card" id="summary">اختار قسم من فوق.</div></section>
-<section id="ops" class="page"></section><section id="acc" class="page"></section>
-<section id="hr" class="page"></section><section id="store" class="page"></section>
+<section id="home" class="page active"><h2>تحليل الرواتب</h2><div class="grid" id="summary"></div></section>
+<section id="ops" class="page"></section>
+<section id="acc" class="page">
+<h2>💰 المحاسبة - مربوطة بأسماء المناديب</h2>
+<div class="card"><input id="q" placeholder="ابحث بالاسم أو الآي دي..." oninput="drawAcc()"><p id="accMsg"></p></div>
+<div style="overflow:auto"><table id="accTable"></table></div>
+</section>
+<section id="hr" class="page"></section>
+<section id="store" class="page"></section>
 </main>
 <script>
-const sections={
- ops:{title:'🚚 التشغيل',sheet:'التشغيل'},
- acc:{title:'💰 المحاسبة',sheet:'المحاسبة'},
- hr:{title:'👥 الموارد البشرية',sheet:'الموارد البشرية'},
- store:{title:'🏭 المخازن',sheet:'المخازن'}
-};
-let allData={},search={};
-for(let id in sections){
- document.getElementById(id).innerHTML=`<h2>${sections[id].title}</h2>
- <div class="card"><input placeholder="ابحث..." oninput="search['${id}']=this.value;draw('${id}')">
- <p id="msg-${id}"></p></div>
+const names={ops:'التشغيل',acc:'المحاسبة',hr:'الموارد البشرية',store:'المخازن'};
+let data={},joined=[];
+['ops','hr','store'].forEach(id=>{
+ document.getElementById(id).innerHTML=`<h2>${names[id]}</h2>
+ <div class="card"><p id="msg-${id}"></p></div>
  <div style="overflow:auto"><table id="table-${id}"></table></div>`;
-}
+});
 function openPage(id,btn){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
  document.getElementById(id).classList.add('active');btn.classList.add('active');
 }
+function col(head,words,fallback){
+ let i=head.findIndex(h=>words.some(w=>String(h).includes(w)));
+ return i>=0?i:fallback;
+}
+function num(v){return parseFloat(String(v).replace(/[^0-9.-]/g,''))||0}
+function fmt(n){return n.toLocaleString('en-US')}
 async function load(){
  try{
   let res=await fetch('data.xlsx?t='+Date.now());
   if(!res.ok)throw 0;
-  let wb=XLSX.read(await res.arrayBuffer(),{type:'array'});
-  let i=0;
-  for(let id in sections){
-   let name=wb.SheetNames.includes(sections[id].sheet)?sections[id].sheet:wb.SheetNames[i];
-   allData[id]=name?XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''}):[];
-   i++;draw(id);
+  let wb=XLSX.read(await res.arrayBuffer(),{type:'array',cellDates:true});
+  for(let id in names){
+   let name=wb.SheetNames.includes(names[id])?names[id]:null;
+   data[id]=name?XLSX.utils.sheet_to_json(wb.Sheets[name],
+    {header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'}):[];
   }
+  buildJoin();
+  ['ops','hr','store'].forEach(drawSimple);
   document.getElementById('status').textContent='محدث للجميع من data.xlsx ✅';
-  document.getElementById('summary').innerHTML=Object.keys(sections).map(id=>
-   sections[id].title+': '+Math.max((allData[id].length||1)-1,0)+' صف').join('<br>');
  }catch(e){
   document.getElementById('status').textContent='لسه مفيش ملف data.xlsx مرفوع';
-  for(let id in sections){allData[id]=[];draw(id)}
  }
 }
-function draw(id){
- let data=allData[id]||[],q=search[id]||'';
- if(!data.length){
-  document.getElementById('msg-'+id).textContent='الشيت ده فاضي أو مش موجود في data.xlsx';
-  document.getElementById('table-'+id).innerHTML='';return;
- }
- document.getElementById('msg-'+id).textContent='عدد الصفوف: '+(data.length-1)+' ✅';
- let html='<tr>'+data[0].map(c=>`<th>${c}</th>`).join('')+'</tr>';
- data.forEach((r,i)=>{
-  if(i==0||!JSON.stringify(r).includes(q))return;
-  html+='<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>';
+function buildJoin(){
+ let hr=data.hr||[],acc=data.acc||[];
+ if(hr.length<2||acc.length<2){joined=[];drawAcc();return}
+ let hId=col(hr[0],['اي دي','آي دي','ID','id','كود'],0);
+ let hName=col(hr[0],['اسم','الاسم'],1);
+ let hIqama=col(hr[0],['اقامة','إقامة'],2);
+ let people={};
+ hr.slice(1).forEach(r=>people[String(r[hId]).trim()]={name:r[hName],iqama:r[hIqama]});
+ let aId=col(acc[0],['اي دي','آي دي','ID','id','كود'],0);
+ let aSalary=col(acc[0],['راتب'],1);
+ let aDeduct=col(acc[0],['خصم'],2);
+ let aBonus=col(acc[0],['حافز','مكاف'],3);
+ let totals={};
+ acc.slice(1).filter(r=>r[aId]!=='').forEach(r=>{
+  let id=String(r[aId]).trim();
+  if(!totals[id])totals[id]={id,name:people[id]?.name||'غير موجود في الموارد البشرية',
+   iqama:people[id]?.iqama||'',salary:0,deduct:0,bonus:0,count:0};
+  totals[id].salary+=num(r[aSalary]);
+  totals[id].deduct+=num(r[aDeduct]);
+  totals[id].bonus+=num(r[aBonus]);
+  totals[id].count++;
  });
- document.getElementById('table-'+id).innerHTML=html;
+ joined=Object.values(totals).map(x=>({...x,net:x.salary-x.deduct+x.bonus}))
+  .sort((a,b)=>b.net-a.net);
+ drawAcc();drawSummary();
+}
+function drawSummary(){
+ let t=joined.reduce((s,x)=>({salary:s.salary+x.salary,deduct:s.deduct+x.deduct,
+  bonus:s.bonus+x.bonus,net:s.net+x.net}),{salary:0,deduct:0,bonus:0,net:0});
+ document.getElementById('summary').innerHTML=`
+ <div class="card">المناديب<b>${joined.length}</b></div>
+ <div class="card">إجمالي الرواتب<b>${fmt(t.salary)}</b></div>
+ <div class="card">إجمالي الخصم<b>${fmt(t.deduct)}</b></div>
+ <div class="card">إجمالي الحافز<b>${fmt(t.bonus)}</b></div>
+ <div class="card">إجمالي الصافي<b>${fmt(t.net)}</b></div>`;
+}
+function drawAcc(){
+ let q=document.getElementById('q').value.trim();
+ let list=joined.filter(x=>JSON.stringify(x).includes(q));
+ document.getElementById('accMsg').textContent=joined.length?
+  'مربوط بالآي دي مع أسماء المناديب ✅ عدد المناديب: '+joined.length:
+  'محتاج شيت الموارد البشرية وشيت المحاسبة في data.xlsx';
+ document.getElementById('accTable').innerHTML=
+ '<tr><th>الآي دي</th><th>اسم المندوب</th><th>رقم الإقامة</th><th>الراتب</th><th>الخصم</th><th>الحافز</th><th>الصافي</th></tr>'+
+ list.map(x=>`<tr><td>${x.id}</td><td>${x.name}</td><td>${x.iqama}</td>
+ <td>${fmt(x.salary)}</td><td>${fmt(x.deduct)}</td><td>${fmt(x.bonus)}</td><td><b>${fmt(x.net)}</b></td></tr>`).join('');
+}
+function drawSimple(id){
+ let rows=data[id]||[];
+ document.getElementById('msg-'+id).textContent=rows.length?'عدد الصفوف: '+(rows.length-1)+' ✅':'الشيت ده فاضي';
+ document.getElementById('table-'+id).innerHTML=rows.map((r,i)=>
+ '<tr>'+r.map(c=>i==0?`<th>${c}</th>`:`<td>${c}</td>`).join('')+'</tr>').join('');
 }
 load();
 </script></body></html>
