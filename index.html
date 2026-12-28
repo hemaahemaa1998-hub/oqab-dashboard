@@ -9,15 +9,13 @@ header{background:#020617;padding:16px;text-align:center}h1{color:#22c55e;margin
 nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px;background:#020617;position:sticky;top:0;z-index:5}
 button{padding:11px 16px;border:0;border-radius:10px;background:#1e293b;color:#fff;font-size:15px;cursor:pointer}
 button.active{background:#22c55e;color:#000;font-weight:bold}
-.del{background:#dc2626}.edit{background:#f59e0b;color:#000}.add{background:#22c55e;color:#000;width:100%;margin-top:8px}
-.delSheet{background:#dc2626;width:100%;margin-top:8px}
 main{padding:16px;max-width:1100px;margin:auto}.page{display:none}.page.active{display:block}
 .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
 input{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box}
 table{width:100%;border-collapse:collapse;background:#1e293b}th,td{padding:10px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
 th{background:#020617;color:#22c55e}h2{color:#facc15}
 </style></head><body>
-<header><h1>🚚 لوحة تحكم oqab اللوجستية</h1></header>
+<header><h1>🚚 لوحة تحكم oqab اللوجستية</h1><p id="status">جاري تحميل data.xlsx...</p></header>
 <nav>
 <button class="active" onclick="openPage('home',this)">🏠 الرئيسية</button>
 <button onclick="openPage('ops',this)">🚚 التشغيل</button>
@@ -26,20 +24,21 @@ th{background:#020617;color:#22c55e}h2{color:#facc15}
 <button onclick="openPage('store',this)">🏭 المخازن</button>
 </nav>
 <main>
-<section id="home" class="page active"><h2>الرئيسية</h2><div class="card">اختار قسم من فوق، ارفع الإكسيل، وبعدها تقدر تعدل أو تحذف أي صف.</div></section>
+<section id="home" class="page active"><h2>الرئيسية</h2><div class="card" id="summary">اختار قسم من فوق.</div></section>
 <section id="ops" class="page"></section><section id="acc" class="page"></section>
 <section id="hr" class="page"></section><section id="store" class="page"></section>
 </main>
 <script>
-const sections={ops:'🚚 التشغيل',acc:'💰 المحاسبة',hr:'👥 الموارد البشرية',store:'🏭 المخازن'};
-let search={};
+const sections={
+ ops:{title:'🚚 التشغيل',sheet:'التشغيل'},
+ acc:{title:'💰 المحاسبة',sheet:'المحاسبة'},
+ hr:{title:'👥 الموارد البشرية',sheet:'الموارد البشرية'},
+ store:{title:'🏭 المخازن',sheet:'المخازن'}
+};
+let allData={},search={};
 for(let id in sections){
- document.getElementById(id).innerHTML=`<h2>${sections[id]}</h2>
- <div class="card"><p>ارفع ملف الإكسيل بتاع القسم ده</p>
- <input type="file" accept=".xlsx,.xls,.csv" onchange="upload(event,'${id}')">
- <input placeholder="ابحث..." oninput="search['${id}']=this.value;draw('${id}')">
- <button class="add" onclick="addRow('${id}')">➕ إضافة صف</button>
- <button class="delSheet" onclick="delSheet('${id}')">🗑️ حذف الشيت كله</button>
+ document.getElementById(id).innerHTML=`<h2>${sections[id].title}</h2>
+ <div class="card"><input placeholder="ابحث..." oninput="search['${id}']=this.value;draw('${id}')">
  <p id="msg-${id}"></p></div>
  <div style="overflow:auto"><table id="table-${id}"></table></div>`;
 }
@@ -48,58 +47,38 @@ function openPage(id,btn){
  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
  document.getElementById(id).classList.add('active');btn.classList.add('active');
 }
-function get(id){return JSON.parse(localStorage.getItem(id)||'[]')}
-function save(id,data){localStorage.setItem(id,JSON.stringify(data));draw(id)}
-function upload(e,id){
- let f=e.target.files[0];if(!f)return;let r=new FileReader();
- r.onload=ev=>{
-  let wb=XLSX.read(ev.target.result,{type:'array'});
-  let data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
-  save(id,data);alert('سمع ✅ تم رفع '+sections[id]);
- };r.readAsArrayBuffer(f);
-}
-function delSheet(id){
- if(confirm('متأكد تحذف شيت '+sections[id]+' كله؟')){localStorage.removeItem(id);draw(id)}
-}
-function delRow(id,i){
- if(!confirm('تحذف الصف ده؟'))return;
- let data=get(id);data.splice(i,1);save(id,data);
-}
-function editRow(id,i){
- let data=get(id);
- for(let j=0;j<data[0].length;j++){
-  let v=prompt(data[0][j],data[i][j]||'');
-  if(v===null)return;
-  data[i][j]=v;
+async function load(){
+ try{
+  let res=await fetch('data.xlsx?t='+Date.now());
+  if(!res.ok)throw 0;
+  let wb=XLSX.read(await res.arrayBuffer(),{type:'array'});
+  let i=0;
+  for(let id in sections){
+   let name=wb.SheetNames.includes(sections[id].sheet)?sections[id].sheet:wb.SheetNames[i];
+   allData[id]=name?XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''}):[];
+   i++;draw(id);
+  }
+  document.getElementById('status').textContent='محدث للجميع من data.xlsx ✅';
+  document.getElementById('summary').innerHTML=Object.keys(sections).map(id=>
+   sections[id].title+': '+Math.max((allData[id].length||1)-1,0)+' صف').join('<br>');
+ }catch(e){
+  document.getElementById('status').textContent='لسه مفيش ملف data.xlsx مرفوع';
+  for(let id in sections){allData[id]=[];draw(id)}
  }
- save(id,data);alert('اتعدل ✅');
-}
-function addRow(id){
- let data=get(id);
- if(!data.length)return alert('ارفع الإكسيل الأول');
- let row=[];
- for(let j=0;j<data[0].length;j++){
-  let v=prompt(data[0][j],'');
-  if(v===null)return;
-  row.push(v);
- }
- data.push(row);save(id,data);
 }
 function draw(id){
- let data=get(id),q=search[id]||'';
+ let data=allData[id]||[],q=search[id]||'';
  if(!data.length){
-  document.getElementById('msg-'+id).textContent='لسه مفيش ملف مرفوع';
+  document.getElementById('msg-'+id).textContent='الشيت ده فاضي أو مش موجود في data.xlsx';
   document.getElementById('table-'+id).innerHTML='';return;
  }
  document.getElementById('msg-'+id).textContent='عدد الصفوف: '+(data.length-1)+' ✅';
- let html='<tr>'+data[0].map(c=>`<th>${c}</th>`).join('')+'<th>إجراءات</th></tr>';
+ let html='<tr>'+data[0].map(c=>`<th>${c}</th>`).join('')+'</tr>';
  data.forEach((r,i)=>{
   if(i==0||!JSON.stringify(r).includes(q))return;
-  html+='<tr>'+r.map(c=>`<td>${c}</td>`).join('')+
-  `<td><button class="edit" onclick="editRow('${id}',${i})">✏️ تعديل</button>
-   <button class="del" onclick="delRow('${id}',${i})">🗑️ حذف</button></td></tr>`;
+  html+='<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>';
  });
  document.getElementById('table-'+id).innerHTML=html;
 }
-for(let id in sections)draw(id);
+load();
 </script></body></html>
