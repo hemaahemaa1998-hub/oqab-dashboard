@@ -6,14 +6,15 @@
 <style>
 body{margin:0;font-family:Arial;background:#0f172a;color:#e2e8f0}
 header{background:#020617;padding:16px;text-align:center}h1{color:#22c55e;margin:0}
-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px;background:#020617;position:sticky;top:0}
-button{padding:12px 18px;border:0;border-radius:10px;background:#1e293b;color:#fff;font-size:16px;cursor:pointer}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px;background:#020617;position:sticky;top:0;z-index:5}
+button{padding:11px 16px;border:0;border-radius:10px;background:#1e293b;color:#fff;font-size:15px;cursor:pointer}
 button.active{background:#22c55e;color:#000;font-weight:bold}
-.del{background:#dc2626;color:#fff;width:100%;margin-top:8px}
-main{padding:16px;max-width:1000px;margin:auto}.page{display:none}.page.active{display:block}
+.del{background:#dc2626}.edit{background:#f59e0b;color:#000}.add{background:#22c55e;color:#000;width:100%;margin-top:8px}
+.delSheet{background:#dc2626;width:100%;margin-top:8px}
+main{padding:16px;max-width:1100px;margin:auto}.page{display:none}.page.active{display:block}
 .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
 input{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box}
-table{width:100%;border-collapse:collapse;background:#1e293b}th,td{padding:11px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
+table{width:100%;border-collapse:collapse;background:#1e293b}th,td{padding:10px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
 th{background:#020617;color:#22c55e}h2{color:#facc15}
 </style></head><body>
 <header><h1>🚚 لوحة تحكم oqab اللوجستية</h1></header>
@@ -25,20 +26,20 @@ th{background:#020617;color:#22c55e}h2{color:#facc15}
 <button onclick="openPage('store',this)">🏭 المخازن</button>
 </nav>
 <main>
-<section id="home" class="page active"><h2>الرئيسية</h2><div class="card">اختار قسم من فوق عشان تفتحه وتشتغل عليه وترفع الإكسيل بتاعه.</div></section>
-<section id="ops" class="page"></section>
-<section id="acc" class="page"></section>
-<section id="hr" class="page"></section>
-<section id="store" class="page"></section>
+<section id="home" class="page active"><h2>الرئيسية</h2><div class="card">اختار قسم من فوق، ارفع الإكسيل، وبعدها تقدر تعدل أو تحذف أي صف.</div></section>
+<section id="ops" class="page"></section><section id="acc" class="page"></section>
+<section id="hr" class="page"></section><section id="store" class="page"></section>
 </main>
 <script>
 const sections={ops:'🚚 التشغيل',acc:'💰 المحاسبة',hr:'👥 الموارد البشرية',store:'🏭 المخازن'};
+let search={};
 for(let id in sections){
  document.getElementById(id).innerHTML=`<h2>${sections[id]}</h2>
  <div class="card"><p>ارفع ملف الإكسيل بتاع القسم ده</p>
  <input type="file" accept=".xlsx,.xls,.csv" onchange="upload(event,'${id}')">
- <input placeholder="ابحث..." oninput="draw('${id}',this.value)">
- <button class="del" onclick="del('${id}')">🗑️ حذف الشيت</button>
+ <input placeholder="ابحث..." oninput="search['${id}']=this.value;draw('${id}')">
+ <button class="add" onclick="addRow('${id}')">➕ إضافة صف</button>
+ <button class="delSheet" onclick="delSheet('${id}')">🗑️ حذف الشيت كله</button>
  <p id="msg-${id}"></p></div>
  <div style="overflow:auto"><table id="table-${id}"></table></div>`;
 }
@@ -47,31 +48,58 @@ function openPage(id,btn){
  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
  document.getElementById(id).classList.add('active');btn.classList.add('active');
 }
+function get(id){return JSON.parse(localStorage.getItem(id)||'[]')}
+function save(id,data){localStorage.setItem(id,JSON.stringify(data));draw(id)}
 function upload(e,id){
  let f=e.target.files[0];if(!f)return;let r=new FileReader();
  r.onload=ev=>{
   let wb=XLSX.read(ev.target.result,{type:'array'});
   let data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
-  localStorage.setItem(id,JSON.stringify(data));draw(id,'');
-  alert('سمع ✅ تم رفع '+sections[id]);
+  save(id,data);alert('سمع ✅ تم رفع '+sections[id]);
  };r.readAsArrayBuffer(f);
 }
-function del(id){
- if(!confirm('متأكد تحذف شيت '+sections[id]+'؟'))return;
- localStorage.removeItem(id);
- document.getElementById('table-'+id).innerHTML='';
- draw(id,'');alert('اتحذف ✅');
+function delSheet(id){
+ if(confirm('متأكد تحذف شيت '+sections[id]+' كله؟')){localStorage.removeItem(id);draw(id)}
 }
-function draw(id,q){
- let data=JSON.parse(localStorage.getItem(id)||'[]');
+function delRow(id,i){
+ if(!confirm('تحذف الصف ده؟'))return;
+ let data=get(id);data.splice(i,1);save(id,data);
+}
+function editRow(id,i){
+ let data=get(id);
+ for(let j=0;j<data[0].length;j++){
+  let v=prompt(data[0][j],data[i][j]||'');
+  if(v===null)return;
+  data[i][j]=v;
+ }
+ save(id,data);alert('اتعدل ✅');
+}
+function addRow(id){
+ let data=get(id);
+ if(!data.length)return alert('ارفع الإكسيل الأول');
+ let row=[];
+ for(let j=0;j<data[0].length;j++){
+  let v=prompt(data[0][j],'');
+  if(v===null)return;
+  row.push(v);
+ }
+ data.push(row);save(id,data);
+}
+function draw(id){
+ let data=get(id),q=search[id]||'';
  if(!data.length){
   document.getElementById('msg-'+id).textContent='لسه مفيش ملف مرفوع';
   document.getElementById('table-'+id).innerHTML='';return;
  }
  document.getElementById('msg-'+id).textContent='عدد الصفوف: '+(data.length-1)+' ✅';
- let rows=data.filter((r,i)=>i==0||JSON.stringify(r).includes(q));
- document.getElementById('table-'+id).innerHTML=rows.map((r,i)=>
- '<tr>'+r.map(c=>i==0?`<th>${c}</th>`:`<td>${c}</td>`).join('')+'</tr>').join('');
+ let html='<tr>'+data[0].map(c=>`<th>${c}</th>`).join('')+'<th>إجراءات</th></tr>';
+ data.forEach((r,i)=>{
+  if(i==0||!JSON.stringify(r).includes(q))return;
+  html+='<tr>'+r.map(c=>`<td>${c}</td>`).join('')+
+  `<td><button class="edit" onclick="editRow('${id}',${i})">✏️ تعديل</button>
+   <button class="del" onclick="delRow('${id}',${i})">🗑️ حذف</button></td></tr>`;
+ });
+ document.getElementById('table-'+id).innerHTML=html;
 }
-for(let id in sections)draw(id,'');
+for(let id in sections)draw(id);
 </script></body></html>
