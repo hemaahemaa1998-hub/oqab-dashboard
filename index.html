@@ -5,55 +5,62 @@
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
 body{margin:0;font-family:Arial;background:#0f172a;color:#e2e8f0}
-header{background:#020617;padding:18px;text-align:center}h1{color:#22c55e;margin:0}
-main{padding:16px;max-width:900px;margin:auto}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.card b{font-size:26px;color:#22c55e;display:block}
+header{background:#020617;padding:16px;text-align:center}h1{color:#22c55e;margin:0}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px;background:#020617;position:sticky;top:0}
+button{padding:12px 18px;border:0;border-radius:10px;background:#1e293b;color:#fff;font-size:16px;cursor:pointer}
+button.active{background:#22c55e;color:#000;font-weight:bold}
+main{padding:16px;max-width:1000px;margin:auto}.page{display:none}.page.active{display:block}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
 input{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box}
-table{width:100%;border-collapse:collapse;background:#1e293b}th,td{padding:11px;border-bottom:1px solid #334155;text-align:right}
+table{width:100%;border-collapse:collapse;background:#1e293b}th,td{padding:11px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
 th{background:#020617;color:#22c55e}h2{color:#facc15}
 </style></head><body>
-<header><h1>🚚 لوحة تحكم oqab اللوجستية</h1><p>التشغيل • المحاسبة • الموارد البشرية • الأسطول • المخازن</p></header>
+<header><h1>🚚 لوحة تحكم oqab اللوجستية</h1></header>
+<nav>
+<button class="active" onclick="openPage('home',this)">🏠 الرئيسية</button>
+<button onclick="openPage('ops',this)">🚚 التشغيل</button>
+<button onclick="openPage('acc',this)">💰 المحاسبة</button>
+<button onclick="openPage('hr',this)">👥 الموارد البشرية</button>
+<button onclick="openPage('store',this)">🏭 المخازن</button>
+</nav>
 <main>
-<div class="grid">
-<div class="card">شحنات اليوم<b>48</b></div><div class="card">تم التسليم<b>36</b></div>
-<div class="card">إيراد اليوم<b>18,450 ر.س</b></div><div class="card">الموظفين<b id="count">0</b></div>
-</div>
-<h2>👥 الموارد البشرية - رفع إكسيل الموظفين</h2>
-<div class="card">
-<p>ارفع ملف إكسيل فيه 3 أعمدة: الآي دي، الاسم، رقم الإقامة</p>
-<input type="file" id="file" accept=".xlsx,.xls,.csv">
-<input id="search" placeholder="ابحث بالاسم أو الآي دي أو رقم الإقامة..." oninput="draw()">
-<p id="msg">لسه مفيش ملف مرفوع</p>
-</div>
-<div style="overflow:auto"><table>
-<thead><tr><th>الآي دي</th><th>الاسم</th><th>رقم الإقامة</th></tr></thead>
-<tbody id="rows"></tbody></table></div>
-<h2>🚚 التشغيل</h2><div class="card">شحنات قيد التوصيل: 9 | متأخرة: 3 | سيارات شغالة: 27 / 32</div>
-<h2>💰 المحاسبة</h2><div class="card">إيرادات الشهر: 412,000 ر.س | المصروفات: 286,000 ر.س | صافي الربح: 126,000 ر.س</div>
-<h2>🏭 المخازن</h2><div class="card">نسبة الامتلاء: 86% | وارد اليوم: 18 | صادر اليوم: 22</div>
+<section id="home" class="page active"><h2>الرئيسية</h2><div class="card">اختار قسم من فوق عشان تفتحه وتشتغل عليه وترفع الإكسيل بتاعه.</div></section>
+<section id="ops" class="page"></section>
+<section id="acc" class="page"></section>
+<section id="hr" class="page"></section>
+<section id="store" class="page"></section>
 </main>
 <script>
-let staff=JSON.parse(localStorage.getItem('staff')||'[]');
-function draw(){
- let q=document.getElementById('search').value.trim();
- let list=staff.filter(x=>JSON.stringify(x).includes(q));
- document.getElementById('count').textContent=staff.length;
- document.getElementById('rows').innerHTML=list.map(x=>`<tr><td>${x.id}</td><td>${x.name}</td><td>${x.iqama}</td></tr>`).join('');
- if(staff.length)document.getElementById('msg').textContent='تم تحميل '+staff.length+' موظف ✅';
+const sections={ops:'🚚 التشغيل',acc:'💰 المحاسبة',hr:'👥 الموارد البشرية',store:'🏭 المخازن'};
+for(let id in sections){
+ document.getElementById(id).innerHTML=`<h2>${sections[id]}</h2>
+ <div class="card"><p>ارفع ملف الإكسيل بتاع القسم ده</p>
+ <input type="file" accept=".xlsx,.xls,.csv" onchange="upload(event,'${id}')">
+ <input placeholder="ابحث..." oninput="draw('${id}',this.value)">
+ <p id="msg-${id}"></p></div>
+ <div style="overflow:auto"><table id="table-${id}"></table></div>`;
 }
-document.getElementById('file').onchange=e=>{
- let f=e.target.files[0];if(!f)return;
- let r=new FileReader();
+function openPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ document.getElementById(id).classList.add('active');btn.classList.add('active');
+}
+function upload(e,id){
+ let f=e.target.files[0];if(!f)return;let r=new FileReader();
  r.onload=ev=>{
   let wb=XLSX.read(ev.target.result,{type:'array'});
-  let ws=wb.Sheets[wb.SheetNames[0]];
-  let data=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
-  staff=data.slice(1).filter(r=>r[0]||r[1]).map(r=>({id:String(r[0]),name:String(r[1]),iqama:String(r[2]||'')}));
-  localStorage.setItem('staff',JSON.stringify(staff));draw();
-  alert('سمع ✅ تم رفع '+staff.length+' موظف');
- };
- r.readAsArrayBuffer(f);
-};
-draw();
+  let data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+  localStorage.setItem(id,JSON.stringify(data));draw(id,'');
+  alert('سمع ✅ تم رفع '+sections[id]);
+ };r.readAsArrayBuffer(f);
+}
+function draw(id,q){
+ let data=JSON.parse(localStorage.getItem(id)||'[]');
+ if(!data.length){document.getElementById('msg-'+id).textContent='لسه مفيش ملف مرفوع';return}
+ document.getElementById('msg-'+id).textContent='عدد الصفوف: '+(data.length-1)+' ✅';
+ let rows=data.filter((r,i)=>i==0||JSON.stringify(r).includes(q));
+ document.getElementById('table-'+id).innerHTML=rows.map((r,i)=>
+ '<tr>'+r.map(c=>i==0?`<th>${c}</th>`:`<td>${c}</td>`).join('')+'</tr>').join('');
+}
+for(let id in sections)draw(id,'');
 </script></body></html>
