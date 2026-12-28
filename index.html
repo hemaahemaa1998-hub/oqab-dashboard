@@ -1,113 +1,62 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة تحكم oqab اللوجستية</title>
+<title>لوحة تحكم oqab</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0f172a;color:#e2e8f0}
-header{background:#020617;padding:18px;text-align:center}header h1{margin:0;color:#22c55e}
-nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#1e293b;position:sticky;top:0}
-nav button{background:#334155;color:#fff;border:0;padding:10px 16px;border-radius:20px;white-space:nowrap;cursor:pointer}
-nav button.on{background:#22c55e;color:#052e16;font-weight:bold}
-main{padding:16px;max-width:1100px;margin:auto}.page{display:none}.page.on{display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px}
-.card b{font-size:26px;color:#22c55e;display:block;margin-top:8px}
-h2{color:#facc15}table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:12px;overflow:hidden}
-th,td{padding:11px;border-bottom:1px solid #334155;text-align:right;font-size:14px}th{background:#020617;color:#22c55e}
-.ok{color:#22c55e}.wait{color:#facc15}.bad{color:#f87171}
-.bar{height:12px;background:#334155;border-radius:10px;margin:8px 0 16px}.bar i{display:block;height:100%;background:#22c55e;border-radius:10px}
-input,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff}
-.btn{background:#22c55e;border:0;padding:13px 22px;border-radius:10px;font-weight:bold;cursor:pointer;width:100%}
-</style>
-</head>
-<body>
-<header><h1>🚚 لوحة تحكم oqab</h1><p>التشغيل • المحاسبة • الموارد البشرية • الأسطول • المخازن</p></header>
-<nav>
-<button class="on" onclick="show(0,this)">نظرة عامة</button>
-<button onclick="show(1,this)">التشغيل</button>
-<button onclick="show(2,this)">المحاسبة</button>
-<button onclick="show(3,this)">الموارد البشرية</button>
-<button onclick="show(4,this)">الأسطول والصيانة</button>
-<button onclick="show(5,this)">المخازن</button>
-<button onclick="show(6,this)">العملاء والمبيعات</button>
-</nav>
+body{margin:0;font-family:Arial;background:#0f172a;color:#e2e8f0}
+header{background:#020617;padding:18px;text-align:center}h1{color:#22c55e;margin:0}
+main{padding:16px;max-width:900px;margin:auto}.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.card b{font-size:26px;color:#22c55e;display:block}
+input{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box}
+table{width:100%;border-collapse:collapse;background:#1e293b}th,td{padding:11px;border-bottom:1px solid #334155;text-align:right}
+th{background:#020617;color:#22c55e}h2{color:#facc15}
+</style></head><body>
+<header><h1>🚚 لوحة تحكم oqab اللوجستية</h1><p>التشغيل • المحاسبة • الموارد البشرية • الأسطول • المخازن</p></header>
 <main>
-
-<section class="page on"><h2>نظرة عامة اليوم</h2>
 <div class="grid">
 <div class="card">شحنات اليوم<b>48</b></div><div class="card">تم التسليم<b>36</b></div>
-<div class="card">قيد التوصيل<b>9</b></div><div class="card">متأخرة<b>3</b></div>
-<div class="card">إيراد اليوم<b>18,450 ر.س</b></div><div class="card">سيارات شغالة<b>27 / 32</b></div>
-<div class="card">موظفين حاضرين<b>84 / 91</b></div><div class="card">فواتير مستحقة<b>12</b></div>
+<div class="card">إيراد اليوم<b>18,450 ر.س</b></div><div class="card">الموظفين<b id="count">0</b></div>
 </div>
-<div class="card" style="margin-top:14px"><h3>نسبة التسليم في الموعد</h3>92%<div class="bar"><i style="width:92%"></i></div>
-استغلال الأسطول 84%<div class="bar"><i style="width:84%"></i></div>
-تحصيل الفواتير 76%<div class="bar"><i style="width:76%"></i></div></div>
-</section>
 
-<section class="page"><h2>التشغيل والشحنات</h2>
-<table><tr><th>رقم الشحنة</th><th>العميل</th><th>من</th><th>إلى</th><th>السائق</th><th>الحالة</th></tr>
-<tr><td>#1001</td><td>شركة النور</td><td>الدمام</td><td>الرياض</td><td>محمد علي</td><td class="ok">تم التسليم</td></tr>
-<tr><td>#1002</td><td>مصنع الخليج</td><td>الجبيل</td><td>جدة</td><td>أحمد حسن</td><td class="wait">قيد التوصيل</td></tr>
-<tr><td>#1003</td><td>متجر السلام</td><td>الخبر</td><td>الدمام</td><td>خالد عمر</td><td class="bad">متأخرة</td></tr></table>
-<div class="card" style="margin-top:14px"><h3>إضافة شحنة جديدة</h3>
-<input placeholder="اسم العميل"><input placeholder="من مدينة"><input placeholder="إلى مدينة">
-<select><option>نوع الشحنة: عادية</option><option>مبردة</option><option>ثقيلة</option><option>خطرة</option><option>سريعة</option></select>
-<button class="btn" onclick="alert('تم حفظ الشحنة ✅')">حفظ الشحنة</button></div>
-</section>
+<h2>👥 الموارد البشرية - رفع إكسيل الموظفين</h2>
+<div class="card">
+<p>ارفع ملف إكسيل فيه 3 أعمدة: الآي دي، الاسم، رقم الإقامة</p>
+<input type="file" id="file" accept=".xlsx,.xls,.csv">
+<input id="search" placeholder="ابحث بالاسم أو الآي دي أو رقم الإقامة..." oninput="draw()">
+<p id="msg">لسه مفيش ملف مرفوع</p>
+</div>
+<div style="overflow:auto"><table>
+<thead><tr><th>الآي دي</th><th>الاسم</th><th>رقم الإقامة</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
 
-<section class="page"><h2>المحاسبة</h2>
-<div class="grid"><div class="card">إيرادات الشهر<b>412,000 ر.س</b></div>
-<div class="card">مصروفات الشهر<b>286,000 ر.س</b></div><div class="card">صافي الربح<b>126,000 ر.س</b></div>
-<div class="card">ديون العملاء<b>98,500 ر.س</b></div></div>
-<table style="margin-top:14px"><tr><th>الفاتورة</th><th>العميل</th><th>المبلغ</th><th>الحالة</th></tr>
-<tr><td>INV-501</td><td>شركة النور</td><td>24,000</td><td class="ok">مدفوعة</td></tr>
-<tr><td>INV-502</td><td>مصنع الخليج</td><td>41,500</td><td class="wait">مستحقة</td></tr>
-<tr><td>INV-503</td><td>متجر السلام</td><td>8,200</td><td class="bad">متأخرة</td></tr></table>
-<div class="card" style="margin-top:14px"><h3>أهم المصروفات</h3>
-<p>⛽ وقود: 64,000 &nbsp; 🔧 صيانة: 31,000 &nbsp; 👥 رواتب: 118,000 &nbsp; 🏭 إيجارات: 28,000 &nbsp; 🛣️ رسوم طرق: 9,400</p></div>
-</section>
-
-<section class="page"><h2>الموارد البشرية</h2>
-<div class="grid"><div class="card">كل الموظفين<b>91</b></div><div class="card">سائقين<b>34</b></div>
-<div class="card">إدارة ومكاتب<b>22</b></div><div class="card">مخازن وتحميل<b>35</b></div>
-<div class="card">إجازات اليوم<b>5</b></div><div class="card">رخص قربت تنتهي<b>4</b></div></div>
-<table style="margin-top:14px"><tr><th>الموظف</th><th>الوظيفة</th><th>الحضور</th><th>ملاحظة</th></tr>
-<tr><td>محمد علي</td><td>سائق</td><td class="ok">حاضر</td><td>رخصة سارية</td></tr>
-<tr><td>سارة خالد</td><td>محاسبة</td><td class="ok">حاضرة</td><td>-</td></tr>
-<tr><td>يوسف عمر</td><td>مشرف مخزن</td><td class="wait">إجازة</td><td>يرجع الأحد</td></tr></table>
-<div class="card" style="margin-top:14px"><h3>تنبيهات HR</h3><p>⚠️ تجديد إقامات: 3 &nbsp; ⚠️ انتهاء رخص قيادة: 4 &nbsp; ⚠️ كشف طبي سائقين: 6 &nbsp; 📋 مقابلات توظيف هذا الأسبوع: 5</p></div>
-</section>
-
-<section class="page"><h2>الأسطول والصيانة</h2>
-<table><tr><th>السيارة</th><th>النوع</th><th>السائق</th><th>العداد</th><th>الحالة</th></tr>
-<tr><td>أ ب ج 1234</td><td>تريلا</td><td>محمد علي</td><td>245,000 كم</td><td class="ok">شغالة</td></tr>
-<tr><td>د هـ و 5678</td><td>مبردة</td><td>أحمد حسن</td><td>189,000 كم</td><td class="wait">صيانة دورية</td></tr>
-<tr><td>ز ح ط 9012</td><td>دينا</td><td>خالد عمر</td><td>312,000 كم</td><td class="bad">عطل</td></tr></table>
-<div class="card" style="margin-top:14px"><p>⛽ استهلاك الوقود هذا الشهر: 21,400 لتر<br>🔧 صيانة قادمة: 7 سيارات<br>📄 استمارة وتأمين قرب ينتهي: 5 سيارات</p></div>
-</section>
-
-<section class="page"><h2>المخازن</h2>
-<div class="grid"><div class="card">أصناف بالمخزن<b>1,240</b></div><div class="card">طبلات مشغولة<b>860 / 1,000</b></div>
-<div class="card">وارد اليوم<b>18 شحنة</b></div><div class="card">صادر اليوم<b>22 شحنة</b></div></div>
-<div class="card" style="margin-top:14px">نسبة امتلاء المخزن 86%<div class="bar"><i style="width:86%"></i></div>
-<p>⚠️ أصناف قربت تخلص: 14 &nbsp; 📦 جرد شهري: آخر الشهر</p></div>
-</section>
-
-<section class="page"><h2>العملاء والمبيعات</h2>
-<table><tr><th>العميل</th><th>شحنات الشهر</th><th>القيمة</th><th>التقييم</th></tr>
-<tr><td>شركة النور</td><td>64</td><td>98,000 ر.س</td><td>⭐⭐⭐⭐⭐</td></tr>
-<tr><td>مصنع الخليج</td><td>47</td><td>121,000 ر.س</td><td>⭐⭐⭐⭐</td></tr>
-<tr><td>متجر السلام</td><td>89</td><td>54,000 ر.س</td><td>⭐⭐⭐⭐⭐</td></tr></table>
-<div class="card" style="margin-top:14px"><p>📞 شكاوى مفتوحة: 2 &nbsp; 🤝 عروض أسعار مرسلة: 9 &nbsp; 🆕 عملاء جدد: 4</p></div>
-</section>
-
+<h2>🚚 التشغيل</h2><div class="card">شحنات قيد التوصيل: 9 &nbsp;|&nbsp; متأخرة: 3 &nbsp;|&nbsp; سيارات شغالة: 27 / 32</div>
+<h2>💰 المحاسبة</h2><div class="card">إيرادات الشهر: 412,000 ر.س &nbsp;|&nbsp; المصروفات: 286,000 ر.س &nbsp;|&nbsp; صافي الربح: 126,000 ر.س</div>
+<h2>🏭 المخازن</h2><div class="card">نسبة الامتلاء: 86% &nbsp;|&nbsp; وارد اليوم: 18 &nbsp;|&nbsp; صادر اليوم: 22</div>
 </main>
 <script>
-function show(n,b){document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('on',i==n));
-document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');window.scrollTo(0,0)}
-</script>
-</body>
-</html>
+let staff=JSON.parse(localStorage.getItem('staff')||'[]');
+function draw(){
+ let q=document.getElementById('search').value.trim();
+ let list=staff.filter(x=>JSON.stringify(x).includes(q));
+ document.getElementById('count').textContent=staff.length;
+ document.getElementById('rows').innerHTML=list.map(x=>
+ `<tr><td>${x.id}</td><td>${x.name}</td><td>${x.iqama}</td></tr>`).join('');
+ if(staff.length)document.getElementById('msg').textContent='تم تحميل '+staff.length+' موظف ✅';
+}
+document.getElementById('file').onchange=e=>{
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();
+ r.onload=ev=>{
+  let wb=XLSX.read(ev.target.result,{type:'array'});
+  let ws=wb.Sheets[wb.SheetNames[0]];
+  let data=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+  staff=data.slice(1).filter(r=>r[0]||r[1]).map(r=>({id:String(r[0]),name:String(r[1]),iqama:String(r[2]||'')}));
+  localStorage.setItem('staff',JSON.stringify(staff));draw();
+  alert('سمع ✅ تم رفع '+staff.length+' موظف');
+ };
+ r.readAsArrayBuffer(f);
+};
+draw();
+</script></body></html>
