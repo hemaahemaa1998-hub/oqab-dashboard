@@ -9,6 +9,7 @@ header{background:#020617;padding:16px;text-align:center}h1{color:#22c55e;margin
 nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px;background:#020617;position:sticky;top:0}
 button{padding:12px 18px;border:0;border-radius:10px;background:#1e293b;color:#fff;font-size:16px;cursor:pointer}
 button.active{background:#22c55e;color:#000;font-weight:bold}
+.del{background:#dc2626;color:#fff;width:100%;margin-top:8px}
 main{padding:16px;max-width:1000px;margin:auto}.page{display:none}.page.active{display:block}
 .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
 input{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box}
@@ -37,6 +38,7 @@ for(let id in sections){
  <div class="card"><p>ارفع ملف الإكسيل بتاع القسم ده</p>
  <input type="file" accept=".xlsx,.xls,.csv" onchange="upload(event,'${id}')">
  <input placeholder="ابحث..." oninput="draw('${id}',this.value)">
+ <button class="del" onclick="del('${id}')">🗑️ حذف الشيت</button>
  <p id="msg-${id}"></p></div>
  <div style="overflow:auto"><table id="table-${id}"></table></div>`;
 }
@@ -54,9 +56,18 @@ function upload(e,id){
   alert('سمع ✅ تم رفع '+sections[id]);
  };r.readAsArrayBuffer(f);
 }
+function del(id){
+ if(!confirm('متأكد تحذف شيت '+sections[id]+'؟'))return;
+ localStorage.removeItem(id);
+ document.getElementById('table-'+id).innerHTML='';
+ draw(id,'');alert('اتحذف ✅');
+}
 function draw(id,q){
  let data=JSON.parse(localStorage.getItem(id)||'[]');
- if(!data.length){document.getElementById('msg-'+id).textContent='لسه مفيش ملف مرفوع';return}
+ if(!data.length){
+  document.getElementById('msg-'+id).textContent='لسه مفيش ملف مرفوع';
+  document.getElementById('table-'+id).innerHTML='';return;
+ }
  document.getElementById('msg-'+id).textContent='عدد الصفوف: '+(data.length-1)+' ✅';
  let rows=data.filter((r,i)=>i==0||JSON.stringify(r).includes(q));
  document.getElementById('table-'+id).innerHTML=rows.map((r,i)=>
