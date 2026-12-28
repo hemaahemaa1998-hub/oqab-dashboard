@@ -7,8 +7,11 @@
 body{margin:0;font-family:Arial;background:#0f172a;color:#e2e8f0}
 header{background:#020617;padding:16px;text-align:center}h1{color:#22c55e;margin:0}
 nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px;background:#020617;position:sticky;top:0;z-index:5}
-button{padding:11px 16px;border:0;border-radius:10px;background:#1e293b;color:#fff;font-size:15px;cursor:pointer}
+button{padding:11px 15px;border:0;border-radius:10px;background:#1e293b;color:#fff;font-size:15px;cursor:pointer}
 button.active{background:#22c55e;color:#000;font-weight:bold}
+.add,.download{background:#22c55e;color:#000;width:100%;margin-top:8px;font-weight:bold}
+.reset{background:#475569;width:100%;margin-top:8px}
+.edit{background:#f59e0b;color:#000}.del{background:#dc2626}
 main{padding:16px;max-width:1150px;margin:auto}.page{display:none}.page.active{display:block}
 .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -27,8 +30,13 @@ th{background:#020617;color:#22c55e}h2{color:#facc15}.bad{color:#f87171;font-wei
 <main>
 <section id="home" class="page active"><h2>تحليل الفاتورة</h2><div class="grid" id="summary"></div></section>
 <section id="acc" class="page">
-<h2>💰 مستحقات المناديب - مربوطة بالاسم</h2>
-<div class="card"><input id="q" placeholder="ابحث بالاسم أو الآي دي..." oninput="drawAcc()"><p id="accMsg"></p></div>
+<h2>💰 مستحقات المناديب</h2>
+<div class="card">
+<input id="q" placeholder="ابحث بالاسم أو الآي دي..." oninput="drawAcc()">
+<button class="add" onclick="addRider()">➕ إضافة مندوب</button>
+<button class="download" onclick="downloadExcel()">⬇️ تنزيل data.xlsx بعد التعديل</button>
+<button class="reset" onclick="resetLocal()">↩️ إلغاء تعديلاتي والرجوع لنسخة الموقع</button>
+<p id="accMsg"></p></div>
 <div style="overflow:auto"><table id="accTable"></table></div>
 </section>
 <section id="hr" class="page"><h2>👥 الموارد البشرية</h2>
@@ -39,7 +47,10 @@ th{background:#020617;color:#22c55e}h2{color:#facc15}.bad{color:#f87171;font-wei
 <div style="overflow:auto"><table id="opsTable"></table></div></section>
 </main>
 <script>
-let joined=[],hrRows=[],opsRows=[];
+let sheets={},joined=[];
+const deductNames=['stacking_deduction','declined_penalties_day_logic','late_penalty',
+'no_show_penalty','no_show_penalty_special_cities','daily_acceptance_rate_penalty',
+'missed_days_penalty','working_days_penalty'];
 function openPage(id,btn){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
@@ -47,78 +58,156 @@ function openPage(id,btn){
 }
 function num(v){return parseFloat(String(v).replace(/[^0-9.-]/g,''))||0}
 function fmt(n){return Math.round(n).toLocaleString('en-US')}
-function rows(wb,name){
- if(!wb.SheetNames.includes(name))return[];
- return XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'});
-}
 function idx(head,name){return head.findIndex(h=>String(h).trim()===name)}
 async function load(){
+ let local=localStorage.getItem('oqabSheets');
+ if(local){
+  sheets=JSON.parse(local);refresh();
+  document.getElementById('status').textContent='شغال على تعديلاتك المحفوظة عندك ✏️';
+  return;
+ }
  try{
   let res=await fetch('data.xlsx?t='+Date.now());
   if(!res.ok)throw 0;
   let wb=XLSX.read(await res.arrayBuffer(),{type:'array',cellDates:true});
-  hrRows=rows(wb,'الموارد البشرية');
-  let riders=rows(wb,'Rider LVL');
-  let bonus=rows(wb,'Rider_Bonus_Wallet');
-  opsRows=rows(wb,'Breakdown');
-  build(hrRows,riders,bonus);
-  drawSimple('hr',hrRows);drawSimple('ops',opsRows);
+  wb.SheetNames.forEach(name=>{
+   sheets[name]=XLSX.utils.sheet_to_json(wb.Sheets[name],
+    {header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'});
+  });
+  refresh();
   document.getElementById('status').textContent='محدث للجميع من data.xlsx ✅';
  }catch(e){
   document.getElementById('status').textContent='لسه مفيش ملف data.xlsx مرفوع';
  }
 }
-function build(hr,riders,bonus){
+function save(){
+ localStorage.setItem('oqabSheets',JSON.stringify(sheets));
+ document.getElementById('status').textContent='اتحفظ تعديلك عندك ✏️ نزّل data.xlsx وارفعه عشان يحدث للكل';
+ refresh();
+}
+function refresh(){
+ build();
+ drawSimple('hr',sheets['الموارد البشرية']||[]);
+ drawSimple('ops',sheets['Breakdown']||[]);
+}
+function build(){
+ let hr=sheets['الموارد البشرية']||[];
+ let riders=sheets['Rider LVL']||[];
+ let bonus=sheets['Rider_Bonus_Wallet']||[];
  if(hr.length<2||riders.length<2){joined=[];drawAcc();return}
  let people={};
  hr.slice(1).forEach(r=>people[String(r[1]).trim()]={name:r[0],iqama:r[2],expiry:r[3]});
  let bonuses={};
  bonus.slice(1).forEach(r=>bonuses[String(r[0]).trim()]=num(r[1]));
  let h=riders[0].map(x=>String(x).trim());
- let c={
-  id:idx(h,'rider_id'),orders:idx(h,'completed_orders'),
+ let c={id:idx(h,'rider_id'),orders:idx(h,'completed_orders'),
   basic:idx(h,'basic_payment'),distance:idx(h,'distance_payment'),
-  segment:idx(h,'segment_payment')
- };
- let deductCols=['stacking_deduction','declined_penalties_day_logic','late_penalty',
- 'no_show_penalty','no_show_penalty_special_cities','daily_acceptance_rate_penalty',
- 'missed_days_penalty','working_days_penalty'].map(x=>idx(h,x)).filter(i=>i>=0);
- joined=riders.slice(1).filter(r=>r[c.id]!=='').map(r=>{
+  segment:idx(h,'segment_payment')};
+ let deductCols=deductNames.map(x=>idx(h,x)).filter(i=>i>=0);
+ joined=riders.slice(1).map((r,i)=>{
   let id=String(r[c.id]).trim();
-  let deduct=deductCols.reduce((s,i)=>s+num(r[i]),0);
+  let deduct=deductCols.reduce((s,j)=>s+num(r[j]),0);
   let bonusVal=bonuses[id]||0;
-  let net=num(r[c.basic])+num(r[c.distance])+num(r[c.segment])+bonusVal+deduct;
-  return{id,name:people[id]?.name||'غير موجود',iqama:people[id]?.iqama||'',
-   expiry:people[id]?.expiry||'',orders:num(r[c.orders]),basic:num(r[c.basic]),
-   distance:num(r[c.distance]),segment:num(r[c.segment]),bonus:bonusVal,
-   deduct:deduct,net:net};
- }).sort((a,b)=>b.net-a.net);
+  return{row:i+1,id,name:people[id]?.name||'غير موجود',
+   orders:num(r[c.orders]),basic:num(r[c.basic]),distance:num(r[c.distance]),
+   segment:num(r[c.segment]),bonus:bonusVal,deduct:deduct,
+   net:num(r[c.basic])+num(r[c.distance])+num(r[c.segment])+bonusVal+deduct};
+ }).filter(x=>x.id!=='').sort((a,b)=>b.net-a.net);
  drawAcc();drawSummary();
 }
 function drawSummary(){
  let t=joined.reduce((s,x)=>({orders:s.orders+x.orders,net:s.net+x.net,
   deduct:s.deduct+x.deduct,bonus:s.bonus+x.bonus}),
   {orders:0,net:0,deduct:0,bonus:0});
- let missing=joined.filter(x=>x.name==='غير موجود').length;
  document.getElementById('summary').innerHTML=`
- <div class="card">المناديب في الفاتورة<b>${joined.length}</b></div>
- <div class="card">غير موجودين<b>${missing}</b></div>
- <div class="card">إجمالي الطلبات<b>${fmt(t.orders)}</b></div>
- <div class="card">إجمالي الحافز<b>${fmt(t.bonus)}</b></div>
- <div class="card">إجمالي الخصومات<b>${fmt(t.deduct)}</b></div>
- <div class="card">إجمالي المستحق<b>${fmt(t.net)}</b></div>`;
+ <div class="card">المناديب<b>${joined.length}</b></div>
+ <div class="card">غير موجودين<b>${joined.filter(x=>x.name==='غير موجود').length}</b></div>
+ <div class="card">الطلبات<b>${fmt(t.orders)}</b></div>
+ <div class="card">الحافز الإضافي<b>${fmt(t.bonus)}</b></div>
+ <div class="card">الخصومات<b>${fmt(t.deduct)}</b></div>
+ <div class="card">المستحق<b>${fmt(t.net)}</b></div>`;
 }
 function drawAcc(){
  let q=document.getElementById('q').value.trim();
  let list=joined.filter(x=>JSON.stringify(x).includes(q));
  document.getElementById('accMsg').textContent=joined.length?
-  'مربوط بالآي دي مع أسماء المناديب ✅':'محتاج شيت الموارد البشرية وشيت Rider LVL في data.xlsx';
+  'تقدر تعدل أو تحذف أي مندوب من عندك ✅':'محتاج data.xlsx فيه الموارد البشرية وRider LVL';
  document.getElementById('accTable').innerHTML=
- '<tr><th>الآي دي</th><th>اسم المندوب</th><th>الطلبات</th><th>الأساسي</th><th>المسافة</th><th>حافز قطاعي</th><th>حافز إضافي</th><th>الخصومات</th><th>المستحق</th></tr>'+
+ '<tr><th>الآي دي</th><th>الاسم</th><th>الطلبات</th><th>الأساسي</th><th>المسافة</th><th>حافز قطاعي</th><th>حافز إضافي</th><th>الخصومات</th><th>المستحق</th><th>إجراءات</th></tr>'+
  list.map(x=>`<tr><td>${x.id}</td><td class="${x.name==='غير موجود'?'bad':''}">${x.name}</td>
  <td>${fmt(x.orders)}</td><td>${fmt(x.basic)}</td><td>${fmt(x.distance)}</td>
  <td>${fmt(x.segment)}</td><td>${fmt(x.bonus)}</td><td>${fmt(x.deduct)}</td>
- <td><b>${fmt(x.net)}</b></td></tr>`).join('');
+ <td><b>${fmt(x.net)}</b></td>
+ <td><button class="edit" onclick="editRider('${x.id}')">✏️ تعديل</button>
+ <button class="del" onclick="deleteRider('${x.id}')">🗑️ حذف</button></td></tr>`).join('');
+}
+function setName(id,name){
+ let hr=sheets['الموارد البشرية'];
+ let row=hr.find((r,i)=>i>0&&String(r[1]).trim()===id);
+ if(row)row[0]=name;
+ else if(name&&name!=='غير موجود')hr.push([name,id,'','']);
+}
+function setBonus(id,value){
+ let bonus=sheets['Rider_Bonus_Wallet'];
+ if(!bonus||!bonus.length)sheets['Rider_Bonus_Wallet']=bonus=[['Rider ID','Total Quest','Contract Name']];
+ let row=bonus.find((r,i)=>i>0&&String(r[0]).trim()===id);
+ if(row)row[1]=value;else if(value)bonus.push([id,value,'aqab_habib_ftr']);
+}
+function editRider(id){
+ let x=joined.find(r=>r.id===id);if(!x)return;
+ let name=prompt('اسم المندوب',x.name);if(name===null)return;
+ let orders=prompt('الطلبات',x.orders);if(orders===null)return;
+ let basic=prompt('الأساسي',x.basic);if(basic===null)return;
+ let distance=prompt('المسافة',x.distance);if(distance===null)return;
+ let segment=prompt('الحافز القطاعي',x.segment);if(segment===null)return;
+ let bonus=prompt('الحافز الإضافي',x.bonus);if(bonus===null)return;
+ let deduct=prompt('الخصومات بالسالب مثال -100',x.deduct);if(deduct===null)return;
+ let riders=sheets['Rider LVL'],h=riders[0].map(v=>String(v).trim()),r=riders[x.row];
+ r[idx(h,'completed_orders')]=num(orders);
+ r[idx(h,'basic_payment')]=num(basic);
+ r[idx(h,'distance_payment')]=num(distance);
+ r[idx(h,'segment_payment')]=num(segment);
+ deductNames.forEach(n=>{let i=idx(h,n);if(i>=0)r[i]=0});
+ r[idx(h,'stacking_deduction')]=num(deduct);
+ setName(id,name.trim());setBonus(id,num(bonus));save();
+ alert('اتعدل ✅');
+}
+function deleteRider(id){
+ if(!confirm('تحذف المندوب '+id+' من الفاتورة؟'))return;
+ let x=joined.find(r=>r.id===id);
+ sheets['Rider LVL'].splice(x.row,1);save();alert('اتحذف ✅');
+}
+function addRider(){
+ let id=prompt('الآي دي');if(!id)return;
+ let name=prompt('اسم المندوب','غير موجود');if(name===null)return;
+ let orders=prompt('الطلبات','0');if(orders===null)return;
+ let basic=prompt('الأساسي','0');if(basic===null)return;
+ let distance=prompt('المسافة','0');if(distance===null)return;
+ let segment=prompt('الحافز القطاعي','0');if(segment===null)return;
+ let bonus=prompt('الحافز الإضافي','0');if(bonus===null)return;
+ let deduct=prompt('الخصومات بالسالب مثال -100','0');if(deduct===null)return;
+ let riders=sheets['Rider LVL'],h=riders[0].map(v=>String(v).trim());
+ let r=Array(h.length).fill(0);
+ r[idx(h,'rider_id')]=id.trim();
+ r[1]='aqab_habib_ftr';
+ r[idx(h,'completed_orders')]=num(orders);
+ r[idx(h,'basic_payment')]=num(basic);
+ r[idx(h,'distance_payment')]=num(distance);
+ r[idx(h,'segment_payment')]=num(segment);
+ r[idx(h,'stacking_deduction')]=num(deduct);
+ riders.push(r);setName(id.trim(),name.trim());setBonus(id.trim(),num(bonus));save();
+ alert('اتضاف ✅');
+}
+function downloadExcel(){
+ let wb=XLSX.utils.book_new();
+ for(let name in sheets){
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sheets[name]),name);
+ }
+ XLSX.writeFile(wb,'data.xlsx');
+}
+function resetLocal(){
+ if(!confirm('تلغي تعديلاتك المحلية وترجع لنسخة الموقع؟'))return;
+ localStorage.removeItem('oqabSheets');location.reload();
 }
 function drawSimple(id,rowsData){
  document.getElementById(id+'Msg').textContent=rowsData.length?
