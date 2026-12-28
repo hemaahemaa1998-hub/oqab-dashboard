@@ -2,24 +2,6 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة تحكم oqab</title>
-<style>
-body{font-family:Arial,sans-serif;background:#0d1117;color:#fff;text-align:center;padding:40px 20px}
-h1{color:#2ea043}
-.box{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:25px;max-width:500px;margin:20px auto}
-</style>
-</head>
-<body>
-<h1>لوحة تحكم oqab</h1>
-<div class="box">
-<p>الموقع اشتغل بنجاح ✅</p>
-</div>
-</body>
-</html<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة تحكم oqab اللوجستية</title>
 <style>
@@ -97,4 +79,35 @@ input,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px 
 <tr><td>سارة خالد</td><td>محاسبة</td><td class="ok">حاضرة</td><td>-</td></tr>
 <tr><td>يوسف عمر</td><td>مشرف مخزن</td><td class="wait">إجازة</td><td>يرجع الأحد</td></tr></table>
 <div class="card" style="margin-top:14px"><h3>تنبيهات HR</h3><p>⚠️ تجديد إقامات: 3 &nbsp; ⚠️ انتهاء رخص قيادة: 4 &nbsp; ⚠️ كشف طبي سائقين: 6 &nbsp; 📋 مقابلات توظيف هذا الأسبوع: 5</p></div>
-</section>>
+</section>
+
+<section class="page"><h2>الأسطول والصيانة</h2>
+<table><tr><th>السيارة</th><th>النوع</th><th>السائق</th><th>العداد</th><th>الحالة</th></tr>
+<tr><td>أ ب ج 1234</td><td>تريلا</td><td>محمد علي</td><td>245,000 كم</td><td class="ok">شغالة</td></tr>
+<tr><td>د هـ و 5678</td><td>مبردة</td><td>أحمد حسن</td><td>189,000 كم</td><td class="wait">صيانة دورية</td></tr>
+<tr><td>ز ح ط 9012</td><td>دينا</td><td>خالد عمر</td><td>312,000 كم</td><td class="bad">عطل</td></tr></table>
+<div class="card" style="margin-top:14px"><p>⛽ استهلاك الوقود هذا الشهر: 21,400 لتر<br>🔧 صيانة قادمة: 7 سيارات<br>📄 استمارة وتأمين قرب ينتهي: 5 سيارات</p></div>
+</section>
+
+<section class="page"><h2>المخازن</h2>
+<div class="grid"><div class="card">أصناف بالمخزن<b>1,240</b></div><div class="card">طبلات مشغولة<b>860 / 1,000</b></div>
+<div class="card">وارد اليوم<b>18 شحنة</b></div><div class="card">صادر اليوم<b>22 شحنة</b></div></div>
+<div class="card" style="margin-top:14px">نسبة امتلاء المخزن 86%<div class="bar"><i style="width:86%"></i></div>
+<p>⚠️ أصناف قربت تخلص: 14 &nbsp; 📦 جرد شهري: آخر الشهر</p></div>
+</section>
+
+<section class="page"><h2>العملاء والمبيعات</h2>
+<table><tr><th>العميل</th><th>شحنات الشهر</th><th>القيمة</th><th>التقييم</th></tr>
+<tr><td>شركة النور</td><td>64</td><td>98,000 ر.س</td><td>⭐⭐⭐⭐⭐</td></tr>
+<tr><td>مصنع الخليج</td><td>47</td><td>121,000 ر.س</td><td>⭐⭐⭐⭐</td></tr>
+<tr><td>متجر السلام</td><td>89</td><td>54,000 ر.س</td><td>⭐⭐⭐⭐⭐</td></tr></table>
+<div class="card" style="margin-top:14px"><p>📞 شكاوى مفتوحة: 2 &nbsp; 🤝 عروض أسعار مرسلة: 9 &nbsp; 🆕 عملاء جدد: 4</p></div>
+</section>
+
+</main>
+<script>
+function show(n,b){document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('on',i==n));
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');window.scrollTo(0,0)}
+</script>
+</body>
+</html>
