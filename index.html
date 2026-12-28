@@ -2,57 +2,89 @@
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة تحكم oqab</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
 body{margin:0;font-family:Arial;background:#0f172a;color:#e2e8f0}
 header{background:#020617;padding:16px;text-align:center}h1{color:#22c55e;margin:0}
-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px;background:#020617;position:sticky;top:0}
+nav,.months{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px;background:#020617}
+nav{position:sticky;top:0;z-index:5}
 button{padding:11px 15px;border:0;border-radius:10px;background:#1e293b;color:#fff;font-size:15px;cursor:pointer}
-button.active,.add{background:#22c55e;color:#000;font-weight:bold}
-.add,.reset{width:100%;margin-top:8px;padding:14px}.reset{background:#475569;color:#fff}
+button.active,.add,.upload{background:#22c55e;color:#000;font-weight:bold}
+.months button.has{outline:2px solid #22c55e}
+.add,.upload,.reset{width:100%;margin-top:8px;padding:14px}.reset{background:#475569;color:#fff}
 .edit{background:#f59e0b;color:#000}.del{background:#dc2626}
 main{padding:16px;max-width:1150px;margin:auto}.page{display:none}.page.active{display:block}
 .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .grid b{font-size:23px;color:#22c55e;display:block}
-input{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box}
+input,select{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box;font-size:16px}
 table{width:100%;border-collapse:collapse;background:#1e293b}
 th,td{padding:10px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
 th{background:#020617;color:#22c55e}h2{color:#facc15}.bad{color:#f87171;font-weight:bold}
 </style></head><body>
-<header><h1>🚚 لوحة تحكم oqab اللوجستية</h1><p>فاتورة نوفمبر 2026 مربوطة بأسماء المناديب ✅</p></header>
+<header><h1>🚚 لوحة تحكم oqab اللوجستية</h1><p id="status"></p></header>
+<div class="months" id="months"></div>
 <nav>
 <button class="active" onclick="openPage('home',this)">🏠 الرئيسية</button>
 <button onclick="openPage('acc',this)">💰 الفواتير والمحاسبة</button>
 <button onclick="openPage('hr',this)">👥 الموارد البشرية</button>
 </nav>
 <main>
-<section id="home" class="page active"><h2>تحليل الفاتورة</h2><div class="grid" id="summary"></div></section>
+<section id="home" class="page active">
+<div class="card">
+<label>السنة</label>
+<select id="year" onchange="changeYear()">
+<option>2025</option><option selected>2026</option><option>2027</option>
+</select>
+<button class="upload" onclick="invoiceFile.click()">📄 ارفع فاتورة الشهر المختار</button>
+<input type="file" id="invoiceFile" accept=".xlsx,.xls" hidden onchange="readInvoice(this)">
+<p id="uploadMsg"></p>
+</div>
+<h2 id="monthTitle"></h2><div class="grid" id="summary"></div>
+</section>
 <section id="acc" class="page"><h2>💰 مستحقات المناديب</h2>
 <div class="card"><input id="q" placeholder="ابحث بالاسم أو الآي دي..." oninput="draw()">
 <button class="add" onclick="addRider()">➕ إضافة مندوب</button>
-<button class="reset" onclick="resetData()">↩️ إلغاء تعديلاتي</button></div>
+<button class="reset" onclick="deleteMonth()">🗑️ حذف بيانات الشهر ده</button></div>
 <div style="overflow:auto"><table id="accTable"></table></div></section>
 <section id="hr" class="page"><h2>👥 الموارد البشرية</h2>
 <div style="overflow:auto"><table id="hrTable"></table></div></section>
 </main>
 <script>
-const DEFAULT_DATA=[[4421569,"غير موجود",235,1410,821.14,293.75,0,-56,484.66],[4422335,"مد سيام ساركر",373,2984,1862.54,652.75,160,-502,272.59],[4422916,"مهدي حسن",423,3384,2244.23,740.25,150,-100,116.69],[4422943,"محمد هاشم محمد أسلم",347,2776,1955.73,607.25,0,-44,37.85],[4422968,"أبو نعيم",379,3032,2128.61,663.25,0,-60,3.72],[4422984,"اديتا",471,3768,2632.76,0,260,-144,15.32],[4423063,"نصير محمود ظفار محمود",416,3328,2337.86,936,160,-88,56.53],[4423142,"مد ناهيد امين مد",255,2040,1562.69,0,0,-544,447.84],[4424424,"محمد ال حسن  ريدوي",419,3352,2357.28,942.75,200,-100,146.49],[4430193,"رافع احمد",317,2536,1543.56,0,0,-102,241.94],[4439294,"نصير ميا",301,2408,1316.65,526.75,0,-260,405.86],[4445981,"غير موجود",162,972,720.77,0,0,-32,275.87],[4446331,"محمد أليم ظفار الله خان",359,2872,1643.67,628.25,0,-76,429.48],[4446342,"عوض سامي حسن الطيب",310,2480,1846.54,542.5,250,-76,533.66],[4446360,"حسيب عباس غلام صفدر",453,3624,2442.93,0,0,-92,181.41],[4446393,"جابران محمود ميرزا ارشد",535,4280,2551.87,936.25,280,-104,101.78],[4446413,"شكيل طاهر محمد بشير خان",386,3088,2185.82,675.5,160,-68,649.88],[4447299,"سيد علي عباس سياي سيد الفات",381,3048,1716.92,857.25,160,-80,159.07],[4447502,"محمد شهاب علي رحمن",325,2600,1491.07,568.75,0,-80,358.16],[4450431,"محمد فهيم بويان",486,3888,2496.52,850.5,0,-148,272.63],[4453088,"بشير ميا ميا بشير",426,3408,2339.75,532.5,0,-120,511.69],[4461033,"محمد عبيد محمد شهيد",368,2944,2044.04,828,0,-92,338.36],[4473524,"الريح محمد الزاكي الزين",176,1056,868.64,0,0,-32,496.86],[4474080,"الخطاب بابكر محمد علي",529,4232,2594.8,1190.25,400,-118,184.93],[4488451,"شهزاد امتياز",388,3104,2014.63,1067,300,-1056,0],[4496818,"ابراهيم محمد على عمر",350,2800,1945.92,612.5,0,-92,289.85],[4602501,"مد تيتون",242,1452,626.73,423.5,0,-64,445.88],[4604694,"غير موجود",379,3032,1862.63,473.75,160,-100,356.44],[4605075,"مجيد خان خادم شاه",355,2840,1973.07,621.25,200,-84,306.64],[4606963,"دانيش محمد محمد طارق",391,3128,2178.59,684.25,0,-112,52.3],[4637566,"محمد تنمي ساركر ساركر",462,3696,2311.57,577.5,200,-112,145.6],[4637662,"ساجيم - - رين",455,3640,2018.58,1023.75,200,-108,176.91],[4833325,"إبراهيم عبد الاله عبد الرحمن",501,4008,2476.75,876.75,280,-84,384.93],[4836002,"الطاهر مصطفى حسن محمد",300,1800,1102.99,0,0,-44,373.85]];
+const MONTH_NAMES=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const NOV=[[4421569,"غير موجود",235,1410,821.14,293.75,0,-56,484.66],[4422335,"مد سيام ساركر",373,2984,1862.54,652.75,160,-502,272.59],[4422916,"مهدي حسن",423,3384,2244.23,740.25,150,-100,116.69],[4422943,"محمد هاشم محمد أسلم",347,2776,1955.73,607.25,0,-44,37.85],[4422968,"أبو نعيم",379,3032,2128.61,663.25,0,-60,3.72],[4422984,"اديتا",471,3768,2632.76,0,260,-144,15.32],[4423063,"نصير محمود ظفار محمود",416,3328,2337.86,936,160,-88,56.53],[4423142,"مد ناهيد امين مد",255,2040,1562.69,0,0,-544,447.84],[4424424,"محمد ال حسن  ريدوي",419,3352,2357.28,942.75,200,-100,146.49],[4430193,"رافع احمد",317,2536,1543.56,0,0,-102,241.94],[4439294,"نصير ميا",301,2408,1316.65,526.75,0,-260,405.86],[4445981,"غير موجود",162,972,720.77,0,0,-32,275.87],[4446331,"محمد أليم ظفار الله خان",359,2872,1643.67,628.25,0,-76,429.48],[4446342,"عوض سامي حسن الطيب",310,2480,1846.54,542.5,250,-76,533.66],[4446360,"حسيب عباس غلام صفدر",453,3624,2442.93,0,0,-92,181.41],[4446393,"جابران محمود ميرزا ارشد",535,4280,2551.87,936.25,280,-104,101.78],[4446413,"شكيل طاهر محمد بشير خان",386,3088,2185.82,675.5,160,-68,649.88],[4447299,"سيد علي عباس سياي سيد الفات",381,3048,1716.92,857.25,160,-80,159.07],[4447502,"محمد شهاب علي رحمن",325,2600,1491.07,568.75,0,-80,358.16],[4450431,"محمد فهيم بويان",486,3888,2496.52,850.5,0,-148,272.63],[4453088,"بشير ميا ميا بشير",426,3408,2339.75,532.5,0,-120,511.69],[4461033,"محمد عبيد محمد شهيد",368,2944,2044.04,828,0,-92,338.36],[4473524,"الريح محمد الزاكي الزين",176,1056,868.64,0,0,-32,496.86],[4474080,"الخطاب بابكر محمد علي",529,4232,2594.8,1190.25,400,-118,184.93],[4488451,"شهزاد امتياز",388,3104,2014.63,1067,300,-1056,0],[4496818,"ابراهيم محمد على عمر",350,2800,1945.92,612.5,0,-92,289.85],[4602501,"مد تيتون",242,1452,626.73,423.5,0,-64,445.88],[4604694,"غير موجود",379,3032,1862.63,473.75,160,-100,356.44],[4605075,"مجيد خان خادم شاه",355,2840,1973.07,621.25,200,-84,306.64],[4606963,"دانيش محمد محمد طارق",391,3128,2178.59,684.25,0,-112,52.3],[4637566,"محمد تنمي ساركر ساركر",462,3696,2311.57,577.5,200,-112,145.6],[4637662,"ساجيم - - رين",455,3640,2018.58,1023.75,200,-108,176.91],[4833325,"إبراهيم عبد الاله عبد الرحمن",501,4008,2476.75,876.75,280,-84,384.93],[4836002,"الطاهر مصطفى حسن محمد",300,1800,1102.99,0,0,-44,373.85]];
 const HR=[["أبو نعيم","4422968","2606075741","2027-08-05","الدمام","بنجلاديش"],["إبراهيم عبد الاله عبد الرحمن","4833325","2509330235","2027-01-06","الدمام","السودان"],["ابراهيم محمد على عمر","4496818","2521560686","2027-03-13","الدمام","السودان"],["الخطاب بابكر محمد علي","4474080","2538228285","2027-02-13","الدمام","السودان"],["الريح محمد الزاكي الزين","4473524","2618620773","2027-01-08","الدمام","السودان"],["الطاهر مصطفى حسن محمد","4836002","2635855485","2027-01-14","الدمام","السودان"],["بشير ميا ميا بشير","4453088","2617699240","2027-03-07","الدمام","بنجلاديش"],["جابران محمود ميرزا ارشد","4446393","2581272388","2027-01-07","الدمام","باكستان"],["حسيب عباس غلام صفدر","4446360","2574542268","2027-01-26","الدمام","باكستان"],["دانيش محمد محمد طارق","4606963","2557856024","2027-03-15","الدمام","باكستان"],["رافع احمد","4430193","2614673057","2027-03-28","الدمام","بنجلاديش"],["ريدوي مياه","4423160","2558436487","2027-03-26","الدمام","بنجلاديش"],["ساجيم - - رين","4637662","2261308767","2027-02-18","الدمام","نيبالي"],["سيد شهباز حيدر شاه","4425164","2618613216","2026-07-07","الدمام","باكستان"],["سيد علي عباس سياي سيد الفات","4447299","2579312709","2026-12-09","الدمام","باكستان"],["شكيل طاهر محمد بشير خان","4446413","2581101314","2027-01-02","الدمام","باكستان"],["شهزاد امتياز","4488451","2370253359","2027-02-10","الدمام","هندى"],["صابير جمال خاندكار خاندكار","4430253","2612639704","2026-08-07","الدمام","بنجلاديش"],["عوض سامي حسن الطيب","4446342","2616287641","2027-03-25","الدمام","السودان"],["مجيد خان خادم شاه","4605075","2581101074","2027-01-02","الدمام","باكستان"],["محمد أليم ظفار الله خان","4446331","2574542367","2027-04-21","الدمام","باكستان"],["محمد تنمي ساركر ساركر","4637566","2603398567","2027-07-04","الدمام","بنجلاديش"],["محمد شهاب علي رحمن","4447502","2556514178","2026-12-01","الدمام","باكستان"],["محمد عبيد محمد شهيد","4461033","2580999817","2027-01-07","الدمام","باكستان"],["محمد فهيم بويان","4450431","2590796708","2027-02-12","الدمام","بنجلاديش"],["محمد هاشم محمد أسلم","4422943","2581101926","2027-01-02","الدمام","باكستان"],["محمد ال حسن  ريدوي","4424424","2598937858","2027-02-02","الدمام","بنجلاديش"],["مد تيتون","4602501","2614560767","2027-02-08","الدمام","بنجلاديش"],["مد ربيع ال مد مياه","4422706","2586378651","2027-02-25","الدمام","بنجلاديش"],["مد سيام ساركر","4422335","2614673255","2027-03-28","الدمام","بنجلاديش"],["مد ناهيد امين مد","4423142","2569679752","2027-02-13","الدمام","بنجلاديش"],["مهدي حسن","4422916","2614670996","2027-03-15","الدمام","بنجلاديش"],["نصير محمود ظفار محمود","4423063","2599930613","2027-05-24","الدمام","باكستان"],["اديتا","4422984","2600393264","2027-05-28","الدمام","باكستان"],["نصير ميا","4439294","2605550017","2027-05-29","الدمام","باكستان"]];
-let DATA=JSON.parse(localStorage.getItem('oqabData')||'null')||DEFAULT_DATA;
+let ALL=JSON.parse(localStorage.getItem('oqabMonths')||'null')||{'2026-11':NOV};
+let year='2026',month=11;
+function key(){return year+'-'+String(month).padStart(2,'0')}
+function DATA(){return ALL[key()]||[]}
 function openPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.add('active');btn.classList.add('active')}
 function fmt(n){return Math.round(n).toLocaleString('en-US')}
+function num(v){return parseFloat(String(v).replace(/[^0-9.-]/g,''))||0}
 function net(x){return x[3]+x[4]+x[5]+x[6]+x[7]}
-function save(){localStorage.setItem('oqabData',JSON.stringify(DATA));draw()}
+function save(){localStorage.setItem('oqabMonths',JSON.stringify(ALL));draw()}
+function changeYear(){year=document.getElementById('year').value;draw()}
+function selectMonth(m){month=m;draw()}
+function drawMonths(){
+ document.getElementById('months').innerHTML=MONTH_NAMES.map((n,i)=>{
+  let k=year+'-'+String(i+1).padStart(2,'0');
+  return `<button class="${month===i+1?'active':''} ${ALL[k]?'has':''}" onclick="selectMonth(${i+1})">${n}${ALL[k]?' ✅':''}</button>`;
+ }).join('');
+}
 function draw(){
+ drawMonths();
+ let data=DATA();
+ document.getElementById('status').textContent=MONTH_NAMES[month-1]+' '+year+(data.length?' ✅':' — لسه منزلش');
+ document.getElementById('monthTitle').textContent='تحليل '+MONTH_NAMES[month-1]+' '+year;
  let q=document.getElementById('q').value.trim();
- let list=[...DATA].sort((a,b)=>net(b)-net(a)).filter(x=>JSON.stringify(x).includes(q));
+ let list=[...data].sort((a,b)=>net(b)-net(a)).filter(x=>JSON.stringify(x).includes(q));
  document.getElementById('accTable').innerHTML='<tr><th>الآي دي</th><th>الاسم</th><th>الطلبات</th><th>الأساسي</th><th>المسافة</th><th>حافز قطاعي</th><th>حافز إضافي</th><th>الخصومات</th><th>رصيد المندوب</th><th>المستحق</th><th>إجراءات</th></tr>'+
  list.map(x=>`<tr><td>${x[0]}</td><td class="${x[1]==='غير موجود'?'bad':''}">${x[1]}</td><td>${fmt(x[2])}</td><td>${fmt(x[3])}</td><td>${fmt(x[4])}</td><td>${fmt(x[5])}</td><td>${fmt(x[6])}</td><td>${fmt(x[7])}</td><td>${fmt(x[8])}</td><td><b>${fmt(net(x))}</b></td>
  <td><button class="edit" onclick="editRider(${x[0]})">✏️ تعديل</button> <button class="del" onclick="deleteRider(${x[0]})">🗑️ حذف</button></td></tr>`).join('');
- let t=DATA.reduce((s,x)=>({o:s.o+x[2],b:s.b+x[6],d:s.d+x[7],n:s.n+net(x)}),{o:0,b:0,d:0,n:0});
+ let t=data.reduce((s,x)=>({o:s.o+x[2],b:s.b+x[6],d:s.d+x[7],n:s.n+net(x)}),{o:0,b:0,d:0,n:0});
  document.getElementById('summary').innerHTML=`
- <div class="card">المناديب<b>${DATA.length}</b></div>
- <div class="card">غير موجودين<b>${DATA.filter(x=>x[1]==='غير موجود').length}</b></div>
+ <div class="card">المناديب<b>${data.length}</b></div>
+ <div class="card">غير موجودين<b>${data.filter(x=>x[1]==='غير موجود').length}</b></div>
  <div class="card">الطلبات<b>${fmt(t.o)}</b></div>
  <div class="card">الحافز الإضافي<b>${fmt(t.b)}</b></div>
  <div class="card">الخصومات<b>${fmt(t.d)}</b></div>
@@ -60,8 +92,30 @@ function draw(){
  document.getElementById('hrTable').innerHTML='<tr><th>الاسم</th><th>الآي دي</th><th>الإقامة</th><th>انتهاء الإقامة</th><th>المدينة</th><th>الجنسية</th></tr>'+
  HR.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
 }
+async function readInvoice(input){
+ try{
+  let wb=XLSX.read(await input.files[0].arrayBuffer(),{type:'array'});
+  let rows=name=>wb.SheetNames.includes(name)?XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''}):[];
+  let riders=rows('Rider LVL'),bonusRows=rows('Rider_Bonus_Wallet');
+  if(riders.length<2)throw 0;
+  let people={};HR.forEach(r=>people[r[1]]=r[0]);
+  let bonuses={};bonusRows.slice(1).forEach(r=>bonuses[String(r[0]).trim()]=num(r[1]));
+  let h=riders[0].map(x=>String(x).trim());
+  let idx=n=>h.indexOf(n);
+  let deductCols=['stacking_deduction','declined_penalties_day_logic','late_penalty','no_show_penalty','no_show_penalty_special_cities','daily_acceptance_rate_penalty','missed_days_penalty','working_days_penalty'].map(idx).filter(i=>i>=0);
+  ALL[key()]=riders.slice(1).filter(r=>r[idx('rider_id')]!=='').map(r=>{
+   let id=String(r[idx('rider_id')]).trim();
+   return [parseInt(id),people[id]||'غير موجود',num(r[idx('completed_orders')]),num(r[idx('basic_payment')]),
+   num(r[idx('distance_payment')]),num(r[idx('segment_payment')]),bonuses[id]||0,
+   deductCols.reduce((s,i)=>s+num(r[i]),0),num(r[idx('Rider Balance')])];
+  });
+  save();
+  document.getElementById('uploadMsg').textContent='اتحفظت فاتورة '+MONTH_NAMES[month-1]+' '+year+' ✅';
+ }catch(e){alert('الملف ده مش فاتورة صح، مفيهوش Rider LVL')}
+ input.value='';
+}
 function editRider(id){
- let x=DATA.find(r=>r[0]==id);if(!x)return;
+ let x=DATA().find(r=>r[0]==id);if(!x)return;
  let labels=['الاسم','الطلبات','الأساسي','المسافة','الحافز القطاعي','الحافز الإضافي','الخصومات بالسالب','رصيد المندوب'];
  for(let i=0;i<labels.length;i++){
   let v=prompt(labels[i],x[i+1]);if(v===null)return;
@@ -70,8 +124,8 @@ function editRider(id){
  save();alert('اتعدل ✅');
 }
 function deleteRider(id){
- if(!confirm('تحذف المندوب '+id+'؟'))return;
- DATA=DATA.filter(x=>x[0]!=id);save();alert('اتحذف ✅');
+ if(!confirm('تحذف المندوب '+id+' من الشهر ده؟'))return;
+ ALL[key()]=DATA().filter(x=>x[0]!=id);save();
 }
 function addRider(){
  let id=prompt('الآي دي');if(!id)return;
@@ -80,8 +134,12 @@ function addRider(){
  for(let label of ['الطلبات','الأساسي','المسافة','الحافز القطاعي','الحافز الإضافي','الخصومات بالسالب','رصيد المندوب']){
   let v=prompt(label,'0');if(v===null)return;vals.push(parseFloat(v)||0);
  }
- DATA.push(vals);save();alert('اتضاف ✅');
+ if(!ALL[key()])ALL[key()]=[];
+ ALL[key()].push(vals);save();alert('اتضاف ✅');
 }
-function resetData(){if(confirm('تلغي تعديلاتك؟')){localStorage.removeItem('oqabData');location.reload()}}
+function deleteMonth(){
+ if(!confirm('تحذف بيانات '+MONTH_NAMES[month-1]+' '+year+'؟'))return;
+ delete ALL[key()];save();
+}
 draw();
 </script></body></html>
