@@ -1,145 +1,18 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة عقاب</title>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<style>
-*{box-sizing:border-box}body{font-family:system-ui;margin:0;background:#111827;color:#f8fafc}
-.layout{display:flex;min-height:100vh}
-.side{width:300px;flex:0 0 300px;background:linear-gradient(180deg,#facc15,#f59e0b);color:#111827;padding:18px;position:sticky;top:0;height:100vh;overflow:auto}
-.side h1{margin:0 0 4px;font-size:28px}.side p{margin:0 0 16px;font-weight:600}
-.panel{background:rgba(255,255,255,.88);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 4px 14px rgba(0,0,0,.15)}
-.panel b{display:block;margin-bottom:8px}
-input,select,button{width:100%;padding:10px;border-radius:10px;border:1px solid #d1d5db;margin:4px 0;font-size:14px}
-button{background:#111827;color:#facc15;font-weight:800;cursor:pointer;border:0}
-button.light{background:#fff;color:#111827;border:2px solid #111827}
-.main{flex:1;padding:18px;min-width:0}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.k{background:#1f2937;border-top:5px solid #facc15;border-radius:16px;padding:14px}
-.k small{color:#cbd5e1}.k div{font-size:24px;font-weight:800;color:#fde047}
-.wrap{overflow:auto;background:#1f2937;border-radius:16px;margin-top:14px}
-table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
-th{background:#facc15;color:#111827;padding:10px}td{padding:8px;border-bottom:1px solid #374151;text-align:center}
-tr:hover{background:#273449}.pos{color:#4ade80}.neg{color:#f87171}
-.tier{font-weight:900;padding:3px 9px;border-radius:20px;background:#374151}
-.A{color:#4ade80}.B{color:#fde047}.C{color:#f87171}
-td input{width:78px;padding:6px;margin:0;text-align:center}
-#msg{font-size:12px;line-height:1.7;word-break:break-word}
-@media(max-width:800px){.layout{flex-direction:column}.side{width:100%;flex:none;height:auto;position:static}}
-</style></head><body>
-<div class="layout">
-<aside class="side">
-<h1>🦅 عقاب</h1><p>لوحة المناديب والمحاسبة</p>
-<div class="panel"><b>📤 التحديث اليومي</b>
-<label>الشهر</label><input type="month" id="month">
-<label>الشيتات</label><input type="file" id="files" multiple accept=".csv,.xlsx,.xls">
-<button onclick="upload()">ارفع واستبدل القديم</button><div id="msg"></div>
-<small>نفس الشهر ونفس نوع الشيت: الجديد يلغي القديم. الإقامات والمناديب ثابتة.</small></div>
-<div class="panel"><b>👀 العرض</b>
-<label>شهر العرض</label><select id="sel" onchange="render()"></select>
-<label>بحث بالاسم أو ID</label><input id="q" oninput="render()" placeholder="اكتب هنا">
-<label>المستوى</label><select id="tier" onchange="render()">
-<option value="">الكل</option><option>A</option><option>B</option><option>C</option></select>
-<button class="light" onclick="exportCSV()">⬇ تنزيل Excel</button></div>
-<div class="panel"><b>💰 الحساب</b>
-<small>الثابت 5400 + المحفظة − خصومات الفاتورة − زايد البنزين فوق 1050.<br>
-البنزين تكتبه انت في الجدول ويتحفظ.</small></div>
-</aside>
-<main class="main"><h2 style="margin-top:0">أداء ومحاسبة المناديب</h2>
-<div class="cards" id="sum"></div><div class="wrap" id="out"></div></main>
-</div>
-<script>
-const FIXED=5400,FUEL_LIMIT=1050,TIER_A=450,TIER_B=350;
-let DB=JSON.parse(localStorage.getItem('oqab3')||'{"months":{},"riders":[],"fuel":{}}');
-const save=()=>localStorage.setItem('oqab3',JSON.stringify(DB));
-const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]/g,'');
-const num=v=>{let n=parseFloat(String(v??'').replace(/,/g,''));return isNaN(n)?0:n};
-function pick(r,names){for(let k in r){let n=norm(k);
- if(names.some(x=>n===norm(x)||n.includes(norm(x))))return r[k]}return ''}
-const idOf=r=>String(pick(r,['Rider Id','rider_id','رقم المندوب','ID'])).replace(/\.0$/,'').trim();
-function classify(rows,name){let h=Object.keys(rows[0]||{}).map(norm).join(' '),f=norm(name);
- if(h.includes('workingdays')||h.includes('attendancerate'))return'perf';
- if(h.includes('payablekm')||h.includes('totalkm'))return'dist';
- if(h.includes('iqama')||h.includes('الإقامة')||h.includes('الاقامة')||h.includes('nationality')||h.includes('الجنسية'))return'riders';
- if(f.includes('wallet')||h.includes('wallet')||f.includes('محفظ'))return'wallet';
- if(h.includes('segment')||h.includes('basicpayment')||h.includes('distancepayment'))return'seg';
- if(f.includes('invoice')||h.includes('invoice')||f.includes('فاتور'))return'invoice';
- return'other';}
-async function upload(){let m=month.value,fs=[...files.files];
- if(!fs.length)return alert('اختار ملفات الأول');msg.innerHTML='';
- for(let f of fs){let wb=XLSX.read(await f.arrayBuffer()),rows=[];
-  wb.SheetNames.forEach(s=>rows.push(...XLSX.utils.sheet_to_json(wb.Sheets[s],{defval:''})));
-  let t=classify(rows,f.name);
-  if(t==='riders')DB.riders=rows;
-  else{if(!m)return alert('اختار الشهر');DB.months[m]=DB.months[m]||{};DB.months[m][t]=rows}
-  msg.innerHTML+='✅ '+f.name+'<br>← '+t+' | '+rows.length+' سطر<br>';}
- save();fillMonths(m);render();}
-function fillMonths(m){sel.innerHTML=Object.keys(DB.months).sort().reverse()
- .map(x=>`<option>${x}</option>`).join('');if(m)sel.value=m;}
-function build(){let m=sel.value,d=DB.months[m]||{},map={};
- const get=r=>{let id=idOf(r);if(!id)return null;
-  return map[id]=map[id]||{id,name:'',iqama:'',exp:'',days:0,hrs:0,att:0,acc:0,orders:0,
-  km:0,payKm:0,basic:0,distPay:0,segPay:0,quest:0,pen:0,income:0}};
- DB.riders.forEach(r=>{let p=get(r);if(!p)return;
-  p.name=pick(r,['Rider Name','اسم المندوب','الاسم','Name']);
-  p.iqama=pick(r,['Iqama','الإقامة','الاقامة']);
-  p.exp=pick(r,['Expiry','انتهاء الإقامة','تاريخ الانتهاء','انتهاء'])});
- (d.perf||[]).forEach(r=>{let p=get(r);if(!p)return;
-  p.days+=num(pick(r,['Working Days']));p.hrs+=num(pick(r,['Actual Working Hours']));
-  p.att=num(pick(r,['Attendance Rate']));p.acc=num(pick(r,['Acceptance Rate']));
-  p.orders+=num(pick(r,['Completed Deliveries']))});
- (d.dist||[]).forEach(r=>{let p=get(r);if(!p)return;
-  p.km+=num(pick(r,['Total KM']));p.payKm+=num(pick(r,['Payable KM']));
-  if(!p.orders)p.orders+=num(pick(r,['Completed Deliveries']))});
- (d.seg||[]).forEach(r=>{let p=get(r);if(!p)return;
-  let b=num(pick(r,['basic_payment','Basic Payment'])),
-      di=num(pick(r,['distance_payment','Distance Payment'])),
-      se=num(pick(r,['segment_payment','Segment Payment'])),
-      tot=num(pick(r,['total_payment','Total Amount','amount']));
-  p.basic+=b;p.distPay+=di;p.segPay+=se;p.income+=tot||(b+di+se);
-  if(tot)p.pen+=tot-(b+di+se)});
- (d.wallet||[]).forEach(r=>{let p=get(r);if(!p)return;
-  let a=num(pick(r,['amount','bonus','total','المبلغ']));p.quest+=a});
- (d.invoice||[]).forEach(r=>{let p=get(r);if(!p)return;
-  let ded=num(pick(r,['deduction','penalty','استقطاع','خصم']));
-p.pen-=Math.abs(ded);
-  if(!p.income)p.income+=num(pick(r,['amount','total','المبلغ','الإجمالي']))});
- return Object.values(map).map(p=>{
-  p.tier=p.orders>=TIER_A?'A':p.orders>=TIER_B?'B':'C';
-  p.fuel=num((DB.fuel[m]||{})[p.id]);
-  p.fuelExcess=Math.max(0,p.fuel-FUEL_LIMIT);
-  p.salary=FIXED+p.quest+p.pen-p.f
-   uelExcess;
-  p.perDay=p.days?p.orders/p.days:0;return p})
- .sort((a,b)=>b.orders-a.orders);}
-let LAST=[];
-function setFuel(id,v){let m=sel.value;DB.fuel[m]=DB.fuel[m]||{};
- DB.fuel[m][id]=num(v);save();render();}
-  function render(){LAST=build();let qq=q.value.trim(),tt=tier.value;
- let rows=LAST.filter(p=>(!qq||p.id.includes(qq)||String(p.name).includes(qq))&&(!tt||p.tier===tt));
- let ord=LAST.reduce((s,p)=>s+p.orders,0),inc=LAST.reduce((s,p)=>s+p.income,0),
-     sal=LAST.reduce((s,p)=>s+p.salary,0);
-    sum.innerHTML=
- `<div class="k"><small>المناديب</small><div>${LAST.length}</div></div>
-  <div class="k"><small>الطلبات</small><div>${ord}</div></div>
-  <div class="k"><small>دخل الشيتات</small><div>${inc.toFixed(0)}</div></div>
-  <div class="k"><small>إجمالي الرواتب</small><div>${sal.toFixed(0)}</div></div>
-  <div class="k"><small>A / B / C</small><div>${LAST.filter(p=>p.tier=='A').length} / ${LAST.filter(p=>p.tier=='B').length} / ${LAST.filter(p=>p.tier=='C').length}</div></div>`;
-out.innerHTML='<table><tr><th>المندوب</th><th>المستوى</th><th>أيام</th><th>ساعات</th><th>طلبات</th><th>طلب/يوم</th><th>حضور%</th><th>قبول%</th><th>كم مدفوع</th><th>أساسي</th><th>مسافة</th><th>سيجمنت</th><th>الدخل</th><th>الثابت</th><th>محفظة</th><th>خصومات</th><th>بنزين يدوي</th><th>زايد البنزين</th><th>الراتب النهائي</th><th>انتهاء الإقامة</th></tr>'+
-                          rows.map(p=>`<tr><td>${p.name||''}<br><small>${p.id}</small></td>
- <td><span class="tier ${p.tier}">${p.tier}</span></td><td>${p.days}</td>
- <td>${p.hrs.toFixed(0)}</td><td>${p.orders}</td><td>${p.perDay.toFixed(1)}</td>
- <td>${(p.att*100).toFixed(0)}</td><td>${(p.acc*100).toFixed(0)}</td>
- <td>${p.payKm.toFixed(0)}</td><td>${p.basic.toFixed(0)}</td>
- <td>${p.distPay.toFixed(0)}</td><td>${p.segPay.toFixed(0)}</td>
- <td>${p.income.toFixed(0)}</td><td>${FIXED}</td>
- <td class="pos">+${p.quest.toFixed(0)}</td>
- <td class="neg">${p.pen.toFixed(0)}</td>
- <td><input type="number" value="${p.fuel||''}" onchange="setFuel('${p.id}',this.value)"></td>
- <td class="neg">${p.fuelExcess?'-'+p.fuelExcess.toFixed(0):0}</td>
- <td><b>${p.salary.toFixed(0)}</b></td><td>${p.exp||''}</td></tr>`).join('')+'</table>';}
-function exportCSV(){let csv='ID,Name,Tier,Days,Orders,Income,Fixed,Wallet,Deductions,Fuel,FuelExcess,Salary\n'+
- LAST.map(p=>[p.id,p.name,p.tier,p.days,p.orders,p.income.toFixed(0),FIXED,
- p.quest.toFixed(0),p.pen.toFixed(0),p.fuel,p.fuelExcess,p.salary.toFixed(0)].join(',')).join('\n');
- let a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob(['\ufeff'+csv]));a.download='oqab.csv';a.click();}
-month.value=new Date().toISOString().slice(0,7);fillMonths();render();
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة إبراهيم للمتابعة</title><style>body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:16px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button{background:#1e293b;color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer}button.on,.green{background:#16a34a}.page{display:none}.page.on{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.card{background:#1e293b;padding:16px;border-radius:14px;margin:10px 0}.card b{display:block;font-size:26px;color:#22c55e;margin-top:6px}table{width:100%;border-collapse:collapse;background:#111827}th,td{padding:9px;border-bottom:1px solid #334155;text-align:center;white-space:nowrap}th{background:#14532d}.wrap{overflow:auto}</style></head><body><h1>📊 لوحة إبراهيم للمتابعة</h1><nav id="nav"></nav><main id="main"></main><script>
+const SN={4637662:'ساجيم رين',4488451:'شهزاد امتياز',4602501:'مد تيتون',4422984:'اديتا',4424424:'محمد ال حسن ريدوي',4446393:'جابران محمود',4833325:'إبراهيم عبد الاله',4423063:'نصير محمود',4422916:'مهدي حسن',4446413:'شكيل طاهر',4423142:'مد ناهيد امين',4450431:'محمد فهيم بويان',4606963:'دانيش محمد',4637566:'محمد تنمي ساركر',4836002:'الطاهر مصطفى',4473524:'الريح محمد الزاكي',4446360:'حسيب عباس',4474080:'الخطاب بابكر',4605075:'مجيد خان',4446342:'عوض سامي',4422968:'أبو نعيم',4422943:'محمد هاشم',4496818:'ابراهيم محمد على عمر',4446331:'محمد أليم',4430193:'رافع احمد',4439294:'نصير ميا',4445981:'غير موجود',4461033:'محمد عبيد',4422335:'مد سيام ساركر',4453088:'بشير ميا',4447299:'سيد علي عباس',4422706:'مد ربيع ال',4423160:'ريدوي مياه',4421569:'غير موجود'};
+const NOV=[[4421569,235,'D'],[4422335,373,'C'],[4422916,423,'C'],[4422943,347,'C'],[4422968,379,'C'],[4422984,471,'F'],[4423063,416,'B'],[4423142,255,'F'],[4424424,419,'B'],[4430193,317,'F'],[4439294,301,'C'],[4445981,162,'F'],[4446331,359,'C'],[4446342,310,'C'],[4446360,453,'F'],[4446393,535,'C'],[4446413,386,'C'],[4447299,381,'B'],[4447502,325,'C'],[4450431,486,'C'],[4453088,426,'D'],[4461033,368,'B'],[4473524,176,'F'],[4474080,529,'B'],[4488451,388,'A'],[4496818,350,'C'],[4602501,242,'C'],[4604694,379,'D'],[4605075,355,'C'],[4606963,391,'C'],[4637566,462,'D'],[4637662,455,'B'],[4833325,501,'C'],[4836002,300,'F']];
+const DEC=[[4422706,74,'E'],[4423160,72,'F'],[4424424,447,'A'],[4836002,367,'F'],[4602501,463,'B'],[4488451,478,'B'],[4637662,493,'B'],[4422984,451,'F'],[4422916,431,'B'],[4461033,252,'F'],[4446393,447,'B'],[4422943,339,'C'],[4423063,436,'C'],[4446331,334,'C'],[4833325,442,'C'],[4473524,366,'F'],[4474080,363,'F'],[4450431,392,'C'],[4422335,231,'C'],[4453088,170,'E'],[4446360,366,'F'],[4445981,277,'F'],[4496818,337,'C'],[4447299,87,'E'],[4606963,381,'C'],[4446342,359,'D'],[4422968,340,'F'],[4430193,307,'D'],[4423142,402,'F'],[4637566,370,'D'],[4446413,410,'F'],[4605075,362,'D'],[4421569,67,'F'],[4439294,287,'F']];
+const fmt=n=>Number(n).toLocaleString('en-US'),nm=id=>SN[id]||id;
+function sal(o,l){if((l=='A'||l=='B')&&o>=450)return 2000+(o-450)*8;if(l=='A'||l=='B')return o*4;if((l=='C'||l=='D')&&o>450)return 1350+(o-450)*6;if(o>450)return 1350+(o-450)*4;return o*3}
+const pages=[['home','🏠 نظرة عامة'],['perf','📈 الأداء والليفل'],['salary','💵 الرواتب'],['acc','🧾 المحاسبة'],['dist','🛣️ المسافة'],['iqama','🪪 الإقامات']];
+pages.forEach((p,i)=>{let b=document.createElement('button');b.textContent=p[1];b.onclick=()=>{document.querySelectorAll('.page,nav button').forEach(x=>x.classList.remove('on'));document.getElementById(p[0]).classList.add('on');b.classList.add('on')};if(!i)b.className='on';nav.appendChild(b);let s=document.createElement('section');s.id=p[0];s.className='page'+(!i?' on':'');main.appendChild(s)});
+let decOrd=DEC.reduce((s,x)=>s+x[1],0),decSal=DEC.reduce((s,x)=>s+sal(x[1],x[2]),0);
+home.innerHTML='<div class="grid"><div class="card">المناديب<b>34</b></div><div class="card">طلبات ديسمبر<b>'+fmt(decOrd)+'</b></div><div class="card">رواتب ديسمبر<b>'+fmt(decSal)+' ريال</b></div><div class="card">طلبات نوفمبر<b>12,655</b></div><div class="card">صافي الشركة نوفمبر<b>194,969 ريال</b></div><div class="card">كم مدفوعة ديسمبر<b>51,222</b></div></div><div class="card">الليفل ديسمبر: A واحد، B خمسة، C تمانية، D أربعة، E تلاتة، F تلاتاشر. أكبر مشكلة هي F والتحقق.</div>';
+function tbl(data,money){let r=[...data].sort((a,b)=>b[1]-a[1]);return '<div class="wrap"><table><tr><th>#</th><th>الاسم</th><th>الآي دي</th><th>الليفل</th><th>الطلبات</th><th>ناقصه ل450</th>'+(money?'<th>الراتب</th>':'')+'</tr>'+r.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+nm(x[0])+'</td><td>'+x[0]+'</td><td><b>'+x[2]+'</b></td><td><b>'+x[1]+'</b></td><td>'+(x[1]>=450?'✅ حقق':450-x[1])+'</td>'+(money?'<td><b>'+fmt(sal(x[1],x[2]))+'</b></td>':'')+'</tr>').join('')+'</table></div>'}
+perf.innerHTML='<h2>📈 أداء ديسمبر والليفل A-F</h2>'+tbl(DEC,0);
+function showSal(m){let d=m=='nov'?NOV:DEC;salBox.innerHTML='<div class="card">إجمالي رواتب '+(m=='nov'?'نوفمبر':'ديسمبر')+'<b>'+fmt(d.reduce((s,x)=>s+sal(x[1],x[2]),0))+' ريال</b></div>'+tbl(d,1)}
+salary.innerHTML='<h2>💵 الرواتب</h2><div class="card"><button class="green" onclick="showSal(\'nov\')">نوفمبر</button> <button class="green" onclick="showSal(\'dec\')">ديسمبر</button></div><div id="salBox"></div>';showSal('dec');
+acc.innerHTML='<h2>🧾 محاسبة نوفمبر</h2><div class="grid"><div class="card">الطلبات<b>12,655</b></div><div class="card">صافي الشركة<b>194,969 ريال</b></div><div class="card">أعلى فاتورة: الخطاب بابكر<b>8,299 ريال</b></div><div class="card">ربح الخطاب للشركة<b>3,099 ريال</b></div></div><div class="card">الخطاب نوفمبر: 529 طلب، أساسي 4,232، مسافة 2,595، قطاعي 1,190، إضافي 400، خصومات -118، التكلفة 5,200.</div>';
+dist.innerHTML='<h2>🛣️ مسافة ديسمبر لحد 27</h2><div class="grid"><div class="card">توصيلات مكتملة<b>11,400</b></div><div class="card">كم إجمالي<b>62,489</b></div><div class="card">كم مدفوعة<b>51,222</b></div></div>';
+iqama.innerHTML='<h2>🪪 الإقامات</h2><div class="card">في 4 إقامات منتهية لازم تتجدد، أهمهم سيد علي عباس ومحمد شهاب انتهوا في ديسمبر.</div>';
 </script></body></html>
