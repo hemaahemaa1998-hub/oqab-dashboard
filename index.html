@@ -4,11 +4,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة الشركة</title>
 <style>
-body{font-family:Tahoma;background:#f0fdf4;margin:0;padding:18px;color:#123}
+body{font-family:Tahoma;background:#f0fdf4;margin:0;padding:16px;color:#123}
+nav{position:sticky;top:0;background:#f0fdf4;padding:10px 0;z-index:9}
 .c{background:#fff;padding:16px;border-radius:16px;margin:12px 0;box-shadow:0 4px 14px #0002}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.c b{display:block;font-size:25px;color:#047857}
-button{background:#16a34a;color:#fff;border:0;padding:11px 18px;border-radius:99px;font-weight:bold;cursor:pointer;margin:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.c b{display:block;font-size:24px;color:#047857}
+button{background:#fff;color:#065f46;border:2px solid #86efac;padding:10px 15px;border-radius:99px;font-weight:bold;cursor:pointer;margin:3px}
+button.on,.g{background:#16a34a;color:#fff}
+.red{background:#dc2626;color:#fff;border-color:#dc2626}
+.blue{background:#2563eb;color:#fff;border-color:#2563eb}
+.page{display:none}.page.on{display:block}
+input,select{padding:10px;border:2px solid #86efac;border-radius:10px;margin:3px}
 table{width:100%;border-collapse:collapse;background:#fff}
 th,td{padding:9px;border-bottom:1px solid #eee;text-align:center;white-space:nowrap}
 th{background:#065f46;color:#fff}
@@ -19,36 +25,75 @@ tfoot td{background:#dcfce7;font-weight:bold}
 .D{background:#f97316}.E{background:#ef4444}.F{background:#7c2d12}
 </style>
 <h1>🌿 لوحة الشركة كلها</h1>
+<nav id="nav"></nav>
+<section class="page on" id="home">
 <div class="grid" id="cards"></div>
-<div class="c">
-<h2>📈 المتابعة والليفل والرواتب</h2>
-<button onclick="show('dec')">ديسمبر</button>
-<button onclick="show('nov')">نوفمبر</button>
-<button onclick="excel()">⬇️ تنزيل إكسل</button>
-<div id="box"></div>
-</div>
 <div class="c">🧾 محاسبة نوفمبر: 12,655 طلب، صافي الشركة 194,969 ريال، فاتورة الخطاب 8,299 وربحه 3,099</div>
 <div class="c">🛣️ مسافة ديسمبر: 11,400 توصيلة، 62,489 كم، 51,222 كم مدفوعة</div>
 <div class="c">🪪 الإقامات: 4 منتهية لازم تتجدد</div>
+</section>
+<section class="page" id="main">
+<div class="c">
+<h2>📈 المتابعة والليفل والرواتب</h2>
+<button class="g" onclick="show('dec')">ديسمبر</button>
+<button class="g" onclick="show('nov')">نوفمبر</button>
+<button class="g" onclick="excel()">⬇️ تنزيل إكسل</button>
+<h3>➕ إضافة مندوب</h3>
+<input id="nId" placeholder="الآي دي"><input id="nName" placeholder="الاسم">
+<input id="nOrd" type="number" placeholder="الطلبات">
+<select id="nLv"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option selected>F</option></select>
+<button class="g" onclick="addR()">➕ ضيف</button>
+<div id="box"></div>
+</div>
+</section>
 <div id="secs"></div>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <script>
 const SN={4637662:'ساجيم رين',4488451:'شهزاد امتياز',4602501:'مد تيتون',4422984:'اديتا',4424424:'محمد ال حسن',4446393:'جابران محمود',4833325:'إبراهيم عبد الاله',4423063:'نصير محمود',4422916:'مهدي حسن',4446413:'شكيل طاهر',4423142:'مد ناهيد',4450431:'محمد فهيم',4606963:'دانيش محمد',4637566:'محمد تنمي',4836002:'الطاهر مصطفى',4473524:'الريح محمد',4446360:'حسيب عباس',4474080:'الخطاب بابكر',4605075:'مجيد خان',4446342:'عوض سامي',4422968:'أبو نعيم',4422943:'محمد هاشم',4496818:'ابراهيم محمد',4446331:'محمد أليم',4430193:'رافع احمد',4439294:'نصير ميا',4445981:'غير موجود',4461033:'محمد عبيد',4422335:'مد سيام',4453088:'بشير ميا',4447299:'سيد علي عباس',4422706:'مد ربيع',4423160:'ريدوي مياه',4421569:'غير موجود'};
 const P=s=>s.split(';').map(x=>x.split(','));
-const DEC=P('4422706,74,E;4423160,72,F;4424424,447,A;4836002,367,F;4602501,463,B;4488451,478,B;4637662,493,B;4422984,451,F;4422916,431,B;4461033,252,F;4446393,447,B;4422943,339,C;4423063,436,C;4446331,334,C;4833325,442,C;4473524,366,F;4474080,363,F;4450431,392,C;4422335,231,C;4453088,170,E;4446360,366,F;4445981,277,F;4496818,337,C;4447299,87,E;4606963,381,C;4446342,359,D;4422968,340,F;4430193,307,D;4423142,402,F;4637566,370,D;4446413,410,F;4605075,362,D;4421569,67,F;4439294,287,F');
+let DEC=P('4422706,74,E;4423160,72,F;4424424,447,A;4836002,367,F;4602501,463,B;4488451,478,B;4637662,493,B;4422984,451,F;4422916,431,B;4461033,252,F;4446393,447,B;4422943,339,C;4423063,436,C;4446331,334,C;4833325,442,C;4473524,366,F;4474080,363,F;4450431,392,C;4422335,231,C;4453088,170,E;4446360,366,F;4445981,277,F;4496818,337,C;4447299,87,E;4606963,381,C;4446342,359,D;4422968,340,F;4430193,307,D;4423142,402,F;4637566,370,D;4446413,410,F;4605075,362,D;4421569,67,F;4439294,287,F');
 const NOV=P('4421569,235,D;4422335,373,C;4422916,423,C;4422943,347,C;4422968,379,C;4422984,471,F;4423063,416,B;4423142,255,F;4424424,419,B;4430193,317,F;4439294,301,C;4445981,162,F;4446331,359,C;4446342,310,C;4446360,453,F;4446393,535,C;4446413,386,C;4447299,381,B;4450431,486,C;4453088,426,D;4461033,368,B;4473524,176,F;4474080,529,B;4488451,388,A;4496818,350,C;4602501,242,C;4605075,355,C;4606963,391,C;4637566,462,D;4637662,455,B;4833325,501,C;4836002,300,F');
+let sv=localStorage.getItem('decRiders');
+if(sv){let s=JSON.parse(sv);DEC=s.d;Object.assign(SN,s.n);}
+const SEC=[['hr','👥 الموارد البشرية'],['fuel','⛽ البنزين'],['exp','💸 المصروفات'],['fleet','🚗 السيارات'],['store','🏭 المخازن']];
+secs.innerHTML=SEC.map(s=>'<section class="page" id="'+s[0]+'Page"><div class="c"><h2>'+s[1]+'</h2><p>ارفع إكسل الخانة دي من عندك</p><input type="file" accept=".xlsx,.xls,.csv" onchange="up(this,\''+s[0]+'\')"><div id="'+s[0]+'"></div></div></section>').join('');
+const TABS=[['home','🏠 نظرة عامة'],['main','📈 المتابعة والرواتب'],...SEC.map(s=>[s[0]+'Page',s[1]])];
+nav.innerHTML=TABS.map((t,i)=>'<button class="'+(!i?'on':'')+'" onclick="openTab(\''+t[0]+'\',this)">'+t[1]+'</button>').join('');
+function openTab(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+document.getElementById(id).classList.add('on');btn.classList.add('on');
+window.scrollTo(0,0);
+}
 const f=n=>Math.round(n).toLocaleString('en-US');
 function sal(o,l){
 if((l=='A'||l=='B')&&o>=450)return 2000+(o-450)*8;
 return o*({A:3.5,B:3.5,C:2.5,D:2,E:1.5,F:1}[l]||1);
 }
+function saveR(){localStorage.setItem('decRiders',JSON.stringify({d:DEC,n:SN}));}
+function addR(){
+if(!nId.value||!nName.value)return alert('اكتب الآي دي والاسم');
+SN[nId.value]=nName.value;DEC.push([nId.value,+nOrd.value||0,nLv.value]);
+saveR();show('dec');alert('اتضاف ✅');
+}
+function delR(id){
+if(!confirm('تحذف المندوب ده؟'))return;
+DEC=DEC.filter(x=>x[0]!=id);saveR();show('dec');
+}
+function editR(id){
+let x=DEC.find(x=>x[0]==id);
+let name=prompt('الاسم',SN[id]||'');if(name===null)return;
+let ord=prompt('الطلبات',x[1]);if(ord===null)return;
+let lv=prompt('الليفل A B C D E F',x[2]);if(lv===null)return;
+SN[id]=name;x[1]=+ord||0;x[2]=lv.toUpperCase();saveR();show('dec');
+}
 function show(m){
 let d=[...(m=='nov'?NOV:DEC)].sort((a,b)=>b[1]-a[1]);
 let to=d.reduce((s,x)=>s+ +x[1],0),ts=d.reduce((s,x)=>s+sal(+x[1],x[2]),0);
-let h='<div class="w"><table id="tbl"><tr><th>#</th><th>الاسم</th><th>الآي دي</th><th>الليفل</th><th>الطلبات</th><th>ناقصه ل450</th><th>الراتب</th><th>دخل الشركة</th><th>الفرق</th></tr>';
+let h='<div class="w"><table id="tbl"><tr><th>#</th><th>الاسم</th><th>الآي دي</th><th>الليفل</th><th>الطلبات</th><th>ناقصه ل450</th><th>الراتب</th><th>دخل الشركة</th><th>الفرق</th><th>تعديل وحذف</th></tr>';
 d.forEach((x,i)=>{let o=+x[1];
-h+='<tr><td>'+(i+1)+'</td><td>'+(SN[x[0]]||x[0])+'</td><td>'+x[0]+'</td><td><span class="lv '+x[2]+'">'+x[2]+'</span></td><td><b>'+o+'</b></td><td>'+(o>=450?'✅ حقق':450-o)+'</td><td><b>'+f(sal(o,x[2]))+'</b></td><td>'+f(o*15.5)+'</td><td><b>'+f(o*15.5-sal(o,x[2]))+'</b></td></tr>';});
-h+='<tfoot><tr><td colspan="4">الإجمالي</td><td>'+f(to)+'</td><td></td><td>'+f(ts)+' ريال</td><td>'+f(to*15.5)+'</td><td>'+f(to*15.5-ts)+'</td></tr></tfoot></table></div>';
+h+='<tr><td>'+(i+1)+'</td><td>'+(SN[x[0]]||x[0])+'</td><td>'+x[0]+'</td><td><span class="lv '+x[2]+'">'+x[2]+'</span></td><td><b>'+o+'</b></td><td>'+(o>=450?'✅ حقق':450-o)+'</td><td><b>'+f(sal(o,x[2]))+'</b></td><td>'+f(o*15.5)+'</td><td><b>'+f(o*15.5-sal(o,x[2]))+'</b></td><td><button class="blue" onclick="editR(\''+x[0]+'\')">✏️ عدل</button><button class="red" onclick="delR(\''+x[0]+'\')">🗑️ احذف</button></td></tr>';});
+h+='<tfoot><tr><td colspan="4">الإجمالي</td><td>'+f(to)+'</td><td></td><td>'+f(ts)+' ريال</td><td>'+f(to*15.5)+'</td><td>'+f(to*15.5-ts)+'</td><td></td></tr></tfoot></table></div>';
 box.innerHTML=h;
 }
 function excel(){
@@ -58,8 +103,6 @@ a.download='رواتب.xls';a.click();
 }
 cards.innerHTML='<div class="c">👥 المناديب<b>34</b></div><div class="c">📦 طلبات ديسمبر<b>11,400</b></div><div class="c">💵 رواتب ديسمبر<b>25,852 ريال</b></div><div class="c">🏢 صافي الشركة نوفمبر<b>194,969 ريال</b></div>';
 show('dec');
-const SEC=[['hr','👥 الموارد البشرية والإقامات'],['fuel','⛽ البنزين'],['exp','💸 المصروفات والصرف'],['fleet','🚗 السيارات والأسطول'],['store','🏭 المخازن']];
-secs.innerHTML=SEC.map(s=>'<div class="c"><h2>'+s[1]+'</h2><input type="file" accept=".xlsx,.xls,.csv" onchange="up(this,\''+s[0]+'\')"><div id="'+s[0]+'"></div></div>').join('');
 function drawUp(id,rows){
 if(!rows.length)return;
 document.getElementById(id).innerHTML='<div class="w"><table>'+rows.map((r,i)=>'<tr>'+r.map(c=>i?'<td>'+(c??'')+'</td>':'<th>'+(c??'')+'</th>').join('')+'</tr>').join('')+'</table></div>';
