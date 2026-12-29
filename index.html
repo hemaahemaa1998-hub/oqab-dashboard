@@ -5,27 +5,33 @@
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
 body{margin:0;font-family:Arial;background:#0f172a;color:#e2e8f0}
-header{background:#020617;padding:16px;text-align:center}h1{color:#22c55e;margin:0}
-nav,.months{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px;background:#020617}
+header{background:#020617;padding:14px;text-align:center}h1{color:#22c55e;margin:0;font-size:24px}
+nav,.months{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;padding:10px;background:#020617}
 nav{position:sticky;top:0;z-index:5}
-button{padding:11px 15px;border:0;border-radius:10px;background:#1e293b;color:#fff;font-size:15px;cursor:pointer}
-button.active,.add,.upload{background:#22c55e;color:#000;font-weight:bold}
-button.locked{opacity:.45}
-.months button.has{outline:2px solid #22c55e}
-.add,.upload,.reset,.finish{width:100%;margin-top:8px;padding:14px}.reset{background:#475569;color:#fff}
+button{padding:10px 13px;border:0;border-radius:10px;background:#1e293b;color:#fff;font-size:14px;cursor:pointer}
+button.active,.green{background:#22c55e;color:#000;font-weight:bold}
+.locked{opacity:.45}.wide{width:100%;margin-top:8px;padding:14px}
 .finish{background:#facc15;color:#000;font-weight:bold}
-.edit{background:#f59e0b;color:#000}.del{background:#dc2626}
-main{padding:16px;max-width:1150px;margin:auto}.page{display:none}.page.active{display:block}
-.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.grid b{font-size:23px;color:#22c55e;display:block}
-input,select{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box;font-size:16px}
+main{padding:14px;max-width:1150px;margin:auto}.page{display:none}.page.active{display:block}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:15px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.grid b{font-size:22px;color:#22c55e;display:block}
+input,select{width:100%;padding:12px;margin:7px 0;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box}
 table{width:100%;border-collapse:collapse;background:#1e293b}
-th,td{padding:10px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
+th,td{padding:9px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
 th{background:#020617;color:#22c55e}h2{color:#facc15}
 .bad{color:#f87171;font-weight:bold}.warn{color:#facc15;font-weight:bold}.good{color:#22c55e;font-weight:bold}
-</style></head><body>
-<header><h1>🚚 لوحة تحكم oqab اللوجستية</h1><p id="status"></p></header>
+</style>
+<script>
+function openPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ if(btn)btn.classList.add('active');
+}
+</script>
+</head><body>
+<header><h1>🚚 لوحة تحكم oqab</h1><p id="status"></p></header>
 <div class="months" id="months"></div>
 <nav>
 <button class="active" onclick="openPage('home',this)">🏠 الرئيسية</button>
@@ -42,388 +48,248 @@ th{background:#020617;color:#22c55e}h2{color:#facc15}
 </nav>
 <main>
 <section id="home" class="page active">
-<div class="card"><label>السنة</label>
-<select id="year" onchange="changeYear()"><option>2025</option><option>2026</option><option>2027</option><option>2028</option></select>
-<button class="upload" onclick="fileInput.click()">📂 ارفع الشيت هنا وهو يتربط ويترتب</button>
+<div class="card">
+<select id="year" onchange="year=this.value;draw()"><option>2025</option><option>2026</option><option>2027</option><option>2028</option></select>
+<button class="green wide" onclick="fileInput.click()">📂 ارفع الشيت هنا وهو يتربط ويترتب</button>
 <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" multiple hidden onchange="readFiles(this)">
-<p>كل البيانات اللي بعتها مربوطة ومحفوظة في الموقع. ارفع الجديد بس، وهو يحدث مكانه.</p>
-<p id="uploadMsg"></p>
-<button class="finish" onclick="finishMonth()">✅ إنهاء الشهر ده وفتح اللي بعده</button>
+<p>كل البيانات اللي بعتها مربوطة جوه الموقع. ارفع الجديد بس.</p><p id="uploadMsg"></p>
+<button class="finish wide" onclick="finishMonth()">✅ إنهاء الشهر ده وفتح اللي بعده</button>
 </div>
 <h2 id="monthTitle"></h2><div class="grid" id="summary"></div>
-<h2>🏢 إجمالي الشركة Co LVL</h2><div class="grid" id="coSummary"></div>
-<h2>📂 الملفات المربوطة</h2><div class="card" id="linkedFiles"></div>
+<h2>🏢 إجمالي الشركة</h2><div class="grid" id="coSummary"></div>
+<h2>📂 المربوط</h2><div class="card" id="linkedFiles"></div>
 </section>
-<section id="acc" class="page"><h2>💰 مستحقات المناديب</h2>
-<div class="card"><input id="q" placeholder="ابحث بالاسم أو الآي دي..." oninput="draw()">
-<button class="add" onclick="addRider()">➕ إضافة مندوب</button>
-<button class="reset" onclick="deleteMonth()">🗑️ حذف بيانات الشهر ده</button></div>
-<div style="overflow:auto"><table id="accTable"></table></div></section>
-<section id="ops" class="page"><h2>🚚 التشغيل Breakdown</h2><div style="overflow:auto"><table id="opsTable"></table></div></section>
+<section id="acc" class="page"><h2>💰 مستحقات المناديب</h2><div style="overflow:auto"><table id="accTable"></table></div></section>
+<section id="ops" class="page"><h2>🚚 التشغيل</h2><div style="overflow:auto"><table id="opsTable"></table></div></section>
 <section id="perf" class="page"><h2>📈 أداء المناديب</h2><div class="card" id="perfInfo"></div><div style="overflow:auto"><table id="perfTable"></table></div></section>
-<section id="quality" class="page"><h2>⭐ جودة التوصيل ديسمبر 2026</h2><div class="card" id="qualityInfo"></div><div style="overflow:auto"><table id="qualityTable"></table></div></section>
+<section id="quality" class="page"><h2>⭐ جودة التوصيل ديسمبر</h2><div class="card" id="qualityInfo"></div><div style="overflow:auto"><table id="qualityTable"></table></div></section>
 <section id="distance" class="page"><h2>🛣️ المسافات</h2><div class="card" id="distanceInfo"></div><div style="overflow:auto"><table id="distanceTable"></table></div></section>
 <section id="hr" class="page"><h2>👥 العمال</h2><div style="overflow:auto"><table id="hrTable"></table></div></section>
 <section id="iqama" class="page"><h2>🪪 الإقامات</h2><div class="card" id="iqamaInfo"></div><div style="overflow:auto"><table id="iqamaTable"></table></div></section>
 <section id="vehicles" class="page"><h2>🚗 المركبات</h2><div class="card" id="vehiclesInfo"></div><div style="overflow:auto"><table id="vehiclesTable"></table></div></section>
-<section id="sheets" class="page"><h2>📑 كل الشيتات المربوطة</h2>
-<div class="card"><select id="sheetSelect" onchange="drawSheet()"></select><p id="sheetMsg"></p></div>
-<div style="overflow:auto"><table id="sheetTable"></table></div></section>
-<section id="templates" class="page">
-<h2>📥 نماذج إكسل جاهزة</h2>
-<div class="card">
-<p>نزل النموذج، املاه، وبعدين ارفعه من الرئيسية.</p>
-<button class="upload" onclick="downloadAllTemplates()">📦 تنزيل كل النماذج في ملف واحد</button>
-<div id="templateButtons"></div>
-</div>
-</section>
+<section id="sheets" class="page"><h2>📑 كل الشيتات</h2><div class="card"><select id="sheetSelect" onchange="drawSheet()"></select><p id="sheetMsg"></p></div><div style="overflow:auto"><table id="sheetTable"></table></div></section>
+<section id="templates" class="page"><h2>📥 نماذج إكسل</h2><div class="card" id="templateButtons"></div></section>
 </main>
 <script>
-const MONTH_NAMES=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const NOV=[[4421569,"غير موجود",235,1410,821.14,293.75,0,-56,484.66],[4422335,"مد سيام ساركر",373,2984,1862.54,652.75,160,-502,272.59],[4422916,"مهدي حسن",423,3384,2244.23,740.25,150,-100,116.69],[4422943,"محمد هاشم محمد أسلم",347,2776,1955.73,607.25,0,-44,37.85],[4422968,"أبو نعيم",379,3032,2128.61,663.25,0,-60,3.72],[4422984,"اديتا",471,3768,2632.76,0,260,-144,15.32],[4423063,"نصير محمود ظفار محمود",416,3328,2337.86,936,160,-88,56.53],[4423142,"مد ناهيد امين مد",255,2040,1562.69,0,0,-544,447.84],[4424424,"محمد ال حسن  ريدوي",419,3352,2357.28,942.75,200,-100,146.49],[4430193,"رافع احمد",317,2536,1543.56,0,0,-102,241.94],[4439294,"نصير ميا",301,2408,1316.65,526.75,0,-260,405.86],[4445981,"غير موجود",162,972,720.77,0,0,-32,275.87],[4446331,"محمد أليم ظفار الله خان",359,2872,1643.67,628.25,0,-76,429.48],[4446342,"عوض سامي حسن الطيب",310,2480,1846.54,542.5,250,-76,533.66],[4446360,"حسيب عباس غلام صفدر",453,3624,2442.93,0,0,-92,181.41],[4446393,"جابران محمود ميرزا ارشد",535,4280,2551.87,936.25,280,-104,101.78],[4446413,"شكيل طاهر محمد بشير خان",386,3088,2185.82,675.5,160,-68,649.88],[4447299,"سيد علي عباس سياي سيد الفات",381,3048,1716.92,857.25,160,-80,159.07],[4447502,"محمد شهاب علي رحمن",325,2600,1491.07,568.75,0,-80,358.16],[4450431,"محمد فهيم بويان",486,3888,2496.52,850.5,0,-148,272.63],[4453088,"بشير ميا ميا بشير",426,3408,2339.75,532.5,0,-120,511.69],[4461033,"محمد عبيد محمد شهيد",368,2944,2044.04,828,0,-92,338.36],[4473524,"الريح محمد الزاكي الزين",176,1056,868.64,0,0,-32,496.86],[4474080,"الخطاب بابكر محمد علي",529,4232,2594.8,1190.25,400,-118,184.93],[4488451,"شهزاد امتياز",388,3104,2014.63,1067,300,-1056,0],[4496818,"ابراهيم محمد على عمر",350,2800,1945.92,612.5,0,-92,289.85],[4602501,"مد تيتون",242,1452,626.73,423.5,0,-64,445.88],[4604694,"غير موجود",379,3032,1862.63,473.75,160,-100,356.44],[4605075,"مجيد خان خادم شاه",355,2840,1973.07,621.25,200,-84,306.64],[4606963,"دانيش محمد محمد طارق",391,3128,2178.59,684.25,0,-112,52.3],[4637566,"محمد تنمي ساركر ساركر",462,3696,2311.57,577.5,200,-112,145.6],[4637662,"ساجيم - - رين",455,3640,2018.58,1023.75,200,-108,176.91],[4833325,"إبراهيم عبد الاله عبد الرحمن",501,4008,2476.75,876.75,280,-84,384.93],[4836002,"الطاهر مصطفى حسن محمد",300,1800,1102.99,0,0,-44,373.85]];
-const OPS=[[4836002,300,249.56,22,23,"F",0,1516.91,1225.54],[4833325,501,363.47,29,29,"C",1.75,2639.34,2153.7],[4637662,455,368.7,30,30,"B",2.25,2198.35,1755.29],[4637566,462,404.08,30,30,"D",1.25,2457.42,2010.06],[4606963,391,344.01,30,30,"C",1.75,2290.58,1894.43],[4605075,355,350.98,30,30,"C",1.75,2077.27,1715.72],[4604694,379,346.17,28,28,"D",1.25,1989.33,1619.68],[4602501,242,225.45,18,20,"C",1.75,934.38,696.37],[4496818,350,338.35,30,30,"C",1.75,2037.92,1692.1],[4488451,388,252.3,23,23,"A",2.75,2128.83,1751.85],[4474080,529,365.66,29,29,"B",2.25,2778.91,2256.35],[4473524,176,184.44,18,20,"F",0,1153.25,965.16],[4461033,368,328.57,29,29,"B",2.25,2154.07,1777.43],[4453088,426,378.46,28,28,"D",1.25,2454.49,2034.57],[4450431,486,357.45,30,30,"C",1.75,2658.19,2170.89],[4447502,325,327.82,30,30,"C",1.75,1618.33,1296.58],[4447299,381,347.78,30,30,"B",2.25,1874.09,1492.97],[4446413,386,340.76,30,30,"C",1.75,2298.29,1900.71],[4446393,535,372.64,30,30,"C",1.75,2741.8,2219.02],[4446360,453,369.94,30,30,"F",0,2572.59,2124.29],[4446342,310,338.05,30,30,"C",1.75,1917.48,1605.69],[4446331,359,330.12,30,30,"C",1.75,1776.41,1429.28],[4445981,162,127.52,11,11,"F",0,962.24,800.85],[4439294,301,318.39,27,27,"C",1.75,1438.5,1144.91],[4430193,317,338.46,29,29,"F",0,1648.98,1342.22],[4424424,419,341.89,29,29,"B",2.25,2459.73,2049.81],[4423142,255,281.16,26,26,"F",0,1609.73,1358.86],[4423063,416,353.41,30,30,"B",2.25,2451.56,2032.92],[4422984,471,398.81,30,30,"F",0,2750.36,2289.36],[4422968,379,349.82,29,29,"C",1.75,2232.77,1850.96],[4422943,347,324.74,29,29,"C",1.75,2043.12,1700.64],[4422916,423,360.93,30,30,"C",1.75,2366.24,1951.5],[4422335,373,340.24,29,29,"C",1.75,1986.7,1619.6],[4421569,235,238.38,21,23,"D",1.25,1144.05,912.38]];
-const PERF=[[4421569,"6",14,5,48.5,45.63,67,0,0,12,0,0.9408,1,0,0,0.9,"compliant",""],[4422335,"3,4,6",49,20,201.5,207.42,231,4,0,22,1,1,0.9916,0.0088,0,0.3039,"compliant",""],[4422706,"6",16,6,65.75,65.42,74,0,0,6,0,0.995,1,0,0,0.4286,"compliant",""],[4422916,"1,2",77,27,329,338.2,431,0,0,56,2,1,1,0.007,0,0.8633,"compliant",""],[4422943,"2,3",60,27,301,307.65,339,0,0,28,1,1,1,0.0029,0,0.2452,"compliant",""],[4422968,"2,3,4",65,25,288.25,291.82,340,1,0,42,1,0.9977,1,0.0088,0,0.7282,"compliant","84"],[4422984,"1,2,4",92,27,368.25,387.07,451,2,0,48,4,1,0.9978,0.0044,0,0.6019,"compliant","84"],[4423063,"2",54,27,314.5,322.71,436,0,0,40,0,1,1,0.0069,0,0.2444,"compliant",""],[4423142,"2,3,4",72,27,329.75,335.38,402,0,1,40,4,0.9959,1,0.0222,0.0139,0.5352,"compliant",""],[4423160,"4,6",18,9,86.79,88.66,72,2,0,8,0,1,0.973,0.0142,0,0.619,"compliant",""],[4424424,"1,2",77,27,311.25,319.82,447,0,0,50,2,1,1,0.0156,0,0.738,"compliant",""],[4430193,"0,3,6",67,25,283.25,281.62,307,0,1,41,0,0.9942,1,0.0065,0.0149,0.693,"compliant",""],[4439294,"2,3,6",63,20,244,252.09,287,3,0,32,3,0.9988,0.9966,0.0104,0,0.8372,"compliant",""],[4445981,"3,4",51,22,225.75,228.5,277,2,0,27,4,1,1,0.0036,0,0.8552,"not compliant","84, 118"],[4446331,"2,3",55,27,272.75,284.64,334,0,0,30,0,1,1,0.006,0,0.5988,"compliant",""],[4446342,"2,3,4",73,27,324.25,334.38,359,1,0,52,2,1,1,0,0,0.5918,"compliant",""],[4446360,"2,3,4",76,27,321.75,328.33,366,3,0,38,7,1,1,0.0135,0,0.5332,"compliant",""],[4446393,"1,2,3,4",73,27,301.25,319.71,447,1,0,50,1,1,1,0.0089,0,0.6187,"compliant",""],[4446413,"2",79,27,327.61,344.89,410,0,0,68,4,1,1,0.0435,0,0.6047,"compliant",""],[4447299,"3",16,8,84.25,85.49,87,0,0,10,1,1,1,0.0227,0,1,"not compliant","80, 84"],[4450431,"2,3",74,27,317.5,310,392,0,2,58,10,0.9764,0.9976,0.0622,0.027,0.6102,"compliant",""],[4453088,"3,6",37,11,125.5,133.42,170,1,0,16,1,1,1,0.0059,0,0.9441,"compliant",""],[4461033,"3,6",47,17,185,194.68,252,2,0,27,6,1,1,0.0466,0,0.5471,"compliant",""],[4473524,"3",72,26,300.79,303.07,366,1,0,36,0,1,1,0.0273,0,0.9333,"compliant",""],[4474080,"3,4",67,27,312.25,315.02,363,5,0,58,3,1,0.9973,0.0137,0,0.4715,"compliant","84"],[4488451,"1,2",68,26,291.25,304.35,478,1,0,58,2,1,1,0.0021,0,0.9154,"compliant",""],[4496818,"3",78,26,290.25,298.27,337,5,0,64,6,1,1,0.0087,0,0.9318,"compliant",""],[4602501,"1,2,3",78,27,327.75,349.16,463,0,0,66,2,1,1,0.0043,0,0.2684,"compliant",""],[4605075,"2,3",68,27,312.75,318.31,362,1,0,44,0,1,0.9973,0,0,0.3761,"compliant",""],[4606963,"1,2",64,27,317.25,329.19,381,0,0,49,2,1,1,0.0026,0,0.783,"compliant",""],[4637566,"2,3",83,27,300.5,318.74,370,0,0,56,5,1,1,0.0134,0,0.815,"compliant",""],[4637662,"1,2",79,27,322.5,338.24,493,0,0,108,5,1,1,0.0342,0,0.4091,"compliant",""],[4833325,"2,3,4",59,27,299.5,309.92,442,0,0,52,2,1,1,0.0135,0,0.6376,"compliant",""],[4836002,"2,3",51,25,290,295.66,367,9,0,34,3,1,1,0.0134,0,0.8783,"compliant",""]];
-const QUALITY=[[4422706,23,23,1,75,75,74,0,0.9867,1,0.9933,"E"],[4423160,17,0,0,72,72,71,0,0.9861,1,0.9931,"F"],[4424424,45,45,1,449,447,436,0,0.9754,1,0.9877,"A"],[4836002,33,0,0,370,367,357,0,0.9728,1,0.9864,"F"],[4602501,66,66,1,465,463,447,0,0.9654,1,0.9827,"B"],[4488451,53,53,1,480,478,461,0,0.9644,1,0.9822,"B"],[4637662,53,53,1,502,497,479,0,0.9638,1,0.9819,"B"],[4422984,65,0,0,458,454,437,0,0.9626,1,0.9813,"F"],[4422916,46,46,1,437,435,418,0,0.9609,1,0.9805,"B"],[4446393,62,61,0.9839,448,447,429,0,0.9597,1,0.9799,"B"],[4461033,34,0,0,260,254,244,1,0.9606,0.9962,0.9784,"F"],[4422943,47,46,0.9787,340,339,322,0,0.9499,1,0.9749,"C"],[4423063,47,47,1,436,436,413,0,0.9472,1,0.9736,"C"],[4446331,45,45,1,334,334,316,0,0.9461,1,0.9731,"C"],[4833325,56,56,1,444,442,418,0,0.9457,1,0.9729,"C"],[4450431,50,50,1,402,392,370,0,0.9439,1,0.9719,"C"],[4473524,48,1,0.0208,366,366,346,1,0.9454,0.9973,0.9713,"F"],[4422335,39,38,0.9744,237,236,222,0,0.9407,1,0.9703,"C"],[4474080,42,0,0,366,363,343,2,0.9449,0.9945,0.9697,"F"],[4453088,31,31,1,178,177,165,0,0.9322,1,0.9661,"E"],[4446360,48,0,0,374,367,342,0,0.9319,1,0.9659,"F"],[4445981,47,0,0,281,277,257,0,0.9278,1,0.9639,"F"],[4496818,69,69,1,348,342,317,0,0.9269,1,0.9635,"C"],[4447299,19,17,0.8947,88,87,80,0,0.9195,1,0.9598,"E"],[4606963,47,47,1,383,381,349,0,0.916,1,0.958,"C"],[4446342,47,47,1,361,359,326,0,0.9081,1,0.954,"D"],[4422968,49,26,0.5306,344,343,311,0,0.9067,1,0.9534,"F"],[4430193,46,46,1,307,307,276,1,0.899,0.9967,0.9479,"D"],[4423142,51,0,0,406,402,361,1,0.898,0.9975,0.9478,"F"],[4637566,63,62,0.9841,381,376,335,0,0.891,1,0.9455,"D"],[4446413,57,0,0,414,410,364,0,0.8878,1,0.9439,"F"],[4605075,47,47,1,362,362,321,0,0.8867,1,0.9434,"D"],[4421569,15,2,0.1333,67,67,59,0,0.8806,1,0.9403,"F"],[4439294,59,0,0,294,290,255,0,0.8793,1,0.9397,"F"]];
-const CO={orders:12655,basic:99010,distance:64217.87,segment:19332.75,excl:177586.62,vat:26637.99,incl:204224.61,balance:9255.67,net:194968.94};
-const HR=[["أبو نعيم","4422968","2606075741","2027-08-05","الدمام","بنجلاديش"],["إبراهيم عبد الاله عبد الرحمن","4833325","2509330235","2027-01-06","الدمام","السودان"],["ابراهيم محمد على عمر","4496818","2521560686","2027-03-13","الدمام","السودان"],["الخطاب بابكر محمد علي","4474080","2538228285","2027-02-13","الدمام","السودان"],["الريح محمد الزاكي الزين","4473524","2618620773","2027-01-08","الدمام","السودان"],["الطاهر مصطفى حسن محمد","4836002","2635855485","2027-01-14","الدمام","السودان"],["بشير ميا ميا بشير","4453088","2617699240","2027-03-07","الدمام","بنجلاديش"],["جابران محمود ميرزا ارشد","4446393","2581272388","2027-01-07","الدمام","باكستان"],["حسيب عباس غلام صفدر","4446360","2574542268","2027-01-26","الدمام","باكستان"],["دانيش محمد محمد طارق","4606963","2557856024","2027-03-15","الدمام","باكستان"],["رافع احمد","4430193","2614673057","2027-03-28","الدمام","بنجلاديش"],["ريدوي مياه","4423160","2558436487","2027-03-26","الدمام","بنجلاديش"],["ساجيم - - رين","4637662","2261308767","2027-02-18","الدمام","نيبالي"],["سيد شهباز حيدر شاه","4425164","2618613216","2026-07-07","الدمام","باكستان"],["سيد علي عباس سياي سيد الفات","4447299","2579312709","2026-12-09","الدمام","باكستان"],["شكيل طاهر محمد بشير خان","4446413","2581101314","2027-01-02","الدمام","باكستان"],["شهزاد امتياز","4488451","2370253359","2027-02-10","الدمام","هندى"],["صابير جمال خاندكار خاندكار","4430253","2612639704","2026-08-07","الدمام","بنجلاديش"],["عوض سامي حسن الطيب","4446342","2616287641","2027-03-25","الدمام","السودان"],["مجيد خان خادم شاه","4605075","2581101074","2027-01-02","الدمام","باكستان"],["محمد أليم ظفار الله خان","4446331","2574542367","2027-04-21","الدمام","باكستان"],["محمد تنمي ساركر ساركر","4637566","2603398567","2027-07-04","الدمام","بنجلاديش"],["محمد شهاب علي رحمن","4447502","2556514178","2026-12-01","الدمام","باكستان"],["محمد عبيد محمد شهيد","4461033","2580999817","2027-01-07","الدمام","باكستان"],["محمد فهيم بويان","4450431","2590796708","2027-02-12","الدمام","بنجلاديش"],["محمد هاشم محمد أسلم","4422943","2581101926","2027-01-02","الدمام","باكستان"],["محمد ال حسن  ريدوي","4424424","2598937858","2027-02-02","الدمام","بنجلاديش"],["مد تيتون","4602501","2614560767","2027-02-08","الدمام","بنجلاديش"],["مد ربيع ال مد مياه","4422706","2586378651","2027-02-25","الدمام","بنجلاديش"],["مد سيام ساركر","4422335","2614673255","2027-03-28","الدمام","بنجلاديش"],["مد ناهيد امين مد","4423142","2569679752","2027-02-13","الدمام","بنجلاديش"],["مهدي حسن","4422916","2614670996","2027-03-15","الدمام","بنجلاديش"],["نصير محمود ظفار محمود","4423063","2599930613","2027-05-24","الدمام","باكستان"],["اديتا","4422984","2600393264","2027-05-28","الدمام","باكستان"],["نصير ميا","4439294","2605550017","2027-05-29","الدمام","باكستان"]];
-let ALL=JSON.parse(localStorage.getItem('oqabMonths')||'null')||{'2026-11':NOV};
-let FILES=JSON.parse(localStorage.getItem('oqabLinkedFiles')||'[]');
-let STATE=JSON.parse(localStorage.getItem('oqabMonthState2')||'null')||{current:'2026-12',done:['2026-11']};
-let PERF_LOG=JSON.parse(localStorage.getItem('oqabPerfLog')||'[]');
-let PERF_SNAP=JSON.parse(localStorage.getItem('oqabPerfSnap')||'[]');
-let year=STATE.current.slice(0,4),month=parseInt(STATE.current.slice(5,7));
-function key(){return year+'-'+String(month).padStart(2,'0')}
-function DATA(){return ALL[key()]||[]}
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const NOV=[[4421569,"غير موجود",235,1410,821,294,0,-56,485],[4422335,"مد سيام ساركر",373,2984,1863,653,160,-502,273],[4422916,"مهدي حسن",423,3384,2244,740,150,-100,117],[4422943,"محمد هاشم محمد أسلم",347,2776,1956,607,0,-44,38],[4422968,"أبو نعيم",379,3032,2129,663,0,-60,4],[4422984,"اديتا",471,3768,2633,0,260,-144,15],[4423063,"نصير محمود ظفار محمود",416,3328,2338,936,160,-88,57],[4423142,"مد ناهيد امين مد",255,2040,1563,0,0,-544,448],[4424424,"محمد ال حسن ريدوي",419,3352,2357,943,200,-100,146],[4430193,"رافع احمد",317,2536,1544,0,0,-102,242],[4439294,"نصير ميا",301,2408,1317,527,0,-260,406],[4445981,"غير موجود",162,972,721,0,0,-32,276],[4446331,"محمد أليم ظفار الله خان",359,2872,1644,628,0,-76,429],[4446342,"عوض سامي حسن الطيب",310,2480,1847,543,250,-76,534],[4446360,"حسيب عباس غلام صفدر",453,3624,2443,0,0,-92,181],[4446393,"جابران محمود ميرزا ارشد",535,4280,2552,936,280,-104,102],[4446413,"شكيل طاهر محمد بشير خان",386,3088,2186,676,160,-68,650],[4447299,"سيد علي عباس",381,3048,1717,857,160,-80,159],[4447502,"محمد شهاب علي رحمن",325,2600,1491,569,0,-80,358],[4450431,"محمد فهيم بويان",486,3888,2497,851,0,-148,273],[4453088,"بشير ميا",426,3408,2340,533,0,-120,512],[4461033,"محمد عبيد محمد شهيد",368,2944,2044,828,0,-92,338],[4473524,"الريح محمد الزاكي الزين",176,1056,869,0,0,-32,497],[4474080,"الخطاب بابكر محمد علي",529,4232,2595,1190,400,-118,185],[4488451,"شهزاد امتياز",388,3104,2015,1067,300,-1056,0],[4496818,"ابراهيم محمد على عمر",350,2800,1946,613,0,-92,290],[4602501,"مد تيتون",242,1452,627,424,0,-64,446],[4604694,"غير موجود",379,3032,1863,474,160,-100,356],[4605075,"مجيد خان خادم شاه",355,2840,1973,621,200,-84,307],[4606963,"دانيش محمد محمد طارق",391,3128,2179,684,0,-112,52],[4637566,"محمد تنمي ساركر",462,3696,2312,578,200,-112,146],[4637662,"ساجيم رين",455,3640,2019,1024,200,-108,177],[4833325,"إبراهيم عبد الاله",501,4008,2477,877,280,-84,385],[4836002,"الطاهر مصطفى حسن",300,1800,1103,0,0,-44,374]];
+const OPS=[[4836002,300,250,22,23,"F",1517,1226],[4833325,501,363,29,29,"C",2639,2154],[4637662,455,369,30,30,"B",2198,1755],[4637566,462,404,30,30,"D",2457,2010],[4606963,391,344,30,30,"C",2291,1894],[4605075,355,351,30,30,"C",2077,1716],[4604694,379,346,28,28,"D",1989,1620],[4602501,242,225,18,20,"C",934,696],[4496818,350,338,30,30,"C",2038,1692],[4488451,388,252,23,23,"A",2129,1752],[4474080,529,366,29,29,"B",2779,2256],[4473524,176,184,18,20,"F",1153,965],[4461033,368,329,29,29,"B",2154,1777],[4453088,426,378,28,28,"D",2454,2035],[4450431,486,357,30,30,"C",2658,2171],[4447502,325,328,30,30,"C",1618,1297],[4447299,381,348,30,30,"B",1874,1493],[4446413,386,341,30,30,"C",2298,1901],[4446393,535,373,30,30,"C",2742,2219],[4446360,453,370,30,30,"F",2573,2124],[4446342,310,338,30,30,"C",1917,1606],[4446331,359,330,30,30,"C",1776,1429],[4445981,162,128,11,11,"F",962,801],[4439294,301,318,27,27,"C",1438,1145],[4430193,317,338,29,29,"F",1649,1342],[4424424,419,342,29,29,"B",2460,2050],[4423142,255,281,26,26,"F",1610,1359],[4423063,416,353,30,30,"B",2452,2033],[4422984,471,399,30,30,"F",2750,2289],[4422968,379,350,29,29,"C",2233,1851],[4422943,347,325,29,29,"C",2043,1701],[4422916,423,361,30,30,"C",2366,1952],[4422335,373,340,29,29,"C",1987,1620],[4421569,235,238,21,23,"D",1144,912]];
+const PERF=[[4421569,"6",5,46,67,0,0,12,.9408,1,0,0,.9,"compliant",""],[4422335,"3,4,6",20,207,231,4,0,22,1,.9916,.0088,0,.3039,"compliant",""],[4422706,"6",6,65,74,0,0,6,.995,1,0,0,.4286,"compliant",""],[4422916,"1,2",27,338,431,0,0,56,1,1,.007,0,.8633,"compliant",""],[4422943,"2,3",27,308,339,0,0,28,1,1,.0029,0,.2452,"compliant",""],[4422968,"2,3,4",25,292,340,1,0,42,.9977,1,.0088,0,.7282,"compliant","84"],[4422984,"1,2,4",27,387,451,2,0,48,1,.9978,.0044,0,.6019,"compliant","84"],[4423063,"2",27,323,436,0,0,40,1,1,.0069,0,.2444,"compliant",""],[4423142,"2,3,4",27,335,402,0,1,40,.9959,1,.0222,.0139,.5352,"compliant",""],[4423160,"4,6",9,89,72,2,0,8,1,.973,.0142,0,.619,"compliant",""],[4424424,"1,2",27,320,447,0,0,50,1,1,.0156,0,.738,"compliant",""],[4430193,"0,3,6",25,282,307,0,1,41,.9942,1,.0065,.0149,.693,"compliant",""],[4439294,"2,3,6",20,252,287,3,0,32,.9988,.9966,.0104,0,.8372,"compliant",""],[4445981,"3,4",22,229,277,2,0,27,1,1,.0036,0,.8552,"not compliant","84,118"],[4446331,"2,3",27,285,334,0,0,30,1,1,.006,0,.5988,"compliant",""],[4446342,"2,3,4",27,334,359,1,0,52,1,1,0,0,.5918,"compliant",""],[4446360,"2,3,4",27,328,366,3,0,38,1,1,.0135,0,.5332,"compliant",""],[4446393,"1,2,3,4",27,320,447,1,0,50,1,1,.0089,0,.6187,"compliant",""],[4446413,"2",27,345,410,0,0,68,1,1,.0435,0,.6047,"compliant",""],[4447299,"3",8,85,87,0,0,10,1,1,.0227,0,1,"not compliant","80,84"],[4450431,"2,3",27,310,392,0,2,58,.9764,.9976,.0622,.027,.6102,"compliant",""],[4453088,"3,6",11,133,170,1,0,16,1,1,.0059,0,.9441,"compliant",""],[4461033,"3,6",17,195,252,2,0,27,1,1,.0466,0,.5471,"compliant",""],[4473524,"3",26,303,366,1,0,36,1,1,.0273,0,.9333,"compliant",""],[4474080,"3,4",27,315,363,5,0,58,1,.9973,.0137,0,.4715,"compliant","84"],[4488451,"1,2",26,304,478,1,0,58,1,1,.0021,0,.9154,"compliant",""],[4496818,"3",26,298,337,5,0,64,1,1,.0087,0,.9318,"compliant",""],[4602501,"1,2,3",27,349,463,0,0,66,1,1,.0043,0,.2684,"compliant",""],[4605075,"2,3",27,318,362,1,0,44,1,.9973,0,0,.3761,"compliant",""],[4606963,"1,2",27,329,381,0,0,49,1,1,.0026,0,.783,"compliant",""],[4637566,"2,3",27,319,370,0,0,56,1,1,.0134,0,.815,"compliant",""],[4637662,"1,2",27,338,493,0,0,108,1,1,.0342,0,.4091,"compliant",""],[4833325,"2,3,4",27,310,442,0,0,52,1,1,.0135,0,.6376,"compliant",""],[4836002,"2,3",25,296,367,9,0,34,1,1,.0134,0,.8783,"compliant",""]];
+const QUALITY=[[4422706,23,23,1,75,75,74,0,.9867,1,.9933,"E"],[4423160,17,0,0,72,72,71,0,.9861,1,.9931,"F"],[4424424,45,45,1,449,447,436,0,.9754,1,.9877,"A"],[4836002,33,0,0,370,367,357,0,.9728,1,.9864,"F"],[4602501,66,66,1,465,463,447,0,.9654,1,.9827,"B"],[4488451,53,53,1,480,478,461,0,.9644,1,.9822,"B"],[4637662,53,53,1,502,497,479,0,.9638,1,.9819,"B"],[4422984,65,0,0,458,454,437,0,.9626,1,.9813,"F"],[4422916,46,46,1,437,435,418,0,.9609,1,.9805,"B"],[4446393,62,61,.9839,448,447,429,0,.9597,1,.9799,"B"],[4461033,34,0,0,260,254,244,1,.9606,.9962,.9784,"F"],[4422943,47,46,.9787,340,339,322,0,.9499,1,.9749,"C"],[4423063,47,47,1,436,436,413,0,.9472,1,.9736,"C"],[4446331,45,45,1,334,334,316,0,.9461,1,.9731,"C"],[4833325,56,56,1,444,442,418,0,.9457,1,.9729,"C"],[4450431,50,50,1,402,392,370,0,.9439,1,.9719,"C"],[4473524,48,1,.0208,366,366,346,1,.9454,.9973,.9713,"F"],[4422335,39,38,.9744,237,236,222,0,.9407,1,.9703,"C"],[4474080,42,0,0,366,363,343,2,.9449,.9945,.9697,"F"],[4453088,31,31,1,178,177,165,0,.9322,1,.9661,"E"],[4446360,48,0,0,374,367,342,0,.9319,1,.9659,"F"],[4445981,47,0,0,281,277,257,0,.9278,1,.9639,"F"],[4496818,69,69,1,348,342,317,0,.9269,1,.9635,"C"],[4447299,19,17,.8947,88,87,80,0,.9195,1,.9598,"E"],[4606963,47,47,1,383,381,349,0,.916,1,.958,"C"],[4446342,47,47,1,361,359,326,0,.9081,1,.954,"D"],[4422968,49,26,.5306,344,343,311,0,.9067,1,.9534,"F"],[4430193,46,46,1,307,307,276,1,.899,.9967,.9479,"D"],[4423142,51,0,0,406,402,361,1,.898,.9975,.9478,"F"],[4637566,63,62,.9841,381,376,335,0,.891,1,.9455,"D"],[4446413,57,0,0,414,410,364,0,.8878,1,.9439,"F"],[4605075,47,47,1,362,362,321,0,.8867,1,.9434,"D"],[4421569,15,2,.1333,67,67,59,0,.8806,1,.9403,"F"],[4439294,59,0,0,294,290,255,0,.8793,1,.9397,"F"]];
+const HR=[["أبو نعيم","4422968","2606075741","2027-08-05","بنجلاديش"],["إبراهيم عبد الاله","4833325","2509330235","2027-01-06","السودان"],["ابراهيم محمد على عمر","4496818","2521560686","2027-03-13","السودان"],["الخطاب بابكر محمد علي","4474080","2538228285","2027-02-13","السودان"],["الريح محمد الزاكي الزين","4473524","2618620773","2027-01-08","السودان"],["الطاهر مصطفى حسن","4836002","2635855485","2027-01-14","السودان"],["بشير ميا","4453088","2617699240","2027-03-07","بنجلاديش"],["جابران محمود ميرزا ارشد","4446393","2581272388","2027-01-07","باكستان"],["حسيب عباس غلام صفدر","4446360","2574542268","2027-01-26","باكستان"],["دانيش محمد محمد طارق","4606963","2557856024","2027-03-15","باكستان"],["رافع احمد","4430193","2614673057","2027-03-28","بنجلاديش"],["ريدوي مياه","4423160","2558436487","2027-03-26","بنجلاديش"],["ساجيم رين","4637662","2261308767","2027-02-18","نيبالي"],["سيد شهباز حيدر شاه","4425164","2618613216","2026-07-07","باكستان"],["سيد علي عباس","4447299","2579312709","2026-12-09","باكستان"],["شكيل طاهر محمد بشير خان","4446413","2581101314","2027-01-02","باكستان"],["شهزاد امتياز","4488451","2370253359","2027-02-10","هندى"],["صابير جمال خاندكار","4430253","2612639704","2026-08-07","بنجلاديش"],["عوض سامي حسن الطيب","4446342","2616287641","2027-03-25","السودان"],["مجيد خان خادم شاه","4605075","2581101074","2027-01-02","باكستان"],["محمد أليم ظفار الله خان","4446331","2574542367","2027-04-21","باكستان"],["محمد تنمي ساركر","4637566","2603398567","2027-07-04","بنجلاديش"],["محمد شهاب علي رحمن","4447502","2556514178","2026-12-01","باكستان"],["محمد عبيد محمد شهيد","4461033","2580999817","2027-01-07","باكستان"],["محمد فهيم بويان","4450431","2590796708","2027-02-12","بنجلاديش"],["محمد هاشم محمد أسلم","4422943","2581101926","2027-01-02","باكستان"],["محمد ال حسن ريدوي","4424424","2598937858","2027-02-02","بنجلاديش"],["مد تيتون","4602501","2614560767","2027-02-08","بنجلاديش"],["مد ربيع ال مد مياه","4422706","2586378651","2027-02-25","بنجلاديش"],["مد سيام ساركر","4422335","2614673255","2027-03-28","بنجلاديش"],["مد ناهيد امين مد","4423142","2569679752","2027-02-13","بنجلاديش"],["مهدي حسن","4422916","2614670996","2027-03-15","بنجلاديش"],["نصير محمود ظفار محمود","4423063","2599930613","2027-05-24","باكستان"],["اديتا","4422984","2600393264","2027-05-28","باكستان"],["نصير ميا","4439294","2605550017","2027-05-29","باكستان"]];
+let FILES=[];try{FILES=JSON.parse(localStorage.getItem('oqabLinkedFiles')||'[]')}catch(e){}
+let STATE={current:'2026-12',done:['2026-11']};
+try{STATE=JSON.parse(localStorage.getItem('oqabMonthState2')||'null')||STATE}catch(e){}
+let SNAP=[];try{SNAP=JSON.parse(localStorage.getItem('oqabPerfSnap')||'[]')}catch(e){}
+let year=STATE.current.slice(0,4),month=+STATE.current.slice(5,7);
+const $=id=>document.getElementById(id);
+const key=()=>year+'-'+String(month).padStart(2,'0');
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const num=v=>parseFloat(String(v).replace(/[^0-9.-]/g,''))||0;
+const pct=v=>v==null||isNaN(v)?'—':(v*100).toFixed(1)+'%';
 function nameOf(id){let p=HR.find(r=>r[1]==String(id).trim()||r[2]==String(id).trim());return p?p[0]:'غير موجود'}
-function openPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.add('active');btn.classList.add('active')}
-function fmt(n){return Math.round(n).toLocaleString('en-US')}
-function num(v){return parseFloat(String(v).replace(/[^0-9.-]/g,''))||0}
-function net(x){return x[3]+x[4]+x[5]+x[6]+x[7]}
-function pct(v){return v===null||v===undefined||isNaN(v)?'—':(v*100).toFixed(1)+'%'}
-function save(){
- localStorage.setItem('oqabMonths',JSON.stringify(ALL));
- localStorage.setItem('oqabMonthState2',JSON.stringify(STATE));
- localStorage.setItem('oqabPerfLog',JSON.stringify(PERF_LOG));
- try{localStorage.setItem('oqabLinkedFiles',JSON.stringify(FILES))}catch(e){}
- draw();
+function latest(cat){let f=[...FILES].reverse().find(x=>x.cat===cat);return f?f.rows:null}
+function linkedName(row){for(let c of row){let n=nameOf(c);if(n!=='غير موجود')return n}return 'غير موجود'}
+function generic(rows){
+ return rows.map((r,i)=>'<tr>'+(i?'<td>'+linkedName(r)+'</td>':'<th>الاسم المربوط</th>')+
+ r.map(c=>i?'<td>'+c+'</td>':'<th>'+c+'</th>').join('')+'</tr>').join('');
 }
-function changeYear(){year=document.getElementById('year').value;draw()}
-function monthStatus(k){
- if(STATE.done.includes(k))return '✅';
- if(k===STATE.current)return '🔵';
- if(k>STATE.current)return '🔒';
- return '';
-}
+function status(k){return STATE.done.includes(k)?'✅':k===STATE.current?'🔵':k>STATE.current?'🔒':''}
 function selectMonth(m){
  let k=year+'-'+String(m).padStart(2,'0');
- if(k>STATE.current&&!STATE.done.includes(k)){alert('الشهر ده لسه مقفول 🔒 خلص الشهر الحالي الأول');return}
+ if(k>STATE.current&&!STATE.done.includes(k)){alert('الشهر ده مقفول 🔒 خلص الحالي الأول');return}
  month=m;draw();
 }
 function finishMonth(){
- if(key()!==STATE.current){alert('الشهر الحالي هو '+STATE.current+'، افتحه الأول');return}
- if(!confirm('تخلص '+MONTH_NAMES[month-1]+' '+year+' وتفتح اللي بعده؟'))return;
+ if(key()!==STATE.current){alert('افتح الشهر الحالي '+STATE.current+' الأول');return}
+ if(!confirm('تخلص '+MN[month-1]+' وتفتح اللي بعده؟'))return;
  if(!STATE.done.includes(key()))STATE.done.push(key());
- let y=parseInt(year),m=month+1;
- if(m>12){m=1;y++}
- STATE.current=y+'-'+String(m).padStart(2,'0');
- year=String(y);month=m;save();
- alert('اتفتح '+MONTH_NAMES[month-1]+' '+year+' 🔵');
+ month++;if(month>12){month=1;year=String(+year+1)}
+ STATE.current=key();
+ localStorage.setItem('oqabMonthState2',JSON.stringify(STATE));draw();
+ alert('اتفتح '+MN[month-1]+' '+year+' 🔵');
 }
-function linkedName(row){for(let c of row){let n=nameOf(c);if(n!=='غير موجود')return n}return 'غير موجود'}
-function genericTable(rows,emptyMsg){
- if(!rows||!rows.length)return '<tr><td>'+emptyMsg+'</td></tr>';
- return rows.map((r,i)=>{
-  let cells=r.map(c=>i===0?`<th>${c}</th>`:`<td>${c}</td>`).join('');
-  let name=i===0?'<th>الاسم المربوط</th>':`<td>${linkedName(r)}</td>`;
-  return '<tr>'+name+cells+'</tr>';
- }).join('');
-}
-function latest(cat){let f=[...FILES].reverse().find(x=>x.cat===cat);return f?f.rows:null}
-function detect(fileName,sheetName,rows){
- let h=(rows[0]||[]).join(' ').toLowerCase(),all=(fileName+' '+sheetName+' '+h).toLowerCase();
- if(sheetName==='Rider LVL')return 'invoice-riders';
- if(sheetName==='Co LVL')return 'invoice-co';
- if(sheetName==='Breakdown')return 'invoice-breakdown';
- if(sheetName==='Rider_Bonus_Wallet')return 'invoice-bonus';
- if(sheetName.includes('rent'))return 'invoice-rent';
- if(sheetName.includes('Damage'))return 'invoice-damage';
- if(all.includes('batch number')||all.includes('performance')||all.includes('أداء'))return 'performance';
- if(all.includes('quality')||all.includes('جودة')||all.includes('segment')&&all.includes('verification'))return 'quality';
- if(all.includes('manhattan')||all.includes('distance')||all.includes('كيلومتر')||all.includes('مساف'))return 'distance';
- if(all.includes('لوحة')||all.includes('plate')||all.includes('مركب'))return 'vehicles';
- if(all.includes('بطاقة السائق')||all.includes('المهنة')||sheetName==='العمال')return 'workers';
- if(all.includes('إقامة')||all.includes('اقامة')||all.includes('iqama'))return 'iqama';
+function detect(file,sheet,rows){
+ let all=(file+' '+sheet+' '+(rows[0]||[]).join(' ')).toLowerCase();
+ if(sheet==='Rider LVL')return 'riders';
+ if(all.includes('batch number')||all.includes('أداء'))return 'performance';
+ if(all.includes('quality')||all.includes('جودة')||all.includes('verification'))return 'quality';
+ if(all.includes('distance')||all.includes('كيلومتر')||all.includes('مساف'))return 'distance';
+ if(all.includes('لوحة')||all.includes('مركب'))return 'vehicles';
+ if(all.includes('بطاقة السائق')||sheet==='العمال')return 'workers';
+ if(all.includes('إقامة')||all.includes('اقامة'))return 'iqama';
  return 'other';
 }
 async function readFiles(input){
- if(key()!==STATE.current){alert('الرفع للشهر الحالي بس 🔵 افتح '+STATE.current+' الأول');input.value='';return}
+ if(key()!==STATE.current){alert('الرفع للشهر الحالي بس 🔵');input.value='';return}
  let done=[];
  for(let file of input.files){
   try{
    let wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
-   for(let sheetName of wb.SheetNames){
-    let rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'});
-    let cat=detect(file.name,sheetName,rows);
-    FILES=FILES.filter(x=>!(x.file===file.name&&x.sheet===sheetName&&x.month===key()));
-    FILES.push({file:file.name,sheet:sheetName,cat:cat,month:key(),rows:rows});
-    if(cat==='invoice-riders')linkInvoice(rows);
+   wb.SheetNames.forEach(sheet=>{
+    let rows=XLSX.utils.sheet_to_json(wb.Sheets[sheet],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'});
+    let cat=detect(file.name,sheet,rows);
+    FILES=FILES.filter(x=>!(x.file===file.name&&x.sheet===sheet&&x.month===key()));
+    FILES.push({file:file.name,sheet:sheet,cat:cat,month:key(),rows:rows});
     if(cat==='performance'){
      let today=new Date().toISOString().slice(0,10);
-     PERF_LOG=PERF_LOG.filter(x=>!(x.month===key()&&x.date===today));
-     PERF_LOG.push({month:key(),date:today,file:file.name,rows:rows.length-1});
-     savePerfSnapshot(rows);
+     SNAP=SNAP.filter(x=>!(x.month===key()&&x.date===today));
+     SNAP.push({month:key(),date:today,rows:rows});
+     try{localStorage.setItem('oqabPerfSnap',JSON.stringify(SNAP.slice(-40)))}catch(e){}
     }
-   }
+   });
    done.push(file.name+' ✅ اتربط واترتّب');
   }catch(e){done.push(file.name+' ❌')}
  }
- save();
- document.getElementById('uploadMsg').innerHTML=done.join('<br>');
- input.value='';
-}
-function linkInvoice(riders){
- let bonusRows=latest('invoice-bonus')||[];
- let bonuses={};bonusRows.slice(1).forEach(r=>bonuses[String(r[0]).trim()]=num(r[1]));
- let h=riders[0].map(x=>String(x).trim()),idx=n=>h.indexOf(n);
- let deductCols=['stacking_deduction','declined_penalties_day_logic','late_penalty','no_show_penalty','no_show_penalty_special_cities','daily_acceptance_rate_penalty','missed_days_penalty','working_days_penalty'].map(idx).filter(i=>i>=0);
- ALL[key()]=riders.slice(1).filter(r=>r[idx('rider_id')]!=='').map(r=>{
-  let id=String(r[idx('rider_id')]).trim();
-  return [parseInt(id),nameOf(id),num(r[idx('completed_orders')]),num(r[idx('basic_payment')]),num(r[idx('distance_payment')]),num(r[idx('segment_payment')]),bonuses[id]||0,deductCols.reduce((s,i)=>s+num(r[i]),0),num(r[idx('Rider Balance')])];
- });
-}
-function savePerfSnapshot(rows){
- let today=new Date().toISOString().slice(0,10);
- PERF_SNAP=PERF_SNAP.filter(x=>!(x.month===key()&&x.date===today));
- PERF_SNAP.push({month:key(),date:today,rows:rows});
- if(PERF_SNAP.length>40)PERF_SNAP=PERF_SNAP.slice(-40);
- try{localStorage.setItem('oqabPerfSnap',JSON.stringify(PERF_SNAP))}catch(e){}
+ try{localStorage.setItem('oqabLinkedFiles',JSON.stringify(FILES))}catch(e){}
+ draw();$('uploadMsg').innerHTML=done.join('<br>');input.value='';
 }
 function aggPerf(rows){
- let h=rows[0].map(x=>String(x).trim()),idx=n=>h.indexOf(n),map={};
+ let h=rows[0].map(x=>String(x).trim()),i=n=>h.indexOf(n),map={};
  rows.slice(1).forEach(r=>{
-  let id=String(r[idx('Rider Id')]).trim();if(!id)return;
-  if(!map[id])map[id]={id:id,levels:[],shifts:0,days:0,planned:0,actual:0,completed:0,declined:0,noshow:0,stacked:0,cancelled:0,notified:0,attW:0,accW:0,conW:0,chatW:0,tga:'compliant',errors:[]};
-  let x=map[id],level=String(r[idx('Batch Number')]).trim();
-  if(level&&!x.levels.includes(level))x.levels.push(level);
-  x.shifts+=num(r[idx('# Shifts')]);x.days+=num(r[idx('Working Days')]);
-  x.planned+=num(r[idx('Planned Working Hours')]);x.actual+=num(r[idx('Actual Working Hours')]);
-  x.completed+=num(r[idx('Completed Deliveries')]);x.declined+=num(r[idx('Declined Deliveries')]);
-  x.noshow+=num(r[idx('No Shows')]);x.stacked+=num(r[idx('Stacked Deliveries')]);
-  x.cancelled+=num(r[idx('Cancelled Deliveries')]);x.notified+=num(r[idx('Notified Deliveries')]);
-  x.attW+=num(r[idx('Attendance Rate')])*num(r[idx('Planned Working Hours')]);
-  x.accW+=num(r[idx('Acceptance Rate')])*num(r[idx('Notified Deliveries')]);
-  x.conW+=num(r[idx('Contact Rate')])*num(r[idx('Notified Deliveries')]);
-  x.chatW+=num(r[idx('Rider-Customer Chat Response %')])*num(r[idx('Completed Deliveries')]);
-  if(String(r[idx('TGA Status')]).toLowerCase().includes('not'))x.tga='not compliant';
-  let err=String(r[idx('Error Codes')]).trim();
+  let id=String(r[i('Rider Id')]).trim();if(!id)return;
+  if(!map[id])map[id]={id:id,levels:[],days:0,planned:0,actual:0,completed:0,declined:0,noshow:0,stacked:0,notified:0,shifts:0,attW:0,accW:0,conW:0,chatW:0,tga:'compliant',errors:[]};
+  let x=map[id],lv=String(r[i('Batch Number')]).trim();
+  if(lv&&!x.levels.includes(lv))x.levels.push(lv);
+  x.days+=num(r[i('Working Days')]);x.planned+=num(r[i('Planned Working Hours')]);
+  x.actual+=num(r[i('Actual Working Hours')]);x.completed+=num(r[i('Completed Deliveries')]);
+  x.declined+=num(r[i('Declined Deliveries')]);x.noshow+=num(r[i('No Shows')]);
+  x.stacked+=num(r[i('Stacked Deliveries')]);x.notified+=num(r[i('Notified Deliveries')]);
+  x.shifts+=num(r[i('# Shifts')]);
+  x.attW+=num(r[i('Attendance Rate')])*num(r[i('Planned Working Hours')]);
+  x.accW+=num(r[i('Acceptance Rate')])*num(r[i('Notified Deliveries')]);
+  x.conW+=num(r[i('Contact Rate')])*num(r[i('Notified Deliveries')]);
+  x.chatW+=num(r[i('Rider-Customer Chat Response %')])*num(r[i('Completed Deliveries')]);
+  if(String(r[i('TGA Status')]).toLowerCase().includes('not'))x.tga='not compliant';
+  let err=String(r[i('Error Codes')]).trim();
   if(err&&err!=='0'&&!x.errors.includes(err))x.errors.push(err);
  });
  return map;
 }
-function ratio(a,b){return b>0?a/b:null}
+const ratio=(a,b)=>b>0?a/b:null;
 function drawPerf(){
- let snaps=PERF_SNAP.filter(x=>x.month===key());
- let rows=latest('performance');
- let list,info;
+ let rows=latest('performance'),snaps=SNAP.filter(x=>x.month===key()),list,info;
  if(rows&&rows.length>1){
-  let todayMap=aggPerf(rows);
-  let yest=snaps.length>1?aggPerf(snaps[snaps.length-2].rows):null;
-  list=Object.values(todayMap).map(x=>{
-   let y=yest&&yest[x.id]?yest[x.id]:null;
-   let d=f=>y?x[f]-y[f]:x[f];
-   return {...x,levels:x.levels.sort().join('، '),errors:x.errors.join('، '),
-    attDay:ratio(d('attW'),d('planned')),attMonth:ratio(x.attW,x.planned),
-    accDay:ratio(d('accW'),d('notified')),accMonth:ratio(x.accW,x.notified),
-    conDay:ratio(d('conW'),d('notified')),conMonth:ratio(x.conW,x.notified),
-    noDay:ratio(d('noshow'),d('shifts')),noMonth:ratio(x.noshow,x.shifts),
-    chatDay:ratio(d('chatW'),d('completed')),chatMonth:ratio(x.chatW,x.completed)};
+  let today=aggPerf(rows),yest=snaps.length>1?aggPerf(snaps[snaps.length-2].rows):null;
+  list=Object.values(today).map(x=>{
+   let y=yest&&yest[x.id]?yest[x.id]:null,d=f=>y?x[f]-y[f]:x[f];
+   return {...x,levels:x.levels.sort().join('،'),errors:x.errors.join('،'),
+    attD:ratio(d('attW'),d('planned')),attM:ratio(x.attW,x.planned),
+    accD:ratio(d('accW'),d('notified')),accM:ratio(x.accW,x.notified),
+    conD:ratio(d('conW'),d('notified')),conM:ratio(x.conW,x.notified),
+    noD:ratio(d('noshow'),d('shifts')),noM:ratio(x.noshow,x.shifts),
+    chatD:ratio(d('chatW'),d('completed')),chatM:ratio(x.chatW,x.completed)};
   });
-  info='آخر رفعة: '+(snaps.length?snaps[snaps.length-1].date:'النهارده')+(yest?' — نسبة اليوم من الفرق بين آخر رفعتين':' — أول رفعة، اليوم هو الشهر لحد ما ترفع بكره');
+  info='آخر رفعة '+(snaps.length?snaps[snaps.length-1].date:'النهارده');
  }else{
-  list=PERF.map(x=>({id:x[0],levels:x[1],shifts:x[2],days:x[3],planned:x[4],actual:x[5],completed:x[6],declined:x[7],noshow:x[8],stacked:x[9],cancelled:x[10],
-   attDay:x[11],attMonth:x[11],accDay:x[12],accMonth:x[12],conDay:x[13],conMonth:x[13],noDay:x[14],noMonth:x[14],chatDay:x[15],chatMonth:x[15],tga:x[16],errors:x[17]}));
-  info='أداء ديسمبر المحفوظ لحد 27 ديسمبر، ارفع شيت النهارده وهيتحدث لوحده';
+  list=PERF.map(x=>({id:x[0],levels:x[1],days:x[2],actual:x[3],completed:x[4],declined:x[5],noshow:x[6],stacked:x[7],
+   attD:x[8],attM:x[8],accD:x[9],accM:x[9],conD:x[10],conM:x[10],noD:x[11],noM:x[11],chatD:x[12],chatM:x[12],tga:x[13],errors:x[14]}));
+  info='أداء ديسمبر لحد 27، ارفع شيت النهارده وهيتحدث';
  }
  list.sort((a,b)=>b.completed-a.completed);
- document.getElementById('perfInfo').innerHTML=
- 'الشهر 🔵 '+MONTH_NAMES[month-1]+' '+year+
- '<br>إجمالي المكتملة: <b>'+fmt(list.reduce((s,x)=>s+x.completed,0))+'</b><br>'+info;
- document.getElementById('perfTable').innerHTML=
- '<tr><th>الترتيب</th><th>الآي دي</th><th>الاسم</th><th>الليفل</th><th>المكتملة</th><th>الحضور اليوم / الشهر</th><th>القبول اليوم / الشهر</th><th>التواصل اليوم / الشهر</th><th>عدم الحضور اليوم / الشهر</th><th>الرد على العميل اليوم / الشهر</th><th>أيام العمل</th><th>ساعات فعلية</th><th>المرفوضة</th><th>المكدسة</th><th>TGA</th><th>الأخطاء</th></tr>'+
- list.map((x,i)=>`<tr><td>${i+1}</td><td>${x.id}</td><td>${nameOf(x.id)}</td><td>${x.levels}</td><td><b>${fmt(x.completed)}</b></td><td>${pct(x.attDay)} / ${pct(x.attMonth)}</td><td>${pct(x.accDay)} / ${pct(x.accMonth)}</td><td>${pct(x.conDay)} / ${pct(x.conMonth)}</td><td>${pct(x.noDay)} / ${pct(x.noMonth)}</td><td>${pct(x.chatDay)} / ${pct(x.chatMonth)}</td><td>${fmt(x.days)}</td><td>${x.actual.toFixed(2)}</td><td>${fmt(x.declined)}</td><td>${fmt(x.stacked)}</td><td>${x.tga}</td><td>${x.errors}</td></tr>`).join('');
+ $('perfInfo').innerHTML='إجمالي المكتملة <b>'+fmt(list.reduce((s,x)=>s+x.completed,0))+'</b><br>'+info;
+ $('perfTable').innerHTML='<tr><th>#</th><th>الآي دي</th><th>الاسم</th><th>الليفل</th><th>المكتملة</th><th>الحضور اليوم/الشهر</th><th>القبول اليوم/الشهر</th><th>التواصل اليوم/الشهر</th><th>عدم الحضور اليوم/الشهر</th><th>الرد اليوم/الشهر</th><th>أيام العمل</th><th>ساعات فعلية</th><th>المرفوضة</th><th>المكدسة</th><th>TGA</th><th>الأخطاء</th></tr>'+
+ list.map((x,i)=>`<tr><td>${i+1}</td><td>${x.id}</td><td>${nameOf(x.id)}</td><td>${x.levels}</td><td><b>${fmt(x.completed)}</b></td><td>${pct(x.attD)}/${pct(x.attM)}</td><td>${pct(x.accD)}/${pct(x.accM)}</td><td>${pct(x.conD)}/${pct(x.conM)}</td><td>${pct(x.noD)}/${pct(x.noM)}</td><td>${pct(x.chatD)}/${pct(x.chatM)}</td><td>${x.days}</td><td>${x.actual}</td><td>${x.declined}</td><td>${x.stacked}</td><td>${x.tga}</td><td>${x.errors}</td></tr>`).join('');
 }
 function drawQuality(){
- let uploaded=latest('quality');
- if(uploaded&&uploaded.length>1){
-  document.getElementById('qualityInfo').textContent='جودة التوصيل من آخر ملف رفعته، مربوطة بالاسم';
-  document.getElementById('qualityTable').innerHTML=genericTable(uploaded,'');
-  return;
- }
- let counts={};QUALITY.forEach(x=>counts[x[11]]=(counts[x[11]]||0)+1);
- document.getElementById('qualityInfo').innerHTML=
- '34 مندوب — إجمالي المكتملة <b>'+fmt(QUALITY.reduce((s,x)=>s+x[5],0))+'</b>'+
- '<br>القطاعات: '+Object.keys(counts).sort().map(k=>k+': '+counts[k]).join(' — ');
- document.getElementById('qualityTable').innerHTML=
- '<tr><th>الترتيب</th><th>الآي دي</th><th>الاسم</th><th>القطاع</th><th>جودة التوصيل</th><th>في الوقت</th><th>نسبة الفشل</th><th>التحقق</th><th>طلبات التحقق</th><th>تحقق ناجح</th><th>إجمالي الطلبات</th><th>المكتملة</th><th>مكتملة في الوقت</th><th>فشل بسبب المندوب</th></tr>'+
- [...QUALITY].sort((a,b)=>b[10]-a[10]).map((x,i)=>`<tr><td>${i+1}</td><td>${x[0]}</td><td>${nameOf(x[0])}</td><td><b>${x[11]}</b></td><td>${pct(x[10])}</td><td>${pct(x[8])}</td><td>${pct(x[9])}</td><td>${pct(x[3])}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[4]}</td><td>${x[5]}</td><td>${x[6]}</td><td>${x[7]}</td></tr>`).join('');
+ let up=latest('quality');
+ if(up&&up.length>1){$('qualityInfo').textContent='من آخر ملف رفعته';$('qualityTable').innerHTML=generic(up);return}
+ let c={};QUALITY.forEach(x=>c[x[11]]=(c[x[11]]||0)+1);
+ $('qualityInfo').innerHTML='34 مندوب، المكتملة <b>'+fmt(QUALITY.reduce((s,x)=>s+x[5],0))+'</b><br>القطاعات: '+Object.keys(c).sort().map(k=>k+':'+c[k]).join(' — ');
+ $('qualityTable').innerHTML='<tr><th>#</th><th>الآي دي</th><th>الاسم</th><th>القطاع</th><th>الجودة</th><th>في الوقت</th><th>التحقق</th><th>طلبات التحقق</th><th>ناجح</th><th>إجمالي الطلبات</th><th>المكتملة</th><th>في الوقت</th><th>فشل المندوب</th></tr>'+
+ [...QUALITY].sort((a,b)=>b[10]-a[10]).map((x,i)=>`<tr><td>${i+1}</td><td>${x[0]}</td><td>${nameOf(x[0])}</td><td><b>${x[11]}</b></td><td>${pct(x[10])}</td><td>${pct(x[8])}</td><td>${pct(x[3])}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[4]}</td><td>${x[5]}</td><td>${x[6]}</td><td>${x[7]}</td></tr>`).join('');
 }
 function drawDistance(){
- let uploaded=latest('distance');
- if(uploaded&&uploaded.length>1){
-  document.getElementById('distanceInfo').textContent='المسافات من آخر ملف رفعته، مربوطة بالاسم';
-  document.getElementById('distanceTable').innerHTML=genericTable(uploaded,'');
-  return;
- }
- document.getElementById('distanceInfo').innerHTML=
- 'مسافات نوفمبر من فاتورة Breakdown — إجمالي الكيلومترات <b>'+fmt(OPS.reduce((s,x)=>s+x[7],0))+'</b> كم، والمدفوعة <b>'+fmt(OPS.reduce((s,x)=>s+x[8],0))+'</b> كم'+
- '<br>ومسافات ديسمبر لحد 27: 62,489 كم إجمالي، و51,222 كم مدفوعة، و11,400 توصيلة';
- document.getElementById('distanceTable').innerHTML=
- '<tr><th>الترتيب</th><th>الآي دي</th><th>الاسم</th><th>الطلبات</th><th>إجمالي الكيلومترات</th><th>الكيلومترات المدفوعة</th><th>متوسط الكيلومتر للطلب</th></tr>'+
- [...OPS].sort((a,b)=>b[8]-a[8]).map((x,i)=>`<tr><td>${i+1}</td><td>${x[0]}</td><td>${nameOf(x[0])}</td><td>${x[1]}</td><td>${fmt(x[7])}</td><td><b>${fmt(x[8])}</b></td><td>${(x[8]/x[1]).toFixed(2)}</td></tr>`).join('');
+ let up=latest('distance');
+ if(up&&up.length>1){$('distanceInfo').textContent='من آخر ملف رفعته';$('distanceTable').innerHTML=generic(up);return}
+ $('distanceInfo').innerHTML='نوفمبر: إجمالي <b>'+fmt(OPS.reduce((s,x)=>s+x[6],0))+'</b> كم، مدفوعة <b>'+fmt(OPS.reduce((s,x)=>s+x[7],0))+'</b> كم<br>ديسمبر لحد 27: 62,489 كم، مدفوعة 51,222 كم، 11,400 توصيلة';
+ $('distanceTable').innerHTML='<tr><th>#</th><th>الآي دي</th><th>الاسم</th><th>الطلبات</th><th>إجمالي كم</th><th>مدفوعة كم</th><th>متوسط كم</th></tr>'+
+ [...OPS].sort((a,b)=>b[7]-a[7]).map((x,i)=>`<tr><td>${i+1}</td><td>${x[0]}</td><td>${nameOf(x[0])}</td><td>${x[1]}</td><td>${fmt(x[6])}</td><td><b>${fmt(x[7])}</b></td><td>${(x[7]/x[1]).toFixed(2)}</td></tr>`).join('');
 }
 function drawIqama(){
- let uploaded=latest('iqama');
- if(uploaded&&uploaded.length>1){
-  document.getElementById('iqamaInfo').textContent='الإقامات من آخر ملف رفعته، مربوطة بالاسم';
-  document.getElementById('iqamaTable').innerHTML=genericTable(uploaded,'');
-  return;
- }
+ let up=latest('iqama');
+ if(up&&up.length>1){$('iqamaInfo').textContent='من آخر ملف رفعته';$('iqamaTable').innerHTML=generic(up);return}
  let today=new Date();today.setHours(0,0,0,0);
- let list=HR.map(r=>{
-  let end=new Date(r[3]+'T00:00:00');
-  let days=Math.round((end-today)/86400000);
-  return {r:r,days:days};
- }).sort((a,b)=>a.days-b.days);
- document.getElementById('iqamaInfo').innerHTML=
- 'منتهية: <b>'+list.filter(x=>x.days<0).length+'</b> — قربت تنتهي خلال 60 يوم: <b>'+list.filter(x=>x.days>=0&&x.days<=60).length+'</b> — سارية: <b>'+list.filter(x=>x.days>60).length+'</b>';
- document.getElementById('iqamaTable').innerHTML=
- '<tr><th>الاسم</th><th>الآي دي</th><th>رقم الإقامة</th><th>انتهاء الإقامة</th><th>الحالة</th><th>الجنسية</th><th>المدينة</th></tr>'+
- list.map(x=>{
-  let st=x.days<0?'<span class="bad">منتهية من '+Math.abs(x.days)+' يوم</span>':
-   x.days<=60?'<span class="warn">باقي '+x.days+' يوم</span>':
-   '<span class="good">سارية، باقي '+x.days+' يوم</span>';
-  return `<tr><td>${x.r[0]}</td><td>${x.r[1]}</td><td>${x.r[2]}</td><td>${x.r[3]}</td><td>${st}</td><td>${x.r[5]}</td><td>${x.r[4]}</td></tr>`;
- }).join('');
+ let list=HR.map(r=>({r:r,days:Math.round((new Date(r[3]+'T00:00:00')-today)/86400000)})).sort((a,b)=>a.days-b.days);
+ $('iqamaInfo').innerHTML='منتهية <b>'+list.filter(x=>x.days<0).length+'</b> — قربت خلال 60 يوم <b>'+list.filter(x=>x.days>=0&&x.days<=60).length+'</b> — سارية <b>'+list.filter(x=>x.days>60).length+'</b>';
+ $('iqamaTable').innerHTML='<tr><th>الاسم</th><th>الآي دي</th><th>الإقامة</th><th>الانتهاء</th><th>الحالة</th><th>الجنسية</th></tr>'+
+ list.map(x=>`<tr><td>${x.r[0]}</td><td>${x.r[1]}</td><td>${x.r[2]}</td><td>${x.r[3]}</td><td>${x.days<0?'<span class="bad">منتهية من '+Math.abs(x.days)+' يوم</span>':x.days<=60?'<span class="warn">باقي '+x.days+' يوم</span>':'<span class="good">سارية '+x.days+' يوم</span>'}</td><td>${x.r[4]}</td></tr>`).join('');
 }
 function drawVehicles(){
- let uploaded=latest('vehicles');
- if(uploaded&&uploaded.length>1){
-  document.getElementById('vehiclesInfo').textContent='المركبات من آخر ملف رفعته، مربوطة باسم المندوب بالإقامة';
-  document.getElementById('vehiclesTable').innerHTML=genericTable(uploaded,'');
-  return;
- }
- let headers=['رقم اللوحة','حروف اللوحة','نوع المركبة','الصانع','الموديل','السنة','اللون','رقم الهيكل','الرقم التسلسلي','رقم إقامة المندوب','رقم بطاقة التشغيل','انتهاء بطاقة التشغيل','مندوب هنقرستيشن 1','مندوب هنقرستيشن 2','مندوب هنقرستيشن 3','مندوب هنقرستيشن 4'];
- document.getElementById('vehiclesInfo').textContent='ملف المركبات اللي بعته كان قالب فاضي، مفيهوش ولا عربية. نزل نموذج المركبات من النماذج واملاه وارفعه، وهيظهر هنا مربوط بالاسم.';
- document.getElementById('vehiclesTable').innerHTML=
- '<tr><th>الاسم المربوط</th>'+headers.map(h=>`<th>${h}</th>`).join('')+'</tr>'+
- '<tr><td colspan="17">لسه مفيش عربيات في الملف</td></tr>';
-}
-function draw(){
- document.getElementById('year').value=year;
- document.getElementById('months').innerHTML=MONTH_NAMES.map((n,i)=>{
-  let k=year+'-'+String(i+1).padStart(2,'0');
-  let locked=k>STATE.current&&!STATE.done.includes(k);
-  return `<button class="${month===i+1?'active':''} ${ALL[k]?'has':''} ${locked?'locked':''}" onclick="selectMonth(${i+1})">${monthStatus(k)} ${n}</button>`;
- }).join('');
- let data=DATA();
- document.getElementById('status').textContent=monthStatus(key())+' '+MONTH_NAMES[month-1]+' '+year;
- document.getElementById('monthTitle').textContent='تحليل '+MONTH_NAMES[month-1]+' '+year;
- let q=document.getElementById('q').value.trim();
- let list=[...data].sort((a,b)=>net(b)-net(a)).filter(x=>JSON.stringify(x).includes(q));
- document.getElementById('accTable').innerHTML='<tr><th>الآي دي</th><th>الاسم</th><th>الطلبات</th><th>الأساسي</th><th>المسافة</th><th>حافز قطاعي</th><th>حافز إضافي</th><th>الخصومات</th><th>رصيد المندوب</th><th>المستحق</th><th>إجراءات</th></tr>'+
- (list.length?list.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${fmt(x[2])}</td><td>${fmt(x[3])}</td><td>${fmt(x[4])}</td><td>${fmt(x[5])}</td><td>${fmt(x[6])}</td><td>${fmt(x[7])}</td><td>${fmt(x[8])}</td><td><b>${fmt(net(x))}</b></td><td><button class="edit" onclick="editRider(${x[0]})">✏️</button> <button class="del" onclick="deleteRider(${x[0]})">🗑️</button></td></tr>`).join('')
- :'<tr><td colspan="11">محاسبة '+MONTH_NAMES[month-1]+' لسه ما جاتش، ارفع فاتورة الشهر وهيظهر كل مندوب مربوط باسمه</td></tr>');
- let t=data.reduce((s,x)=>({o:s.o+x[2],b:s.b+x[6],d:s.d+x[7],n:s.n+net(x)}),{o:0,b:0,d:0,n:0});
- document.getElementById('summary').innerHTML=`
- <div class="card">حالة الشهر<b>${monthStatus(key())}</b></div>
- <div class="card">المناديب<b>${data.length}</b></div><div class="card">الطلبات<b>${fmt(t.o)}</b></div>
- <div class="card">الحافز الإضافي<b>${fmt(t.b)}</b></div><div class="card">الخصومات<b>${fmt(t.d)}</b></div>
- <div class="card">مستحق المناديب<b>${fmt(t.n)}</b></div><div class="card">شيتات مربوطة<b>${FILES.length}</b></div>`;
- let co=(key()==='2026-11')?CO:null;
- document.getElementById('coSummary').innerHTML=co?`
- <div class="card">طلبات الشركة<b>${fmt(co.orders)}</b></div><div class="card">الأساسي<b>${fmt(co.basic)}</b></div>
- <div class="card">المسافة<b>${fmt(co.distance)}</b></div><div class="card">الحافز القطاعي<b>${fmt(co.segment)}</b></div>
- <div class="card">قبل الضريبة<b>${fmt(co.excl)}</b></div><div class="card">الضريبة<b>${fmt(co.vat)}</b></div>
- <div class="card">شامل الضريبة<b>${fmt(co.incl)}</b></div><div class="card">رصيد المناديب<b>${fmt(co.balance)}</b></div>
- <div class="card">صافي الشركة<b>${fmt(co.net)}</b></div>`:'<div class="card">إجمالي شركة نوفمبر: صافي 194,969 — وفاتورة ديسمبر لسه ما جاتش</div>';
- document.getElementById('linkedFiles').innerHTML=
- 'مربوط جوه الموقع: فاتورة نوفمبر بكل شيتاتها ✅ العمال ✅ الأداء ✅ الجودة ✅ المسافات ✅ الإقامات ✅'+
- (FILES.length?'<br>'+FILES.map(f=>f.month+' — '+f.file+' ← '+f.sheet+' ('+(f.rows.length-1)+' صف) ✅').join('<br>'):'');
- document.getElementById('opsTable').innerHTML='<tr><th>الآي دي</th><th>الاسم</th><th>الطلبات</th><th>ساعات العمل</th><th>أيام كاملة</th><th>أيام العمل</th><th>القطاع</th><th>سعر القطاع</th><th>المسافة الكلية</th><th>المسافة المدفوعة</th></tr>'+
- OPS.map(x=>`<tr><td>${x[0]}</td><td>${nameOf(x[0])}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td>${x[5]}</td><td>${x[6]}</td><td>${fmt(x[7])}</td><td>${fmt(x[8])}</td></tr>`).join('');
- drawPerf();drawQuality();drawDistance();drawIqama();drawVehicles();
- let workers=latest('workers');
- document.getElementById('hrTable').innerHTML=workers?genericTable(workers,''):
- '<tr><th>الاسم</th><th>الآي دي</th><th>الإقامة</th><th>انتهاء الإقامة</th><th>المدينة</th><th>الجنسية</th></tr>'+HR.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
- drawSheetOptions();
-}
-function drawSheetOptions(){
- let sel=document.getElementById('sheetSelect'),old=sel.value;
- sel.innerHTML=FILES.map((f,i)=>`<option value="${i}">${f.month} — ${f.file} ← ${f.sheet}</option>`).join('');
- if(FILES[old])sel.value=old;
- drawSheet();
+ let up=latest('vehicles');
+ if(up&&up.length>1){$('vehiclesInfo').textContent='من آخر ملف رفعته';$('vehiclesTable').innerHTML=generic(up);return}
+ let h=['رقم اللوحة','حروف اللوحة','نوع المركبة','الصانع','الموديل','السنة','اللون','رقم الهيكل','الرقم التسلسلي','إقامة المندوب','بطاقة التشغيل','انتهاء بطاقة التشغيل','هنقرستيشن 1','هنقرستيشن 2','هنقرستيشن 3','هنقرستيشن 4'];
+ $('vehiclesInfo').textContent='ملف المركبات اللي بعته كان قالب فاضي. نزل النموذج واملاه وارفعه وهيظهر مربوط بالاسم.';
+ $('vehiclesTable').innerHTML='<tr><th>الاسم المربوط</th>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr><tr><td colspan="17">لسه مفيش عربيات في الملف</td></tr>';
 }
 function drawSheet(){
- let f=FILES[document.getElementById('sheetSelect').value];
- if(!f){
-  document.getElementById('sheetMsg').textContent='البيانات المحفوظة مربوطة في صفحاتها: المحاسبة والتشغيل والأداء والجودة والمسافات والعمال والإقامات. وأي ملف جديد ترفعه هيظهر هنا بكل شيتاته.';
-  document.getElementById('sheetTable').innerHTML='';return;
- }
- document.getElementById('sheetMsg').textContent=f.file+' ← '+f.sheet+' — '+(f.rows.length-1)+' صف ✅';
- document.getElementById('sheetTable').innerHTML=genericTable(f.rows,'الشيت فاضي');
+ let f=FILES[$('sheetSelect').value];
+ if(!f){$('sheetMsg').textContent='البيانات المحفوظة في صفحاتها، وأي ملف جديد هيظهر هنا بكل شيتاته';$('sheetTable').innerHTML='';return}
+ $('sheetMsg').textContent=f.file+' ← '+f.sheet+' — '+(f.rows.length-1)+' صف';
+ $('sheetTable').innerHTML=generic(f.rows);
 }
-function editRider(id){
- let x=DATA().find(r=>r[0]==id);if(!x)return;
- let labels=['الاسم','الطلبات','الأساسي','المسافة','الحافز القطاعي','الحافز الإضافي','الخصومات بالسالب','رصيد المندوب'];
- for(let i=0;i<labels.length;i++){let v=prompt(labels[i],x[i+1]);if(v===null)return;x[i+1]=i===0?v.trim():(parseFloat(v)||0)}
- save();
+function draw(){
+ $('year').value=year;
+ $('months').innerHTML=MN.map((n,i)=>{
+  let k=year+'-'+String(i+1).padStart(2,'0');
+  return `<button class="${month===i+1?'active':''} ${k>STATE.current&&!STATE.done.includes(k)?'locked':''}" onclick="selectMonth(${i+1})">${status(k)} ${n}</button>`;
+ }).join('');
+ $('status').textContent=status(key())+' '+MN[month-1]+' '+year;
+ $('monthTitle').textContent='تحليل '+MN[month-1]+' '+year;
+ let data=key()==='2026-11'?NOV:[];
+ let net=x=>x[3]+x[4]+x[5]+x[6]+x[7];
+ $('summary').innerHTML=
+ `<div class="card">حالة الشهر<b>${status(key())}</b></div>
+  <div class="card">مناديب المحاسبة<b>${data.length}</b></div>
+  <div class="card">طلبات نوفمبر<b>${fmt(NOV.reduce((s,x)=>s+x[2],0))}</b></div>
+  <div class="card">مكتملة الأداء<b>11,400</b></div>
+  <div class="card">العمال<b>${HR.length}</b></div>
+  <div class="card">شيتات مرفوعة<b>${FILES.length}</b></div>`;
+ $('coSummary').innerHTML=
+ `<div class="card">طلبات الشركة<b>12,655</b></div><div class="card">الأساسي<b>99,010</b></div>
+  <div class="card">المسافة<b>64,218</b></div><div class="card">القطاعي<b>19,333</b></div>
+  <div class="card">قبل الضريبة<b>177,587</b></div><div class="card">الضريبة<b>26,638</b></div>
+  <div class="card">شامل الضريبة<b>204,225</b></div><div class="card">صافي الشركة<b>194,969</b></div>`;
+ $('linkedFiles').innerHTML='مربوط جوه الموقع: فاتورة نوفمبر ✅ العمال ✅ الأداء ✅ الجودة ✅ المسافات ✅ الإقامات ✅'+
+  (FILES.length?'<br>'+FILES.map(f=>f.month+' '+f.file+' ← '+f.sheet+' ✅').join('<br>'):'');
+ $('accTable').innerHTML='<tr><th>الآي دي</th><th>الاسم</th><th>الطلبات</th><th>الأساسي</th><th>المسافة</th><th>قطاعي</th><th>إضافي</th><th>الخصومات</th><th>الرصيد</th><th>المستحق</th></tr>'+
+  (data.length?[...data].sort((a,b)=>net(b)-net(a)).map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${fmt(x[3])}</td><td>${fmt(x[4])}</td><td>${fmt(x[5])}</td><td>${fmt(x[6])}</td><td>${fmt(x[7])}</td><td>${fmt(x[8])}</td><td><b>${fmt(net(x))}</b></td></tr>`).join('')
+  :'<tr><td colspan="10">محاسبة الشهر ده لسه ما جاتش، ارفع الفاتورة وهيظهر كل مندوب باسمه</td></tr>');
+ $('opsTable').innerHTML='<tr><th>الآي دي</th><th>الاسم</th><th>الطلبات</th><th>ساعات العمل</th><th>أيام كاملة</th><th>أيام العمل</th><th>القطاع</th><th>إجمالي كم</th><th>مدفوعة كم</th></tr>'+
+  OPS.map(x=>`<tr><td>${x[0]}</td><td>${nameOf(x[0])}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td>${x[5]}</td><td>${fmt(x[6])}</td><td>${fmt(x[7])}</td></tr>`).join('');
+ drawPerf();drawQuality();drawDistance();drawIqama();drawVehicles();
+ let workers=latest('workers');
+ $('hrTable').innerHTML=workers?generic(workers):
+  '<tr><th>الاسم</th><th>الآي دي</th><th>الإقامة</th><th>الانتهاء</th><th>الجنسية</th></tr>'+
+  HR.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+ $('sheetSelect').innerHTML=FILES.map((f,i)=>`<option value="${i}">${f.month} ${f.file} ← ${f.sheet}</option>`).join('');
+ drawSheet();
 }
-function deleteRider(id){if(confirm('تحذف المندوب '+id+'؟')){ALL[key()]=DATA().filter(x=>x[0]!=id);save()}}
-function addRider(){
- let id=prompt('الآي دي');if(!id)return;
- let name=prompt('الاسم','غير موجود');if(name===null)return;
- let vals=[parseInt(id),name.trim()];
- for(let label of ['الطلبات','الأساسي','المسافة','الحافز القطاعي','الحافز الإضافي','الخصومات بالسالب','رصيد المندوب']){
-  let v=prompt(label,'0');if(v===null)return;vals.push(parseFloat(v)||0);
- }
- if(!ALL[key()])ALL[key()]=[];ALL[key()].push(vals);save();
-}
-function deleteMonth(){if(confirm('تحذف بيانات الشهر ده؟')){delete ALL[key()];save()}}
 const TEMPLATES={
 'العمال':['رقم المندوب','رقم الإقامة','الاسم بالإنجليزي','الاسم بالعربي','انتهاء الإقامة','المدينة','الجوال','الجنسية','المهنة','بطاقة السائق','انتهاء بطاقة السائق'],
 'الإقامات':['م','الاسم','الجنسية','رقم الإقامة','انتهاء الإقامة'],
 'المركبات':['رقم اللوحة','حروف اللوحة','نوع المركبة','الصانع','الموديل','السنة','اللون','رقم الهيكل','الرقم التسلسلي','رقم إقامة المندوب','رقم بطاقة التشغيل','انتهاء بطاقة التشغيل','مندوب هنقرستيشن 1','مندوب هنقرستيشن 2','مندوب هنقرستيشن 3','مندوب هنقرستيشن 4'],
 'Rider LVL':['rider_id','Contract Name','completed_orders','basic_payment','stacking_deduction','declined_penalties_day_logic','late_penalty','no_show_penalty','no_show_penalty_special_cities','daily_acceptance_rate_penalty','distance_payment','missed_days_penalty','working_days_penalty','segment_payment','COURIER_BASIC_PAYMENT','COURIER_PAYOUT_CYCLE_PAYMENT','Rider Balance'],
-'Co LVL':['Contract Name','VAT No.','completed_orders','basic_payment','acceptance_rate_penalties','contact_rate_penalties','stacking_deduction','declined_penalties_day_logic','late_penalty','no_show_penalty','no_show_penalty_special_cities','daily_acceptance_rate_penalty','distance_payment','missed_days_penalty','working_days_penalty','segment_payment','Driver Card Support','Growth Program','Amount Excl. VAT','VAT','Amount Incl. VAT','COURIER_BASIC_PAYMENT','COURIER_PAYOUT_CYCLE_PAYMENT','Rider Balance','CAR Deduction','TGA Deduction','Total Deduction','Net FTR','IBAN','Beneficiary Name'],
-'Breakdown':['report_month','Contract Name','rider_id','is_active','city_name','rider_vehicle_type','contract_start_date_local','contract_end_date_local','completed_orders','total_monthly_working_hours','working_hours','fully_working_days','working_days','basic_rate','declined_above_2_after_nov20','declined_penalties_day_logic','late_penalty','no_show_pct','no_show_penalty','no_show_penalty_special_cities','daily_acceptance_rate_penalty','inactive_reason','excused_absence_days','missed_weekends','missed_eom','total_missed_days','missed_days_after_allowance','missed_days_penalty','working_days_charged','working_days_penalty','missed_days_penalty_logic','has_missed_single_day','segment','segment_rate','segment_payment','total_manhattan_distance','manhattan_distance_payable'],
+'Co LVL':['Contract Name','VAT No.','completed_orders','basic_payment','distance_payment','segment_payment','Amount Excl. VAT','VAT','Amount Incl. VAT','Rider Balance','Total Deduction','Net FTR','IBAN','Beneficiary Name'],
+'Breakdown':['report_month','Contract Name','rider_id','is_active','city_name','completed_orders','total_monthly_working_hours','fully_working_days','working_days','segment','segment_rate','segment_payment','total_manhattan_distance','manhattan_distance_payable'],
 'Rider_Bonus_Wallet':['Rider ID','Total Quest','Contract Name'],
 'Details rent':['Contract Name','Car Name','Car Plate No','Replacement Car Plate No','Date'],
-'Details Damage':['Contract Name','Car Name','Car Plate No','Type of charge','Invoice Date (Actual as per received invoice)','Period/Month (Actual as per received invoice)','Period/Month (Recorded in MSD) (Charge Period)','Amount (Incl. VAT)'],
-'أداء المناديب':['Rider Id','City Name','Contract Name','Vehicle Name','Batch Number','TGA Status','Error Codes','# Shifts','Working Days','Planned Working Hours','Actual Working Hours','Avg. Working Hours/ Day','Attendance Rate','Break Hours','Lost Hours','Acceptance Rate','Contact Rate','No Shows','No Show %','Notified Deliveries','Completed Deliveries','Accepted Deliveries','Stacked Deliveries','Declined Deliveries','Cancelled Deliveries','Deduction Deliveries','Not Accepted Deliveries','Manual Undispatched','Rider-Customer Chat Response %'],
+'Details Damage':['Contract Name','Car Name','Car Plate No','Type of charge','Invoice Date','Period/Month','Charge Period','Amount (Incl. VAT)'],
+'أداء المناديب':['Rider Id','City Name','Contract Name','Vehicle Name','Batch Number','TGA Status','Error Codes','# Shifts','Working Days','Planned Working Hours','Actual Working Hours','Attendance Rate','Acceptance Rate','Contact Rate','No Shows','No Show %','Notified Deliveries','Completed Deliveries','Accepted Deliveries','Stacked Deliveries','Declined Deliveries','Cancelled Deliveries','Rider-Customer Chat Response %'],
 'جودة التوصيل':['Month','city_name','contract_name','rider_id','vehicle_type','total_verification_requests','successful_verification_requests','verification_success_rate','gross_orders','completed_orders','completed_orders_in_time','failed_orders_by_rider','on_time_delivery_score','fail_rate_score','final_delivery_quality_score','segment'],
 'المسافات':['التاريخ','المدينة','العقد','rider_id','إجمالي الكيلومترات','الكيلومترات المدفوعة','متوسط الكيلومتر','التوصيلات المكتملة']
 };
-function makeSheet(headers){
- let ws=XLSX.utils.aoa_to_sheet([headers]);
- ws['!cols']=headers.map(h=>({wch:Math.max(14,String(h).length+4)}));
- ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:0,c:headers.length-1}})};
- return ws;
-}
 function downloadTemplate(name){
  let wb=XLSX.utils.book_new();
- XLSX.utils.book_append_sheet(wb,makeSheet(TEMPLATES[name]),name.slice(0,31));
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([TEMPLATES[name]]),name.slice(0,31));
  XLSX.writeFile(wb,'نموذج '+name+'.xlsx');
 }
 function downloadAllTemplates(){
  let wb=XLSX.utils.book_new();
- Object.keys(TEMPLATES).forEach(name=>{
-  XLSX.utils.book_append_sheet(wb,makeSheet(TEMPLATES[name]),name.slice(0,31));
- });
+ Object.keys(TEMPLATES).forEach(n=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([TEMPLATES[n]]),n.slice(0,31)));
  XLSX.writeFile(wb,'كل نماذج oqab.xlsx');
 }
-document.getElementById('templateButtons').innerHTML=
-Object.keys(TEMPLATES).map(name=>
-`<button class="add" onclick="downloadTemplate('${name}')">📥 نموذج ${name}</button>`
-).join('');
+$('templateButtons').innerHTML='<button class="green wide" onclick="downloadAllTemplates()">📦 كل النماذج في ملف واحد</button>'+
+ Object.keys(TEMPLATES).map(n=>`<button class="green wide" onclick="downloadTemplate('${n}')">📥 نموذج ${n}</button>`).join('');
 draw();
 </script></body></html>
