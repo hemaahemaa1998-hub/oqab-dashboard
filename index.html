@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>oqab | Hunger Dashboard</title>
+<title>لوحة ود مرين</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -18,6 +18,8 @@ main{padding:16px;max-width:1200px;margin:auto}
 .page{display:none;animation:fade .25s}.page.active{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
 .card{background:linear-gradient(145deg,#1e293b,#111827);border:1px solid #ffffff22;border-radius:20px;padding:17px;margin:13px 0;box-shadow:0 10px 25px #0006}
+.task{border:1px dashed #facc15;background:#111827}
+.task p{margin:6px 0;color:#cbd5e1}
 .alert{border:1px solid #facc15}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
 .grid .card{text-align:center;margin:0}
@@ -41,7 +43,7 @@ footer{text-align:center;color:#94a3b8;padding:25px}
 @media print{header,nav,button,input,footer{display:none}body{background:#fff;color:#000}.card{background:#fff;border:1px solid #ccc;box-shadow:none}.page{display:none}.page.active{display:block}}
 </style></head><body>
 <button id="langBtn" onclick="toggleLang()">EN</button>
-<header><h1>🍔 لوحة تحكم oqab لهنقر</h1><p id="status">ارفع أي عدد ملفات إكسل</p>
+<header><h1>🍔 لوحة ود مرين</h1><p id="status">ارفع أي عدد ملفات إكسل</p>
 <label class="upload">📁 رفع أي عدد ملفات إكسل<input type="file" id="file" accept=".xlsx,.xls,.csv" multiple hidden></label></header>
 <nav>
 <button class="active" onclick="openPage('home',this)">🏠 نظرة عامة</button>
@@ -58,6 +60,8 @@ footer{text-align:center;color:#94a3b8;padding:25px}
 </nav>
 <main>
 <section id="home" class="page active"><h2>🏠 نظرة عامة</h2>
+<div class="card task"><h3>🎯 مهمة اللوحة دي</h3>
+<p>تشوف الشغل كله في مكان واحد، تبحث عن أي مندوب، وتعرف الربط والفترات والتنبيهات والأعلى والأقل أداء.</p></div>
 <div class="card"><h3>🔎 بحث عن مندوب</h3>
 <input placeholder="ابحث بالاسم أو الآي دي أو رقم الإقامة أو الليفيل أو الشهر..." oninput="searchDelegate(this.value)">
 <div id="delegateResult"></div></div>
@@ -67,7 +71,10 @@ footer{text-align:center;color:#94a3b8;padding:25px}
 <div class="card alert"><h3>⚠️ تنبيهات الشغل</h3><div id="alerts"></div></div>
 <div class="card"><h3>🏆 أعلى المناديب وأقل أداء</h3><div id="tops"></div></div>
 <div class="card"><h3>الربح والخسارة</h3><p id="report"></p></div></section>
+
 <section id="current" class="page"><h2>🟢 الحالة الحالية للشغل</h2>
+<div class="card task"><h3>🎯 مهمة اللوحة دي</h3>
+<p>شغل الشهر اللي تختاره بس، مين شغال ومين ضعيف ومين مفيش ليه شغل، وطلبات ومسافات وربح الشهر.</p></div>
 <div class="card"><label>اختار الشهر</label>
 <input type="month" id="currentMonth" onchange="buildCurrent();translatePage()">
 <p id="currentPeriod"></p></div>
@@ -76,64 +83,25 @@ footer{text-align:center;color:#94a3b8;padding:25px}
 <input placeholder="ابحث عن مندوب أو حالة..." oninput="buildCurrent(this.value);translatePage()">
 <div class="wrap" id="currentBox"></div></div>
 <div class="card"><h3>ملخص الأقسام في الشهر ده</h3><div id="currentSections"></div></div></section>
-<section id="ops" class="page"><h2>🚚 التشغيل والحركة والمركبات والمسافات</h2><div class="card"><input placeholder="ابحث أو اكتب شهر 2026-11..." oninput="draw('ops',this.value);translatePage()"><p id="msg-ops"></p><button onclick="exportCSV('ops')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-ops"></div></section>
-<section id="acc" class="page"><h2>💰 المحاسبة والرواتب</h2><div class="card"><input placeholder="ابحث أو اكتب شهر 2026-11..." oninput="draw('acc',this.value);translatePage()"><p id="msg-acc"></p><button onclick="exportCSV('acc')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-acc"></div>
+
+<section id="ops" class="page"><h2>🚚 التشغيل والحركة والمركبات والمسافات</h2>
+<div class="card task"><h3>🎯 مهمة اللوحة دي</h3>
+<p>الرحلات والطلبات والمركبات والمسافات، ابحث بالمندوب أو الشهر وصدّر النتيجة إكسل.</p>
+<p id="opsKpi"></p></div>
+<div class="card"><input placeholder="ابحث أو اكتب شهر 2026-11..." oninput="draw('ops',this.value);translatePage()"><p id="msg-ops"></p><button onclick="exportCSV('ops')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-ops"></div></section>
+
+<section id="acc" class="page"><h2>💰 المحاسبة والرواتب</h2>
+<div class="card task"><h3>🎯 مهمة اللوحة دي</h3>
+<p>الرواتب والخصومات والحوافز والمصروفات، وتحت جدول رواتب تقديرية لكل مندوب في كل شهر.</p>
+<p id="accKpi"></p></div>
+<div class="card"><input placeholder="ابحث أو اكتب شهر 2026-11..." oninput="draw('acc',this.value);translatePage()"><p id="msg-acc"></p><button onclick="exportCSV('acc')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-acc"></div>
 <div class="card"><h3>💵 جدول الرواتب التقديرية للمناديب</h3><div class="wrap" id="salaryBox"></div></div></section>
-<section id="inv" class="page"><h2>🧾 الفواتير</h2><div class="card"><input placeholder="ابحث أو اكتب شهر 2026-11..." oninput="draw('inv',this.value);translatePage()"><p id="msg-inv"></p><button onclick="exportCSV('inv')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-inv"></div></section>
-<section id="hr" class="page"><h2>👥 الموارد البشرية والإقامات</h2><div class="card"><input placeholder="ابحث بالاسم أو الآي دي أو الإقامة أو الليفيل..." oninput="draw('hr',this.value);translatePage()"><p id="msg-hr"></p><button onclick="exportCSV('hr')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-hr"></div></section>
-<section id="perf" class="page"><h2>📈 أداء وجودة المناديب</h2><div class="card"><input placeholder="ابحث أو اكتب شهر 2026-11..." oninput="draw('perf',this.value);translatePage()"><p id="msg-perf"></p><button onclick="exportCSV('perf')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-perf"></div></section>
-<section id="store" class="page"><h2>🏭 المخازن</h2><div class="card"><input placeholder="ابحث..." oninput="draw('store',this.value);translatePage()"><p id="msg-store"></p><button onclick="exportCSV('store')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-store"></div></section>
-<section id="reports" class="page"><h2>📊 تقارير الشغل</h2>
-<div class="card"><h3>حجم الداتا في كل قسم</h3><div id="chart"></div></div>
-<div class="card"><h3>الشغل حسب الشهر</h3><div id="periodReport"></div></div>
-<div class="card"><h3>ملخص تنفيذي</h3><div id="execReport"></div>
-<button class="active" onclick="window.print()">🖨️ طباعة / حفظ PDF</button></div></section>
-<section id="manage" class="page"><h2>✏️ حذف وتعديل أي خانة</h2>
-<div class="card">
-<label>اختار الخانة</label>
-<select id="mgSec" onchange="buildManage()">
-<option value="ops">🚚 التشغيل</option><option value="acc">💰 المحاسبة</option>
-<option value="inv">🧾 الفواتير</option><option value="hr">👥 الموارد البشرية</option>
-<option value="perf">📈 الأداء</option><option value="store">🏭 المخازن</option>
-</select>
-<label>اختار الشهر</label><select id="mgMonth" onchange="buildManage()"></select>
-<label>اختار الملف</label><select id="mgFile" onchange="buildManage()"></select>
-<input id="mgSearch" placeholder="ابحث بالاسم أو الآي دي..." oninput="buildManage()">
-<p id="mgCount"></p>
-<button class="gold" onclick="deleteFiltered()">🗑️ حذف اللي ظاهر دلوقتي بس</button>
-<button class="danger" onclick="deleteSection()">🗑️ حذف الخانة كلها</button>
-</div>
-<div class="card" id="editBox" style="display:none"></div>
-<div class="wrap" id="mgTable"></div></section>
-<section id="settings" class="page"><h2>⚙️ إعدادات الشغل</h2>
-<div class="card">
-<label>سعر الطلب الواحد من العميل</label><input id="setPrice" type="number">
-<label>الراتب الأساسي للمندوب</label><input id="setCost" type="number">
-<label>حافز الطلب الواحد للمندوب</label><input id="setBonus" type="number">
-<label>تكلفة الكيلو وقود وصيانة</label><input id="setKm" type="number">
-<label>هدف الأداء %</label><input id="setTarget" type="number">
-<label>تنبيه انتهاء الإقامة قبل كام يوم</label><input id="setIqama" type="number">
-<button class="active" onclick="saveSettings()">💾 حفظ الإعدادات</button>
-<button onclick="exportData()">⬇️ نسخة احتياطية</button>
-<button class="danger" onclick="clearData()">🗑️ مسح كل الداتا</button>
-<p id="setMsg"></p></div></section>
-</main>
-<footer>oqab Logistics Dashboard 🍔🚚</footer>
-<script>
-const cats={
-ops:{t:'🚚 التشغيل',k:['تشغيل','رحلة','طلب','توصيل','سيارة','مركبة','سائق','حركة','شحنة','vehicle','vehicles','delivery','distance','trip','order','hunger','هنقر']},
-acc:{t:'💰 المحاسبة',k:['محاسب','راتب','رواتب','خصم','حافز','مصروف','ايراد','إيراد','دخل','ربح','خسارة','تكلفة','salary','payroll','deduction','bonus','expense','revenue']},
-inv:{t:'🧾 الفواتير',k:['فاتورة','فواتير','عميل','مبيعات','ضريبة','invoice','ftr','billing','vat','client']},
-hr:{t:'👥 الموارد البشرية',k:['موارد','بشرية','موظف','اقامة','إقامة','جنسية','وظيفة','ليفيل','level','worker','workers','iqama','iqamaa','employee','nationality']},
-perf:{t:'📈 الأداء',k:['اداء','أداء','تقييم','نسبة','هدف','انجاز','إنجاز','تأخير','شكوى','performance','perform','quality','3pl','score','rating','target','acceptance','قبول','إلغاء']},
-store:{t:'🏭 المخازن',k:['مخزن','مخازن','صنف','كمية','رصيد','منتج','مخزون','store','warehouse','stock','inventory']}
-};
-const metaCols=['فترة العمل','من تاريخ','إلى تاريخ','عدد الأيام','اسم الملف','تاريخ الرفع','اسم المندوب','الآي دي المرتبط','الليفيل المرتبط','الإقامة المرتبطة','حالة الربط'];
-const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const idWords=['rider id','rider_id','driver id','driver_id','employee id','worker id','staff id','user id','delegate id','courier id','hunger id','id','كود المندوب','رقم المندوب','الآي دي','اي دي','كود'];
-const nameWords=['rider name','driver name','employee name','worker name','full name','name','اسم المندوب','الاسم','اسم'];
-const iqamaWords=['iqama number','iqama no','iqama','iqamaa','رقم الإقامة','رقم الاقامة','الإقامة','الاقامة'];
-const levelWords=['level','ليفيل','المستوى','مستوى'];
-let data={},seen=new Set();
-let settings=JSON.parse(localStorage.getItem('oqabSettings2')||'{"price":0,"cost":0,"bonus":0,"km":0,"target":90,"iqama":30}');
-Object.keys(cats).forEach(id=>data
+
+<section id="inv" class="page"><h2>🧾 الفواتير</h2>
+<div class="card task"><h3>🎯 مهمة اللوحة دي</h3>
+<p>فواتير هنقر والعملاء والضريبة، وتعرف المدفوع واللي لسه ما اتدفعش.</p>
+<p id="invKpi"></p></div>
+<div class="card"><input placeholder="ابحث أو اكتب شهر 2026-11..." oninput="draw('inv',this.value);translatePage()"><p id="msg-inv"></p><button onclick="exportCSV('inv')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-inv"></div></section>
+
+<section id="hr" class="page"><h2>👥 الموارد البشرية والإقامات</h2>
+<div class="card task"><h3>
