@@ -12,9 +12,11 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:2px solid #7fd
 .main{flex:1;padding:14px}.box{background:#fff;border-radius:16px;padding:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:11px}
 .stat{background:#0b6e3f;color:#fff;border:2px solid #d4af37;border-radius:15px;padding:16px;text-align:center}.stat b{font-size:24px;display:block;color:#ffd95e}
-.app{background:#fffaf0;border:2px solid #d4af37;border-radius:15px;padding:15px;text-align:center;font-weight:bold;cursor:pointer}.app span{font-size:30px;display:block}.app.on{background:#d4af37}
+.app{border-radius:15px;padding:16px;text-align:center;font-weight:bold;cursor:pointer;color:#fff}.app span{font-size:34px;display:block;background:#fff;border-radius:50%;width:58px;height:58px;line-height:58px;margin:auto}
+.app.on{outline:4px solid #062e1b}
 table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #eee;padding:8px;text-align:center}
-.hide{display:none}.small{padding:6px 9px;border-radius:13px;border:0;cursor:pointer;margin:2px;background:#e8f6ee}
+.hide{display:none}.small{padding:7px 11px;border-radius:13px;border:0;cursor:pointer;margin:2px;background:#e8f6ee;font-weight:bold}
+.small.on{background:#d4af37}
 .alert{background:#fff3cd;border:2px solid #d4af37;border-radius:13px;padding:12px;margin:8px 0;font-weight:bold}
 .bar{background:#eee;border-radius:20px;height:22px;overflow:hidden}.bar div{background:linear-gradient(90deg,#0b6e3f,#d4af37);height:100%;color:#fff;text-align:center;font-weight:bold}
 @media(max-width:700px){.side{width:120px;padding:6px}.side button{font-size:13px;padding:10px}}
@@ -28,8 +30,8 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #eee;pad
 <div class="layout"><div class="side" id="side"></div><div class="main" id="main"></div></div></div>
 <script>
 const RN={admin:'👑 أدمن',delegate:'🦅 مندوب',supervisor:'🧑‍💼 مشرف',accountant:'💰 محاسب',hr:'👥 موارد بشرية',sales:'📞 مبيعات',viewer:'👁️ مشاهدة'};
-const APPS=[['whatsapp','💬','واتساب','https://wa.me/'],['facebook','📘','فيسبوك','https://facebook.com'],['instagram','📸','إنستجرام','https://instagram.com'],['tiktok','🎵','تيك توك','https://tiktok.com'],['telegram','✈️','تليجرام','https://telegram.org'],['youtube','▶️','يوتيوب','https://youtube.com'],['maps','📍','الخرائط','https://maps.google.com'],['mail','✉️','الإيميل','https://mail.google.com']];
-const SECS=[['home','🏠 الرئيسية'],['apps','📱 التطبيقات'],['clients','👥 العملاء'],['money','💰 الحسابات والشهور'],['people','🦅 المناديب والموظفين'],['stock','📦 المخزون'],['invoices','🧾 الفواتير'],['tasks','✅ المهام'],['notes','🔔 التنبيهات']];
+const APPS=[['keeta','🟡','كيتا Keeta','#f5c400'],['hunger','🍔','هنقرستيشن','#e4002b'],['jahez','🟠','جاهز Jahez','#ff6a00'],['ninja','🥷','نينجا Ninja','#222'],['chefs','👨‍🍳','ذا شيفز The Chefz','#111'],['mrsool','🛵','مرسول Mrsool','#00b14f'],['talabat','🧡','طلبات Talabat','#ff5a00'],['toyou','📦','تويو ToYou','#6c2bd9'],['shgardi','🚗','شقردي','#009688'],['careem','🟢','كريم Careem','#00a651'],['uber','🍟','أوبر إيتس','#000'],['whatsapp','💬','واتساب','#25d366']];
+const SECS=[['home','🏠 الرئيسية'],['apps','📱 التطبيقات'],['clients','👥 العملاء'],['money','💰 محاسبة الشركة'],['people','🦅 المناديب والموظفين'],['stock','📦 المخزون'],['invoices','🧾 الفواتير'],['tasks','✅ المهام'],['notes','🔔 التنبيهات']];
 let U=JSON.parse(localStorage.oqabUsers3||'null');
 if(!U){U=JSON.parse(localStorage.oqabUsers2||localStorage.oqabUsers||'null')||[{name:'الأدمن',code:'admin',pass:'heima123',iqama:'',phone:'',role:'admin',level:'نجم ⭐',rate:100}];
 let a=U.find(x=>x.role=='admin');if(a){a.code='admin';a.pass='heima123'}}
@@ -37,12 +39,13 @@ let N=JSON.parse(localStorage.oqabNotes||'[]');
 let T=JSON.parse(localStorage.oqabTemplates||'null')||['🦅 افتح اللينك وشوف مستواك وأداءك وتنبيهاتك','🔔 راجع عملاءك النهارده وكلمني','⚡ شد حيلك قربت توصل لهدفك','⭐ أحسنت أداءك ممتاز','📍 ابعت موقعك دلوقتي'];
 let D=JSON.parse(localStorage.oqabData2||'null');
 if(!D){D={admin:{clients:[],money:[],tasks:[],apps:{},stock:[],invoices:[]},work:{clients:[],money:[],tasks:[],apps:{},stock:[],invoices:[]}};
-let o=JSON.parse(localStorage.oqabData||'null');if(o){Object.assign(D.admin,o.admin);Object.assign(D.work,o.work)}
-JSON.parse(localStorage.heimaClients||'[]').forEach(c=>{if(!D.admin.clients.find(x=>x.name==c.name&&x.phone==c.phone))D.admin.clients.push(c)});
+JSON.parse(localStorage.heimaClients||'[]').forEach(c=>D.admin.clients.push(c));
 JSON.parse(localStorage.heimaMoney||'[]').forEach(m=>D.admin.money.push(m))}
-let me,mode='admin',sec='home',curApp,ed={};
-const d=()=>D[mode],esc=s=>String(s??'').replace(/</g,'&lt;');
-function save(){localStorage.oqabUsers3=JSON.stringify(U);localStorage.oqabNotes=JSON.stringify(N);localStorage.oqabTemplates=JSON.stringify(T);localStorage.oqabData2=JSON.stringify(D)}save();
+let A=JSON.parse(localStorage.oqabAppsData||'{}');
+APPS.forEach(x=>{A[x[0]]=A[x[0]]||{clients:[],money:[],invoices:[],tasks:[],sheets:[]}});
+let me,mode='admin',sec='home',curApp,sub='home',ed={};
+const d=()=>D[mode],ad=()=>A[curApp],esc=s=>String(s??'').replace(/</g,'&lt;');
+function save(){localStorage.oqabUsers3=JSON.stringify(U);localStorage.oqabNotes=JSON.stringify(N);localStorage.oqabTemplates=JSON.stringify(T);localStorage.oqabData2=JSON.stringify(D);localStorage.oqabAppsData=JSON.stringify(A)}save();
 function wa(p,t){p=String(p).replace(/\D/g,'');if(p[0]=='0')p='2'+p;return'https://wa.me/'+p+'?text='+encodeURIComponent(t||'')}
 function link(p){return location.origin+location.pathname+'?code='+p.code}
 function login(){me=U.find(x=>x.code==user.value.trim()&&(x.role=='delegate'||x.pass==pass.value.trim()));
@@ -52,57 +55,79 @@ let qc=new URLSearchParams(location.search).get('code');
 if(qc){let p=U.find(x=>x.code==qc&&x.role=='delegate');if(p){me=p;enter()}}
 function ok(s){let r=me.role;return s=='clients'?['admin','supervisor','sales','delegate','viewer'].includes(r):s=='money'?['admin','supervisor','accountant','viewer'].includes(r):s=='people'?['admin','hr','supervisor'].includes(r):s=='tasks'?r!='accountant':1}
 function draw(){side.innerHTML=SECS.filter(s=>ok(s[0])).map(s=>`<button class="${sec==s[0]?'on':''}" onclick="sec='${s[0]}';draw()">${s[1]}</button>`).join('')
-+`<button onclick="mode=mode=='admin'?'work':'admin';curApp=null;draw()">${mode=='admin'?'💼 نموذج الشغل':'🏢 نموذج الإدارة'}</button><button onclick="location.href=location.pathname">🚪 خروج</button>`;
-main.innerHTML='<div class="box">'+{home:vHome,apps:vApps,clients:()=>vList('clients','👥 العملاء','اسم العميل','رقم الجوال','المبلغ',['جديد','تم التواصل','مهتم','تم البيع','مرفوض']),
-money:vMoney,people:vPeople,stock:()=>vList('stock','📦 المخزون','اسم الصنف','','الكمية',[]),
-invoices:()=>vList('invoices','🧾 الفواتير','اسم العميل','رقم الجوال','المبلغ',['جديدة','مدفوعة','متبقي']),
-tasks:vTasks,notes:vNotes}[sec]()+'</div>'}
-function vHome(){let c=d().clients,b=d().money.reduce((a,m)=>a+(m.type=='in'?+m.amount:-m.amount),0);
++`<button onclick="mode=mode=='admin'?'work':'admin';draw()">${mode=='admin'?'💼 نموذج الشغل':'🏢 نموذج الإدارة'}</button><button onclick="location.href=location.pathname">🚪 خروج</button>`;
+main.innerHTML='<div class="box">'+{home:vHome,apps:vApps,clients:()=>vList(d(),'clients','👥 العملاء','اسم العميل','رقم الجوال','المبلغ',['جديد','تم التواصل','مهتم','تم البيع','مرفوض']),
+money:()=>vMoney(d(),'💰 محاسبة الشركة والشهور'),people:vPeople,stock:()=>vList(d(),'stock','📦 المخزون','اسم الصنف','','الكمية',[]),
+invoices:()=>vList(d(),'invoices','🧾 الفواتير','اسم العميل','رقم الجوال','المبلغ',['جديدة','مدفوعة','متبقي']),
+tasks:()=>vTasks(d()),notes:vNotes}[sec]()+'</div>'}
+function bal(o){return o.money.reduce((a,m)=>a+(m.type=='in'?+m.amount:-m.amount),0)}
+function vHome(){let c=d().clients;
 let mine=me.role=='admin'?'':`<h3>⭐ ملفي وأدائي</h3><p><b>${esc(me.name)}</b> | الكود ${me.code} | الإقامة ${esc(me.iqama||'-')} | الجوال ${esc(me.phone||'-')}</p>
-<p>المستوى ${me.level} | عملائي ${c.filter(x=>x.by==me.code).length} | تم البيع ${c.filter(x=>x.by==me.code&&x.status=='تم البيع').length}</p>
-<div class="bar"><div style="width:${me.rate}%">${me.rate}%</div></div><h3>🔔 تنبيهاتي</h3>
-${N.filter(n=>n.to==me.code||n.to=='all').map(n=>`<div class="alert">🔔 ${esc(n.text)}<br><small>${n.date}</small></div>`).join('')||'لا يوجد تنبيهات'}`;
-return mine+`<h3>🏠 ${mode=='admin'?'نموذج الإدارة':'نموذج الشغل'}</h3><div class="grid">
-<div class="stat"><b>${c.length}</b>العملاء</div><div class="stat"><b>${c.filter(x=>x.status=='تم البيع').length}</b>تم البيع</div>
-<div class="stat"><b>${b}</b>رصيد الحسابات</div><div class="stat"><b>${U.filter(x=>x.role=='delegate').length}</b>المناديب</div>
-<div class="stat"><b>${d().tasks.filter(t=>!t.done).length}</b>مهام باقية</div><div class="stat"><b>${N.length}</b>التنبيهات</div></div>`}
+<div class="bar"><div style="width:${me.rate}%">${me.rate}%</div></div>
+${N.filter(n=>n.to==me.code||n.to=='all').map(n=>`<div class="alert">🔔 ${esc(n.text)}</div>`).join('')}`;
+return mine+`<h3>🏠 الرئيسية - مؤسسة عقاب حبيب الشمري</h3><div class="grid">
+<div class="stat"><b>${U.filter(x=>x.role=='delegate').length}</b>المناديب</div>
+<div class="stat"><b>${c.length}</b>العملاء</div><div class="stat"><b>${bal(d())}</b>محاسبة الشركة</div>
+<div class="stat"><b>${APPS.reduce((a,x)=>a+bal(A[x[0]]),0)}</b>محاسبة التطبيقات كلها</div>
+<div class="stat"><b>${d().tasks.filter(t=>!t.done).length}</b>مهام باقية</div><div class="stat"><b>${N.length}</b>التنبيهات</div></div>
+<h3>🦅 المناديب</h3><div style="overflow:auto"><table><thead><tr><th>الاسم</th><th>الكود</th><th>الإقامة</th><th>الجوال</th><th>المستوى</th><th>التقييم</th></tr></thead><tbody>
+${U.filter(x=>x.role=='delegate').map(p=>`<tr><td>${esc(p.name)}</td><td>${p.code}</td><td>${esc(p.iqama||'-')}</td><td>${esc(p.phone||'-')}</td><td>${p.level}</td><td>${p.rate}%</td></tr>`).join('')||'<tr><td colspan="6">لسه ما ضفتش مناديب، ضيفهم من خانة المناديب</td></tr>'}
+</tbody></table></div>
+<h3>📱 التطبيقات</h3><div class="grid">${APPS.map(x=>`<div class="app" style="background:${x[3]}" onclick="sec='apps';curApp='${x[0]}';sub='home';draw()"><span>${x[1]}</span>${x[2]}<br><small>الرصيد ${bal(A[x[0]])}</small></div>`).join('')}</div>`}
 function vApps(){let a=APPS.find(x=>x[0]==curApp);
-return`<h3>📱 التطبيقات</h3><div class="grid">${APPS.map(x=>`<div class="app ${curApp==x[0]?'on':''}" onclick="curApp='${x[0]}';ed={};draw()"><span>${x[1]}</span>${x[2]}</div>`).join('')}</div>`
-+(a?`<h3>${a[1]} ${a[2]} - بياناته لوحده</h3><input id="f1" placeholder="العنوان"><input id="f2" placeholder="الرابط أو رقم الجوال">
-<textarea id="f3" placeholder="اللي عاوز تضيفه هنا"></textarea>
-<button class="btn" onclick="saveApp()">حفظ هنا</button><button class="btn" onclick="window.open('${a[3]}')">فتح التطبيق نفسه ↗</button>
-${(d().apps[curApp]||[]).map((x,i)=>`<div class="alert"><b>${esc(x.title)}</b><br>${esc(x.link)}<br>${esc(x.notes)}<br>
-<button class="small" onclick="editApp(${i})">✏️ تعديل</button><button class="small" onclick="del('apps',${i})">🗑️ حذف</button></div>`).join('')}`:'<p>دوس على أي تطبيق يفتح هنا 👆</p>')}
-function saveApp(){d().apps[curApp]=d().apps[curApp]||[];let x={title:f1.value,link:f2.value,notes:f3.value};
-ed.app!=null?d().apps[curApp][ed.app]=x:d().apps[curApp].unshift(x);ed={};save();draw()}
-function editApp(i){let x=d().apps[curApp][i];ed.app=i;f1.value=x.title;f2.value=x.link;f3.value=x.notes}
-function vList(k,t,a,b,c,st){return`<h3>${t}</h3><input id="f1" placeholder="${a}">
+let head=`<h3>📱 تطبيقات التوصيل</h3><div class="grid">${APPS.map(x=>`<div class="app ${curApp==x[0]?'on':''}" style="background:${x[3]}" onclick="curApp='${x[0]}';sub='home';ed={};draw()"><span>${x[1]}</span>${x[2]}<br><small>الرصيد ${bal(A[x[0]])}</small></div>`).join('')}</div>`;
+if(!a)return head+'<p>دوس على أي تطبيق يفتح لوحده هنا 👆</p>';
+let tabs=[['home','🏠 ملخصه'],['clients','👥 طلباته وعملاؤه'],['money','💰 محاسبته'],['invoices','🧾 فواتيره'],['tasks','✅ مهامه'],['sheet','📊 ارفع شيت']];
+let body=sub=='home'?`<div class="grid"><div class="stat"><b>${ad().clients.length}</b>الطلبات والعملاء</div>
+<div class="stat"><b>${bal(ad())}</b>رصيد محاسبته</div><div class="stat"><b>${ad().invoices.length}</b>الفواتير</div>
+<div class="stat"><b>${ad().sheets.length}</b>شيتات اترفعت</div></div>
+${ad().sheets.map(s=>`<div class="alert">📊 ${esc(s.name)}<br>صفوف ${s.rows} | مجموع الأرقام اللي فيه ${s.total}<br><small>${s.date}</small></div>`).join('')}`
+:sub=='clients'?vList(ad(),'clients','👥 طلبات وعملاء '+a[2],'الاسم','رقم الجوال','المبلغ',['جديد','تم التواصل','تم التوصيل','ملغي'])
+:sub=='money'?vMoney(ad(),'💰 محاسبة '+a[2])
+:sub=='invoices'?vList(ad(),'invoices','🧾 فواتير '+a[2],'اسم العميل','رقم الجوال','المبلغ',['جديدة','مدفوعة','متبقي'])
+:sub=='tasks'?vTasks(ad())
+:`<h3>📊 ارفع شيت ${a[2]}</h3><p>ارفع الشيت هنا، هيتربط بـ ${a[2]} بس ويتحلل على حسبه، وصفوفه تدخل في طلباته ومحاسبته.</p>
+<input type="file" accept=".csv,.txt" onchange="importSheet(event)">
+${ad().sheets.map((s,i)=>`<div class="alert">📊 ${esc(s.name)} | صفوف ${s.rows} | المجموع ${s.total} | ${s.date}
+<button class="small" onclick="ad().sheets.splice(${i},1);save();draw()">🗑️</button></div>`).join('')}`;
+return head+`<h3>${a[1]} ${a[2]}</h3>`+tabs.map(t=>`<button class="small ${sub==t[0]?'on':''}" onclick="sub='${t[0]}';ed={};draw()">${t[1]}</button>`).join('')+body}
+function importSheet(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();
+r.onload=()=>{let lines=String(r.result).split(/\r?\n/).filter(x=>x.trim()),total=0;
+lines.slice(1).forEach(line=>{let cols=line.split(/[,;\t]/).map(x=>x.trim());
+let nums=cols.map(x=>parseFloat(x.replace(/[^\d.-]/g,''))).filter(x=>!isNaN(x));
+let amt=nums.length?nums[nums.length-1]:0;total+=amt;
+ad().clients.unshift({name:cols[0]||'من الشيت',title:cols[0]||'من الشيت',phone:cols.find(x=>/^0?5\d{8}$/.test(x.replace(/\D/g,'')))||'',amount:amt,status:'جديد',notes:cols.join(' | '),by:me.code,date:new Date().toLocaleDateString('ar-EG')})});
+ad().money.unshift({title:'شيت '+f.name,amount:total,type:'in',month:new Date().toISOString().slice(0,7)});
+ad().sheets.unshift({name:f.name,rows:Math.max(lines.length-1,0),total:total,date:new Date().toLocaleString('ar-EG')});
+save();sub='home';draw();alert('اترفع واتربط بالتطبيق ✅')};r.readAsText(f)}
+function vList(o,k,t,a,b,c,st){return`<h3>${t}</h3><input id="f1" placeholder="${a}">
 ${b?`<input id="f2" placeholder="${b}">`:''}<input id="f3" type="number" placeholder="${c}">
 ${st.length?`<select id="f4">${st.map(s=>`<option>${s}</option>`).join('')}</select>`:''}
 <textarea id="f5" placeholder="ملاحظات"></textarea>
 <button class="btn" onclick="saveList('${k}')">حفظ</button>
 ${k=='clients'?'<button class="btn" onclick="excel()">⬇️ Excel</button>':''}
 <div style="overflow:auto"><table><thead><tr><th>${a}</th>${b?`<th>${b}</th>`:''}<th>${c}</th>${st.length?'<th>الحالة</th>':''}<th>التاريخ</th><th>إجراءات</th></tr></thead><tbody>
-${d()[k].map((x,i)=>`<tr><td>${esc(x.name||x.title)}<br><small>${esc(x.notes||'')}</small></td>${b?`<td>${esc(x.phone||'')}</td>`:''}<td>${x.amount}</td>
+${o[k].map((x,i)=>`<tr><td>${esc(x.name||x.title)}<br><small>${esc(x.notes||'')}</small></td>${b?`<td>${esc(x.phone||'')}</td>`:''}<td>${x.amount}</td>
 ${st.length?`<td>${x.status||''}</td>`:''}<td>${x.date||''}</td><td>
 ${x.phone?`<a target="_blank" href="${wa(x.phone,'أهلاً '+(x.name||''))}"><button class="small">💬</button></a>`:''}
 <button class="small" onclick="editList('${k}',${i})">✏️</button><button class="small" onclick="del('${k}',${i})">🗑️</button></td></tr>`).join('')}
 </tbody></table></div>`}
+function curO(){return sec=='apps'?ad():d()}
 function saveList(k){if(!f1.value)return alert('اكتب الاسم');
 let x={name:f1.value,title:f1.value,phone:window.f2?f2.value:'',amount:+f3.value||0,status:window.f4?f4.value:'',notes:f5.value,by:me.code,date:new Date().toLocaleDateString('ar-EG')};
-ed.list!=null?d()[k][ed.list]=x:d()[k].unshift(x);ed={};save();draw()}
-function editList(k,i){let x=d()[k][i];ed.list=i;f1.value=x.name||x.title;if(window.f2)f2.value=x.phone||'';f3.value=x.amount;if(window.f4)f4.value=x.status||f4.value;f5.value=x.notes||''}
-function excel(){let csv='\ufeffالاسم,الجوال,المبلغ,الحالة,ملاحظات,التاريخ\n'+d().clients.map(c=>[c.name,c.phone,c.amount,c.status,c.notes||'',c.date||''].join(',')).join('\n');
+ed.list!=null?curO()[k][ed.list]=x:curO()[k].unshift(x);ed={};save();draw()}
+function editList(k,i){let x=curO()[k][i];ed.list=i;f1.value=x.name||x.title;if(window.f2)f2.value=x.phone||'';f3.value=x.amount;if(window.f4)f4.value=x.status||f4.value;f5.value=x.notes||''}
+function excel(){let o=curO(),csv='\ufeffالاسم,الجوال,المبلغ,الحالة,ملاحظات,التاريخ\n'+o.clients.map(c=>[c.name,c.phone,c.amount,c.status,c.notes||'',c.date||''].join(',')).join('\n');
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv]));a.download='clients.csv';a.click()}
-function vMoney(){let m=ed.report||new Date().toISOString().slice(0,7),l=d().money.filter(x=>(x.month||'').startsWith(m));
+function vMoney(o,t){let m=ed.report||new Date().toISOString().slice(0,7),l=o.money.filter(x=>(x.month||'').startsWith(m));
 let inc=l.filter(x=>x.type=='in').reduce((a,x)=>a+ +x.amount,0),out=l.filter(x=>x.type=='out').reduce((a,x)=>a+ +x.amount,0);
-return`<h3>💰 الحسابات والشهور</h3><input id="f1" placeholder="البيان"><input id="f2" type="number" placeholder="المبلغ">
+return`<h3>${t}</h3><input id="f1" placeholder="البيان"><input id="f2" type="number" placeholder="المبلغ">
 <select id="f3"><option value="in">دخل ➕</option><option value="out">مصروف ➖</option></select>
-<input id="f4" type="month" value="${m}"><button class="btn" onclick="d().money.unshift({title:f1.value,amount:+f2.value||0,type:f3.value,month:f4.value});save();draw()">حفظ</button>
+<input id="f4" type="month" value="${m}"><button class="btn" onclick="curO().money.unshift({title:f1.value,amount:+f2.value||0,type:f3.value,month:f4.value});save();draw()">حفظ</button>
 <h4>📅 تقرير شهر</h4><input type="month" value="${m}" onchange="ed.report=this.value;draw()">
 <div class="alert">دخل ${inc} | مصروف ${out} | الصافي ${inc-out}</div>
 <table><thead><tr><th>البيان</th><th>المبلغ</th><th>النوع</th><th>الشهر</th><th></th></tr></thead><tbody>
-${d().money.map((x,i)=>`<tr><td>${esc(x.title)}</td><td>${x.amount}</td><td>${x.type=='in'?'دخل ➕':'مصروف ➖'}</td><td>${x.month||''}</td>
+${o.money.map((x,i)=>`<tr><td>${esc(x.title)}</td><td>${x.amount}</td><td>${x.type=='in'?'دخل ➕':'مصروف ➖'}</td><td>${x.month||''}</td>
 <td><button class="small" onclick="del('money',${i})">🗑️</button></td></tr>`).join('')}</tbody></table>`}
 function vPeople(){let form=me.role=='admin'?`<h3>👑 إضافة وتعديل المناديب والموظفين</h3>
 <input id="uName" placeholder="الاسم"><input id="uCode" placeholder="الكود، مثال 1111">
@@ -121,4 +146,29 @@ ${me.role=='admin'?`<button class="small" onclick="editUser(${i})">✏️</butto
 function saveUser(){if(!uName.value||!uCode.value)return alert('اكتب الاسم والكود');
 let p={name:uName.value,code:uCode.value,pass:uPass.value,iqama:uIqama.value,phone:uPhone.value,role:uRole.value,level:uLevel.value,rate:+uRate.value||0};
 if(ed.user!=null)U[ed.user]=p;else{if(U.find(x=>x.code==p.code))return alert('الكود مستخدم');U.push(p)}
-ed={};save();draw();alert('اتح
+ed={};save();draw();alert('اتحفظ ✅')}
+function editUser(i){let p=U[i];ed.user=i;uName.value=p.name;uCode.value=p.code;uPass.value=p.pass;uIqama.value=p.iqama;uPhone.value=p.phone;uRole.value=p.role;uLevel.value=p.level;uRate.value=p.rate}
+function delUser(i){if(U[i].role=='admin')return alert('الأدمن ما يتمسحش');if(confirm('تحذف الشخص؟')){U.splice(i,1);save();draw()}}
+function vTasks(o){return`<h3>✅ المهام</h3><input id="f1" placeholder="المهمة">
+<button class="btn" onclick="curO().tasks.unshift({text:f1.value,done:false});save();draw()">إضافة مهمة</button>
+${o.tasks.map((t,i)=>`<div class="alert"><input type="checkbox" style="width:auto" ${t.done?'checked':''} onchange="curO().tasks[${i}].done=this.checked;save();draw()">
+${t.done?'<s>'+esc(t.text)+'</s>':esc(t.text)} <button class="small" onclick="del('tasks',${i})">🗑️</button></div>`).join('')}`}
+function vNotes(){let form=me.role=='admin'?`<h4>💾 تنبيهات جاهزة محفوظة</h4>
+<select onchange="nText.value=this.value"><option value="">اختار تنبيه جاهز</option>${T.map(t=>`<option>${esc(t)}</option>`).join('')}</select>
+<select id="nTo"><option value="all">📢 الكل</option>${U.filter(x=>x.role!='admin').map(p=>`<option value="${p.code}">${esc(p.name)} (${p.code})</option>`).join('')}</select>
+<textarea id="nText" placeholder="اكتب التنبيه أو اختار الجاهز"></textarea>
+<button class="btn" onclick="sendNote()">🔔 إرسال</button><button class="btn" onclick="sendWA()">💬 واتساب باللينك</button>
+<button class="btn" onclick="if(nText.value&&!T.includes(nText.value))T.unshift(nText.value);save();draw();alert('اتحفظ جاهز 💾')">💾 احفظه جاهز</button>
+<button class="btn" onclick="autoNotes()">⚡ أوتوماتيك</button>
+${T.map((t,i)=>`<div class="alert">${esc(t)} <button class="small" onclick="T.splice(${i},1);save();draw()">🗑️</button></div>`).join('')}<h4>اللي اتبعتت</h4>`:'';
+let l=me.role=='admin'?N:N.filter(n=>n.to==me.code||n.to=='all');
+return`<h3>🔔 التنبيهات</h3>${form}${l.map(n=>`<div class="alert">🔔 ${esc(n.text)}<br><small>${n.to} - ${n.date}</small>
+${me.role=='admin'?`<button class="small" onclick="N.splice(${N.indexOf(n)},1);save();draw()">🗑️</button>`:''}</div>`).join('')||'لا يوجد تنبيهات'}`}
+function sendNote(){if(!nText.value)return alert('اكتب التنبيه');N.unshift({to:nTo.value,text:nText.value,date:new Date().toLocaleString('ar-EG')});save();draw()}
+function sendWA(){let p=U.find(x=>x.code==nTo.value);if(!p||!p.phone)return alert('اختار مندوب له جوال');
+sendNote();window.open(wa(p.phone,'🦅 مؤسسة عقاب حبيب الشمري\n🔔 '+nText.value+'\nافتح اللينك بتاعك:\n'+link(p)))}
+function autoNotes(){U.filter(x=>x.role=='delegate').forEach(p=>N.unshift({to:p.code,date:new Date().toLocaleString('ar-EG'),
+text:p.rate>=80?'🦅 أحسنت يا '+p.name+' أداءك ممتاز':p.rate>=50?'⚡ يا '+p.name+' شد حيلك النهارده':'🔔 يا '+p.name+' راجع عملاءك وكلمني'}));
+save();draw();alert('اتبعتت ⚡')}
+function del(k,i){if(!confirm('تحذف ده؟'))return;curO()[k].splice(i,1);save();draw()}
+</script></body></html>
