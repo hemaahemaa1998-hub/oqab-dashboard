@@ -19,7 +19,6 @@ th,td{padding:9px;border-bottom:1px solid #334155;text-align:right;white-space:n
 th{background:#020617;color:#22c55e}h2{color:#facc15}
 .bad{color:#f87171;font-weight:bold}.warn{color:#facc15;font-weight:bold}.good{color:#22c55e;font-weight:bold}
 .wide{width:100%;margin-top:8px;padding:14px}
-select{width:100%;padding:12px;border-radius:10px;background:#020617;color:#fff}
 </style>
 <script>
 function openPage(id,btn){
@@ -33,6 +32,7 @@ function openPage(id,btn){
 <div class="months" id="months"></div>
 <nav>
 <button class="active" onclick="openPage('home',this)">🏠 الرئيسية</button>
+<button onclick="openPage('profit',this)">📊 ربح وخسارة</button>
 <button onclick="openPage('acc',this)">💰 المحاسبة</button>
 <button onclick="openPage('salary',this)">💵 الرواتب</button>
 <button onclick="openPage('ops',this)">🚚 التشغيل</button>
@@ -45,7 +45,8 @@ function openPage(id,btn){
 <button onclick="openPage('templates',this)">📥 النماذج</button>
 </nav>
 <main>
-<section id="home" class="page active"><h2>تحليل ديسمبر 2026</h2><div class="grid" id="summary"></div><h2>🏢 إجمالي الشركة نوفمبر</h2><div class="grid" id="coSummary"></div><div class="card">مربوط: فاتورة نوفمبر ✅ العمال ✅ الأداء ✅ الجودة ✅ المسافات ✅ الإقامات ✅ الرواتب ✅</div></section>
+<section id="home" class="page active"><h2>تحليل ديسمبر 2026</h2><div class="grid" id="summary"></div><h2>🏢 إجمالي الشركة نوفمبر</h2><div class="grid" id="coSummary"></div><div class="card">مربوط: فاتورة نوفمبر ✅ العمال ✅ الأداء ✅ الجودة ✅ المسافات ✅ الإقامات ✅ الرواتب ✅ الربح والخسارة ✅</div></section>
+<section id="profit" class="page"></section>
 <section id="acc" class="page"><h2>💰 مستحقات المناديب نوفمبر</h2><div style="overflow:auto"><table id="accTable"></table></div></section>
 <section id="salary" class="page"></section>
 <section id="ops" class="page"><h2>🚚 التشغيل نوفمبر</h2><div style="overflow:auto"><table id="opsTable"></table></div></section>
@@ -67,25 +68,35 @@ const $=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString('en-
 function nameOf(id){let p=HR.find(r=>r[1]==id);return p?p[0]:'غير موجود'}
 function lv(id){let d=DATA.find(x=>x[0]==id);return d?d[2]:'—'}
 function ot(id){let d=DATA.find(x=>x[0]==id);return d?d[3]:null}
-function otCell(id){let v=ot(id);return v?'<td><b>'+v.toFixed(2)+'%</b></td><td>'+(v>=96?'<span class="good">✅ فوق 96</span>':'<span class="bad">❌ تحت 96</span>')+'</td>':'<td>—</td><td>—</td>'}
+function otCell(id){let v=ot(id);return '<td>'+(v?v.toFixed(2)+'%':'—')+'</td>'}
 $('months').innerHTML=MN.map((n,i)=>'<button class="'+(i==11?'active':'')+'">'+(i<11?'✅ ':i==11?'🔵 ':'')+n+'</button>').join('');
-$('summary').innerHTML='<div class="card">مكتملة الأداء<b>11,400</b></div><div class="card">العمال<b>35</b></div><div class="card">طلبات نوفمبر<b>12,655</b></div><div class="card">حققوا 450<b>4</b></div>';
+$('summary').innerHTML='<div class="card">مكتملة الأداء<b>11,400</b></div><div class="card">العمال<b>35</b></div><div class="card">طلبات نوفمبر<b>12,655</b></div><div class="card">تكلفة العامل<b>5,200</b></div>';
 $('coSummary').innerHTML='<div class="card">طلبات الشركة<b>12,655</b></div><div class="card">الأساسي<b>99,010</b></div><div class="card">المسافة<b>64,218</b></div><div class="card">القطاعي<b>19,333</b></div><div class="card">قبل الضريبة<b>177,587</b></div><div class="card">شامل الضريبة<b>204,225</b></div><div class="card">صافي الشركة<b>194,969</b></div>';
 let net=x=>x[2]+x[3]+x[4]+x[5]+x[6];
-$('accTable').innerHTML='<tr><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>يدخل A/B؟</th><th>الاسم</th><th>الطلبات</th><th>الأساسي</th><th>المسافة</th><th>قطاعي</th><th>إضافي</th><th>الخصومات</th><th>المستحق</th></tr>'+[...NOV].sort((a,b)=>net(b)-net(a)).map(x=>'<tr><td>'+x[0]+'</td><td><b>'+lv(x[0])+'</b></td>'+otCell(x[0])+'<td>'+nameOf(x[0])+'</td><td>'+x[1]+'</td><td>'+fmt(x[2])+'</td><td>'+fmt(x[3])+'</td><td>'+fmt(x[4])+'</td><td>'+fmt(x[5])+'</td><td>'+fmt(x[6])+'</td><td><b>'+fmt(net(x))+'</b></td></tr>').join('');
+let prows=NOV.map(x=>({id:x[0],orders:x[1],rev:net(x),cost:5200,profit:net(x)-5200})).sort((a,b)=>b.profit-a.profit);
+let totalRev=prows.reduce((s,x)=>s+x.rev,0),totalCost=prows.length*5200,totalProfit=totalRev-totalCost;
+$('profit').innerHTML='<h2>📊 ربح وخسارة كل مندوب نوفمبر</h2><div class="grid">'+
+'<div class="card">إجمالي الفاتورة<b>'+fmt(totalRev)+'</b></div>'+
+'<div class="card">تكلفة العمال<b>'+fmt(totalCost)+'</b></div>'+
+'<div class="card">صافي الربح<b>'+fmt(totalProfit)+'</b></div>'+
+'<div class="card">ربحانين<b>'+prows.filter(x=>x.profit>0).length+'</b></div>'+
+'<div class="card">خسرانين<b>'+prows.filter(x=>x.profit<=0).length+'</b></div></div>'+
+'<div style="overflow:auto"><table><tr><th>#</th><th>الاسم</th><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>طلبات نوفمبر</th><th>فاتورته</th><th>تكلفته</th><th>الربح / الخسارة</th><th>الحالة</th></tr>'+
+prows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+nameOf(x.id)+'</td><td>'+x.id+'</td><td><b>'+lv(x.id)+'</b></td>'+otCell(x.id)+'<td>'+x.orders+'</td><td>'+fmt(x.rev)+'</td><td>'+fmt(x.cost)+'</td><td><b class="'+(x.profit>0?'good':'bad')+'">'+fmt(x.profit)+'</b></td><td>'+(x.profit>0?'✅ ربحان':'❌ خسران')+'</td></tr>').join('')+'</table></div>';
+$('accTable').innerHTML='<tr><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>الاسم</th><th>الطلبات</th><th>الأساسي</th><th>المسافة</th><th>قطاعي</th><th>إضافي</th><th>الخصومات</th><th>المستحق</th></tr>'+[...NOV].sort((a,b)=>net(b)-net(a)).map(x=>'<tr><td>'+x[0]+'</td><td><b>'+lv(x[0])+'</b></td>'+otCell(x[0])+'<td>'+nameOf(x[0])+'</td><td>'+x[1]+'</td><td>'+fmt(x[2])+'</td><td>'+fmt(x[3])+'</td><td>'+fmt(x[4])+'</td><td>'+fmt(x[5])+'</td><td>'+fmt(x[6])+'</td><td><b>'+fmt(net(x))+'</b></td></tr>').join('');
 function sal(o,l){if((l=='A'||l=='B')&&o>=450)return 2000+(o-450)*8;if(l=='A'||l=='B')return o*4;if((l=='C'||l=='D')&&o>450)return 1350+(o-450)*6;if(o>450)return 1350+(o-450)*4;return o*3}
 let srows=DATA.map(x=>({id:x[0],o:x[1],l:x[2],s:sal(x[1],x[2])})).sort((a,b)=>b.s-a.s);
-$('salary').innerHTML='<h2>💵 رواتب المناديب</h2><div class="card">إجمالي الرواتب <b style="color:#22c55e;font-size:24px">'+fmt(srows.reduce((a,x)=>a+x.s,0))+' ريال</b></div><div style="overflow:auto"><table><tr><th>#</th><th>الاسم</th><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>يدخل A/B؟</th><th>الطلبات</th><th>ناقصه ل450</th><th>الراتب</th></tr>'+srows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+nameOf(x.id)+'</td><td>'+x.id+'</td><td><b>'+x.l+'</b></td>'+otCell(x.id)+'<td><b>'+x.o+'</b></td><td>'+(x.o>=450?'✅ حقق':450-x.o)+'</td><td><b>'+fmt(x.s)+'</b></td></tr>').join('')+'</table></div>';
-$('opsTable').innerHTML='<tr><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>يدخل A/B؟</th><th>الاسم</th><th>الطلبات</th><th>ساعات العمل</th><th>أيام كاملة</th><th>أيام العمل</th><th>إجمالي كم</th><th>مدفوعة كم</th></tr>'+OPS.map(x=>'<tr><td>'+x[0]+'</td><td><b>'+lv(x[0])+'</b></td>'+otCell(x[0])+'<td>'+nameOf(x[0])+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td><td>'+x[4]+'</td><td>'+fmt(x[5])+'</td><td>'+fmt(x[6])+'</td></tr>').join('');
-$('perfTable').innerHTML='<tr><th>#</th><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>يدخل A/B؟</th><th>الاسم</th><th>المكتملة</th><th>ناقصه ل450</th></tr>'+[...DATA].sort((a,b)=>b[1]-a[1]).map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x[0]+'</td><td><b>'+x[2]+'</b></td>'+otCell(x[0])+'<td>'+nameOf(x[0])+'</td><td><b>'+x[1]+'</b></td><td>'+(x[1]>=450?'✅ حقق':450-x[1])+'</td></tr>').join('');
-$('qualityTable').innerHTML='<tr><th>#</th><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>يدخل A/B؟</th><th>الاسم</th><th>المكتملة</th></tr>'+DATA.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x[0]+'</td><td><b>'+x[2]+'</b></td>'+otCell(x[0])+'<td>'+nameOf(x[0])+'</td><td>'+x[1]+'</td></tr>').join('');
+$('salary').innerHTML='<h2>💵 رواتب المناديب</h2><div class="card">إجمالي الرواتب <b style="color:#22c55e;font-size:24px">'+fmt(srows.reduce((a,x)=>a+x.s,0))+' ريال</b></div><div style="overflow:auto"><table><tr><th>#</th><th>الاسم</th><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>الطلبات</th><th>ناقصه ل450</th><th>الراتب</th></tr>'+srows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+nameOf(x.id)+'</td><td>'+x.id+'</td><td><b>'+x.l+'</b></td>'+otCell(x.id)+'<td><b>'+x.o+'</b></td><td>'+(x.o>=450?'✅ حقق':450-x.o)+'</td><td><b>'+fmt(x.s)+'</b></td></tr>').join('')+'</table></div>';
+$('opsTable').innerHTML='<tr><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>الاسم</th><th>الطلبات</th><th>ساعات العمل</th><th>أيام كاملة</th><th>أيام العمل</th><th>إجمالي كم</th><th>مدفوعة كم</th></tr>'+OPS.map(x=>'<tr><td>'+x[0]+'</td><td><b>'+lv(x[0])+'</b></td>'+otCell(x[0])+'<td>'+nameOf(x[0])+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td><td>'+x[4]+'</td><td>'+fmt(x[5])+'</td><td>'+fmt(x[6])+'</td></tr>').join('');
+$('perfTable').innerHTML='<tr><th>#</th><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>الاسم</th><th>المكتملة</th><th>ناقصه ل450</th></tr>'+[...DATA].sort((a,b)=>b[1]-a[1]).map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x[0]+'</td><td><b>'+x[2]+'</b></td>'+otCell(x[0])+'<td>'+nameOf(x[0])+'</td><td><b>'+x[1]+'</b></td><td>'+(x[1]>=450?'✅ حقق':450-x[1])+'</td></tr>').join('');
+$('qualityTable').innerHTML='<tr><th>#</th><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>الاسم</th><th>المكتملة</th></tr>'+DATA.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x[0]+'</td><td><b>'+x[2]+'</b></td>'+otCell(x[0])+'<td>'+nameOf(x[0])+'</td><td>'+x[1]+'</td></tr>').join('');
 $('distanceInfo').innerHTML='نوفمبر إجمالي <b>'+fmt(OPS.reduce((s,x)=>s+x[5],0))+'</b> كم، مدفوعة <b>'+fmt(OPS.reduce((s,x)=>s+x[6],0))+'</b> كم<br>ديسمبر لحد 27: 62,489 كم، مدفوعة 51,222 كم';
-$('distanceTable').innerHTML='<tr><th>#</th><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>يدخل A/B؟</th><th>الاسم</th><th>الطلبات</th><th>إجمالي كم</th><th>مدفوعة كم</th></tr>'+[...OPS].sort((a,b)=>b[6]-a[6]).map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x[0]+'</td><td><b>'+lv(x[0])+'</b></td>'+otCell(x[0])+'<td>'+nameOf(x[0])+'</td><td>'+x[1]+'</td><td>'+fmt(x[5])+'</td><td><b>'+fmt(x[6])+'</b></td></tr>').join('');
-$('hrTable').innerHTML='<tr><th>الاسم</th><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>يدخل A/B؟</th><th>الإقامة</th><th>الانتهاء</th><th>الجنسية</th></tr>'+HR.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td><b>'+lv(r[1])+'</b></td>'+otCell(r[1])+'<td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('');
+$('distanceTable').innerHTML='<tr><th>#</th><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>الاسم</th><th>الطلبات</th><th>إجمالي كم</th><th>مدفوعة كم</th></tr>'+[...OPS].sort((a,b)=>b[6]-a[6]).map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x[0]+'</td><td><b>'+lv(x[0])+'</b></td>'+otCell(x[0])+'<td>'+nameOf(x[0])+'</td><td>'+x[1]+'</td><td>'+fmt(x[5])+'</td><td><b>'+fmt(x[6])+'</b></td></tr>').join('');
+$('hrTable').innerHTML='<tr><th>الاسم</th><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>الإقامة</th><th>الانتهاء</th><th>الجنسية</th></tr>'+HR.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td><b>'+lv(r[1])+'</b></td>'+otCell(r[1])+'<td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('');
 let today=new Date();today.setHours(0,0,0,0);
 let iq=HR.map(r=>({r:r,d:Math.round((new Date(r[3]+'T00:00:00')-today)/86400000)})).sort((a,b)=>a.d-b.d);
 $('iqamaInfo').innerHTML='منتهية <b>'+iq.filter(x=>x.d<0).length+'</b> — قربت خلال 60 يوم <b>'+iq.filter(x=>x.d>=0&&x.d<=60).length+'</b> — سارية <b>'+iq.filter(x=>x.d>60).length+'</b>';
-$('iqamaTable').innerHTML='<tr><th>الاسم</th><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>يدخل A/B؟</th><th>الإقامة</th><th>الانتهاء</th><th>الحالة</th><th>الجنسية</th></tr>'+iq.map(x=>'<tr><td>'+x.r[0]+'</td><td>'+x.r[1]+'</td><td><b>'+lv(x.r[1])+'</b></td>'+otCell(x.r[1])+'<td>'+x.r[2]+'</td><td>'+x.r[3]+'</td><td>'+(x.d<0?'<span class="bad">منتهية من '+Math.abs(x.d)+' يوم</span>':x.d<=60?'<span class="warn">باقي '+x.d+' يوم</span>':'<span class="good">سارية '+x.d+' يوم</span>')+'</td><td>'+x.r[4]+'</td></tr>').join('');
+$('iqamaTable').innerHTML='<tr><th>الاسم</th><th>الآي دي</th><th>الليفل</th><th>الوصول في الوقت</th><th>الإقامة</th><th>الانتهاء</th><th>الحالة</th><th>الجنسية</th></tr>'+iq.map(x=>'<tr><td>'+x.r[0]+'</td><td>'+x.r[1]+'</td><td><b>'+lv(x.r[1])+'</b></td>'+otCell(x.r[1])+'<td>'+x.r[2]+'</td><td>'+x.r[3]+'</td><td>'+(x.d<0?'<span class="bad">منتهية من '+Math.abs(x.d)+' يوم</span>':x.d<=60?'<span class="warn">باقي '+x.d+' يوم</span>':'<span class="good">سارية '+x.d+' يوم</span>')+'</td><td>'+x.r[4]+'</td></tr>').join('');
 const TEMPLATES={'العمال':['رقم المندوب','رقم الإقامة','الاسم بالعربي','انتهاء الإقامة','الجنسية'],'الإقامات':['الاسم','الجنسية','رقم الإقامة','انتهاء الإقامة'],'المركبات':['رقم اللوحة','حروف اللوحة','نوع المركبة','الصانع','الموديل','السنة','اللون','رقم إقامة المندوب'],'أداء المناديب':['Rider Id','Batch Number','Completed Deliveries','Attendance Rate','Acceptance Rate'],'جودة التوصيل':['rider_id','completed_orders','on_time_delivery_score','segment'],'المسافات':['rider_id','إجمالي الكيلومترات','الكيلومترات المدفوعة']};
 function downloadTemplate(name){let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([TEMPLATES[name]]),name);XLSX.writeFile(wb,'نموذج '+name+'.xlsx')}
 $('templateButtons').innerHTML=Object.keys(TEMPLATES).map(n=>'<button class="green wide" onclick="downloadTemplate(\''+n+'\')">📥 نموذج '+n+'</button>').join('');
