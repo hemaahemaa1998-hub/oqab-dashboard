@@ -4,104 +4,57 @@
 <title>لوحة ود مرين</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:radial-gradient(circle at top,#3b0764,#0f172a 55%);color:#f8fafc;font-size:15px;min-height:100vh}
-header{background:linear-gradient(135deg,#facc15,#f97316);color:#111827;text-align:center;padding:26px 14px;border-radius:0 0 28px 28px;box-shadow:0 12px 35px #0008}
-h1{margin:0;font-size:34px;font-weight:900}h2{color:#facc15;font-size:27px}h3{color:#fdba74}
-header p{font-weight:bold}
-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;position:sticky;top:0;z-index:20;background:#020617e8;backdrop-filter:blur(8px);padding:12px}
-button,select{padding:11px 15px;border:0;border-radius:999px;background:#1e293b;color:#fff;cursor:pointer;font-weight:bold;transition:.2s}
-button:hover{transform:translateY(-2px);background:#334155}
-button.active{background:linear-gradient(135deg,#facc15,#f97316);color:#111827}
-#langBtn{position:fixed;top:12px;left:12px;z-index:99;background:#111827;color:#facc15;border:2px solid #facc15}
-main{padding:16px;max-width:1200px;margin:auto}
-.page{display:none;animation:fade .25s}.page.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
-.card{background:linear-gradient(145deg,#1e293b,#111827);border:1px solid #ffffff22;border-radius:20px;padding:17px;margin:13px 0;box-shadow:0 10px 25px #0006}
-.task{border:1px dashed #facc15;background:#111827}
-.task p{margin:6px 0;color:#cbd5e1}
-.alert{border:1px solid #facc15}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
-.grid .card{text-align:center;margin:0}
-.grid b{font-size:27px;color:#facc15;display:block;margin-top:7px}
-input,select{width:100%;padding:13px;border-radius:14px;border:1px solid #475569;background:#020617;color:#fff;font-size:16px;margin:6px 0}
-table{width:100%;border-collapse:collapse;background:#111827}
-th,td{padding:10px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
-html[dir=ltr] th,html[dir=ltr] td{text-align:left}
-th{background:#f97316;color:#111827;position:sticky;top:0}
-tr:hover td{background:#1e293b}
-.upload{background:#111827;color:#facc15;font-weight:900;padding:15px;border-radius:999px;display:block;cursor:pointer;max-width:460px;margin:14px auto;box-shadow:0 8px 20px #0007}
-.wrap{overflow:auto;max-height:65vh;border-radius:16px}
-label{color:#facc15;font-weight:bold}
-.barRow{display:flex;align-items:center;gap:10px;margin:9px 0}
-.barName{width:200px}.bar{height:23px;background:linear-gradient(90deg,#facc15,#f97316);border-radius:999px;min-width:3px}
-.ok{color:#4ade80;font-weight:bold}.warn{color:#facc15;font-weight:bold}.bad{color:#f87171;font-weight:bold}
-.danger{background:#dc2626!important;color:#fff!important}
-.gold{background:#facc15!important;color:#111827!important}
-footer{text-align:center;color:#94a3b8;padding:25px}
-@media(max-width:650px){h1{font-size:25px}button{padding:9px 11px;font-size:13px}.barName{width:130px}}
-@media print{header,nav,button,input,footer{display:none}body{background:#fff;color:#000}.card{background:#fff;border:1px solid #ccc;box-shadow:none}.page{display:none}.page.active{display:block}}
+body{margin:0;font-family:Tahoma,Arial;background:#0f172a;color:#fff}
+header{background:linear-gradient(135deg,#facc15,#f97316);color:#111;text-align:center;padding:24px;border-radius:0 0 25px 25px}
+h1{margin:0}h2{color:#facc15}h3{color:#fdba74}
+nav{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;background:#020617;padding:12px;position:sticky;top:0;z-index:9}
+button{padding:11px 14px;border:0;border-radius:999px;background:#1e293b;color:#fff;font-weight:bold;cursor:pointer}
+button.active{background:#f97316;color:#111}
+main{max-width:1150px;margin:auto;padding:15px}
+.page{display:none}.page.active{display:block}
+.card{background:#1e293b;border:1px solid #ffffff22;border-radius:18px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px}
+.grid .card{text-align:center;margin:0}.grid b{display:block;font-size:26px;color:#facc15}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #475569;background:#020617;color:#fff;font-size:16px;box-sizing:border-box}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid #334155;white-space:nowrap;text-align:right}
+th{background:#f97316;color:#111}
+.wrap{overflow:auto;max-height:65vh}
+.upload{display:block;max-width:450px;margin:13px auto;background:#111;color:#facc15;padding:15px;border-radius:999px;font-weight:bold;cursor:pointer}
+.danger{background:#dc2626}.gold{background:#facc15;color:#111}
+#langBtn{position:fixed;top:10px;left:10px;z-index:99;background:#111;color:#facc15}
 </style></head><body>
 <button id="langBtn" onclick="toggleLang()">EN</button>
-<header><h1>🍔 لوحة ود مرين</h1><p id="status">ارفع أي عدد ملفات إكسل</p>
-<label class="upload">📁 رفع أي عدد ملفات إكسل<input type="file" id="file" accept=".xlsx,.xls,.csv" multiple hidden></label></header>
-<nav>
-<button class="active" onclick="openPage('home',this)">🏠 نظرة عامة</button>
-<button onclick="openPage('current',this)">🟢 الحالة الحالية</button>
-<button onclick="openPage('ops',this)">🚚 التشغيل</button>
-<button onclick="openPage('acc',this)">💰 المحاسبة</button>
-<button onclick="openPage('inv',this)">🧾 الفواتير</button>
-<button onclick="openPage('hr',this)">👥 الموارد البشرية</button>
-<button onclick="openPage('perf',this)">📈 الأداء</button>
-<button onclick="openPage('store',this)">🏭 المخازن</button>
-<button onclick="openPage('reports',this)">📊 التقارير</button>
-<button onclick="openPage('manage',this)">✏️ حذف وتعديل</button>
-<button onclick="openPage('settings',this)">⚙️ الإعدادات</button>
-</nav>
-<main>
-<section id="home" class="page active"><h2>🏠 نظرة عامة</h2>
-<div class="card task"><h3>🎯 مهمة اللوحة دي</h3>
-<p>تشوف الشغل كله في مكان واحد، تبحث عن أي مندوب، وتعرف الربط والفترات والتنبيهات والأعلى والأقل أداء.</p></div>
-<div class="card"><h3>🔎 بحث عن مندوب</h3>
-<input placeholder="ابحث بالاسم أو الآي دي أو رقم الإقامة أو الليفيل أو الشهر..." oninput="searchDelegate(this.value)">
-<div id="delegateResult"></div></div>
-<div class="card"><h3>🔗 حالة ربط الأسماء بالآي دي</h3><div id="linkStatus"></div></div>
-<div class="card"><h3>📅 فترات العمل الشهرية</h3><div id="periods"></div></div>
-<div class="grid" id="summary"></div>
-<div class="card alert"><h3>⚠️ تنبيهات الشغل</h3><div id="alerts"></div></div>
-<div class="card"><h3>🏆 أعلى المناديب وأقل أداء</h3><div id="tops"></div></div>
-<div class="card"><h3>الربح والخسارة</h3><p id="report"></p></div></section>
-
-<section id="current" class="page"><h2>🟢 الحالة الحالية للشغل</h2>
-<div class="card task"><h3>🎯 مهمة اللوحة دي</h3>
-<p>شغل الشهر اللي تختاره بس، مين شغال ومين ضعيف ومين مفيش ليه شغل، وطلبات ومسافات وربح الشهر.</p></div>
-<div class="card"><label>اختار الشهر</label>
-<input type="month" id="currentMonth" onchange="buildCurrent();translatePage()">
-<p id="currentPeriod"></p></div>
-<div class="grid" id="currentSummary"></div>
-<div class="card"><h3>حالة كل مندوب في الشهر ده</h3>
-<input placeholder="ابحث عن مندوب أو حالة..." oninput="buildCurrent(this.value);translatePage()">
-<div class="wrap" id="currentBox"></div></div>
-<div class="card"><h3>ملخص الأقسام في الشهر ده</h3><div id="currentSections"></div></div></section>
-
-<section id="ops" class="page"><h2>🚚 التشغيل والحركة والمركبات والمسافات</h2>
-<div class="card task"><h3>🎯 مهمة اللوحة دي</h3>
-<p>الرحلات والطلبات والمركبات والمسافات، ابحث بالمندوب أو الشهر وصدّر النتيجة إكسل.</p>
-<p id="opsKpi"></p></div>
-<div class="card"><input placeholder="ابحث أو اكتب شهر 2026-11..." oninput="draw('ops',this.value);translatePage()"><p id="msg-ops"></p><button onclick="exportCSV('ops')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-ops"></div></section>
-
-<section id="acc" class="page"><h2>💰 المحاسبة والرواتب</h2>
-<div class="card task"><h3>🎯 مهمة اللوحة دي</h3>
-<p>الرواتب والخصومات والحوافز والمصروفات، وتحت جدول رواتب تقديرية لكل مندوب في كل شهر.</p>
-<p id="accKpi"></p></div>
-<div class="card"><input placeholder="ابحث أو اكتب شهر 2026-11..." oninput="draw('acc',this.value);translatePage()"><p id="msg-acc"></p><button onclick="exportCSV('acc')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-acc"></div>
-<div class="card"><h3>💵 جدول الرواتب التقديرية للمناديب</h3><div class="wrap" id="salaryBox"></div></div></section>
-
-<section id="inv" class="page"><h2>🧾 الفواتير</h2>
-<div class="card task"><h3>🎯 مهمة اللوحة دي</h3>
-<p>فواتير هنقر والعملاء والضريبة، وتعرف المدفوع واللي لسه ما اتدفعش.</p>
-<p id="invKpi"></p></div>
-<div class="card"><input placeholder="ابحث أو اكتب شهر 2026-11..." oninput="draw('inv',this.value);translatePage()"><p id="msg-inv"></p><button onclick="exportCSV('inv')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-inv"></div></section>
-
-<section id="hr" class="page"><h2>👥 الموارد البشرية والإقامات</h2>
-<div class="card task"><h3>
+<header><h1 id="title">🍔 لوحة ود مرين</h1><p id="status">ارفع أي عدد ملفات إكسل</p>
+<label class="upload">📁 رفع أي عدد ملفات إكسل<input id="file" type="file" accept=".xlsx,.xls,.csv" multiple hidden></label></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+var cats={
+home:'🏠 نظرة عامة',current:'🟢 الحالة الحالية',ops:'🚚 التشغيل',acc:'💰 المحاسبة',
+inv:'🧾 الفواتير',hr:'👥 الموارد البشرية',perf:'📈 الأداء',store:'🏭 المخازن',
+reports:'📊 التقارير',manage:'✏️ حذف وتعديل',settings:'⚙️ الإعدادات'};
+var keys={
+ops:['vehicle','delivery','distance','trip','order','تشغيل','مركبة','مسافة','طلب'],
+acc:['salary','payroll','deduction','bonus','expense','revenue','راتب','خصم','حافز','مصروف'],
+inv:['invoice','billing','vat','client','فاتورة','فواتير','ضريبة'],
+hr:['worker','workers','iqama','iqamaa','employee','level','موظف','اقامة','إقامة','ليفيل'],
+perf:['performance','perform','quality','3pl','score','rating','acceptance','اداء','أداء','جودة','قبول'],
+store:['store','warehouse','stock','inventory','مخزن','مخازن','كمية','رصيد']};
+var meta=['فترة العمل','من تاريخ','إلى تاريخ','عدد الأيام','اسم الملف','اسم المندوب','الآي دي المرتبط','الليفيل المرتبط','الإقامة المرتبطة','حالة الربط'];
+var months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var data={},seen={},lang=localStorage.getItem('lang')||'ar';
+var settings=JSON.parse(localStorage.getItem('wadSettings')||'{"price":0,"cost":0,"bonus":0,"deduct":0,"target":90,"ordersTarget":0,"iqama":30}');
+['ops','acc','inv','hr','perf','store'].forEach(function(id){data[id]={head:[],rows:[]}});
+function el(id){return document.getElementById(id)}
+function num(v){var n=parseFloat(String(v).replace(/[^0-9.-]/g,''));return isNaN(n)?0:n}
+function fmt(n){return Math.round(n).toLocaleString('en-US')}
+function fd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function norm(v){var s=String(v||'').trim().toLowerCase().replace(/[\s\-_]/g,'').replace(/\.0$/,'');if(/^\d+$/.test(s))s=s.replace(/^0+(?=\d)/,'');return s}
+function pick(r,words){
+for(var i=0;i<words.length;i++)for(var h in r){if(meta.indexOf(h)<0&&h.trim().toLowerCase()===words[i])return r[h]}
+for(var i=0;i<words.length;i++)for(var h in r){if(meta.indexOf(h)<0&&h.toLowerCase().indexOf(words[i])>=0)return r[h]}
+return '';
+}
+var idW=['rider id','driver id','employee id','worker id','id','كود المندوب','رقم المندوب','كود'];
+var nameW=['rider name','driver name','employee name','full name','name','اسم المندوب','الاسم','اسم'];
+var iq
