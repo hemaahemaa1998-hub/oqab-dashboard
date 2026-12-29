@@ -162,8 +162,75 @@ p.orders+=num(pick(r,['completed_orders']));
 p.dist+=num(pick(r,['total_manhattan_distance']));
 p.hours+=num(pick(r,['total_monthly_working_hours']));
 p.days+=num(pick(r,['fully_working_days']))});
-D.acc.forEach(function(r){if(r._month!==month)return;
-var p=get(r);if(p)p.income+=income(r)});
+function delRow(i){if(!confirm('تحذف الصف ده؟'))return;
+D[el('mgSec').value].splice(i,1);save();manage()}
+function delFiltered(){
+var rows=mgRows();if(!rows.length)return alert('مفيش حاجة ظاهرة');
+if(!confirm('هتحذف '+rows.length+' صف؟'))return;
+var idx={};rows.forEach(function(x){idx[x.i]=1});
+var sec=el('mgSec').value;
+D[sec]=D[sec].filter(function(r,i){return !idx[i]});
+save();manage();
+}
+function editRow(i){
+var sec=el('mgSec').value,r=D[sec][i],box=el('edit');
+box.style.display='block';
+box.innerHTML='<h3>✏️ تعديل</h3>'+Object.keys(r)
+.filter(function(k){return k.charAt(0)!=='_'})
+.map(function(k){
+return '<label>'+k+'</label><input data-k="'+
+k.replace(/"/g,'&quot;')+'" value="'+
+String(r[k]||'').replace(/"/g,'&quot;')+'">'}).join('')+
+'<button class="gold" onclick="saveEdit('+i+
+')">💾 حفظ</button> <button onclick='+
+'"el(\'edit\').style.display=\'none\'">إلغاء</button>';
+box.scrollIntoView();
+}
+function saveEdit(i){
+var sec=el('mgSec').value;
+document.querySelectorAll('[data-k]').forEach(function(inp){
+D[sec][i][inp.getAttribute('data-k')]=inp.value});
+el('edit').style.display='none';
+save();manage();alert('اتعدل ✅');
+}
+build();show();
+el('file').onchange=async function(e){
+var files=Array.from(e.target.files),added=0,msg=[];
+for(var fi=0;fi<files.length;fi++){
+var f=files[fi];
+try{
+var wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+wb.SheetNames.forEach(function(sheet){
+var rows=XLSX.utils.sheet_to_json(wb.Sheets[sheet],
+{header:1,defval:'',raw:false});
+if(rows.length<2)return;
+var head=rows[0].map(function(x){
+return String(x).trim()});
+var cat=classify(f.name,sheet,head.join(' '));
+if(!cat)return;
+var month=monthOf(f.name,rows),n=0;
+rows.slice(1).forEach(function(r){
+if(r.filter(function(c){
+return String(c).trim()!==''}).length<2)return;
+var o={_month:cat==='hr'?'':month,_sheet:sheet,_file:f.name};
+head.forEach(function(h,i){if(h)o[h]=r[i]});
+var key=JSON.stringify(o);
+if(D[cat].some(function(x){
+return JSON.stringify(x)===key}))return;
+D[cat].push(o);n++;added++;
+});
+msg.push(sheet+' ← '+CATS[cat]+' ('+n+')');
+});
+}catch(err){msg.push(f.name+' ❌')}
+}
+save();
+var ms=allMonths();
+if(ms.length)el('month').value=ms[ms.length-1];
+show();
+alert('اتحلل لوحده ✅ اتضاف '+added+' صف\n'+msg.join('\n'));
+openPage('current');
+};
+</script></body></html> 
 return Object.values(P).map(function(p){
 p.cost=p.worked?cost:0;p.rem=p.income-p.cost;return p;
 }).sort(function(a,b){return b.rem-a.rem});
