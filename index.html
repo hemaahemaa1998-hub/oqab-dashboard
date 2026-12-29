@@ -1,192 +1,96 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<meta charset="utf-8">
+<html lang="ar" dir="rtl"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة الشركة</title>
+<title>لوحة هيما ود مرين</title>
 <style>
 body{font-family:Tahoma;background:#f0fdf4;margin:0;padding:16px;color:#123}
 nav{position:sticky;top:0;background:#f0fdf4;padding:10px 0;z-index:9}
 .c{background:#fff;padding:16px;border-radius:16px;margin:12px 0;box-shadow:0 4px 14px #0002}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .c b{display:block;font-size:24px;color:#047857}
-button{background:#fff;color:#065f46;border:2px solid #86efac;padding:10px 15px;border-radius:99px;font-weight:bold;cursor:pointer;margin:3px}
-button.on,.g{background:#16a34a;color:#fff}
-.red{background:#dc2626;color:#fff;border-color:#dc2626}
-.blue{background:#2563eb;color:#fff;border-color:#2563eb}
+button{background:#fff;color:#065f46;border:2px solid #86efac;padding:10px 14px;border-radius:99px;font-weight:bold;cursor:pointer;margin:3px}
+button.on,.g{background:#16a34a;color:#fff}.red{background:#dc2626;color:#fff}.blue{background:#2563eb;color:#fff}
 .page{display:none}.page.on{display:block}
 input,select{padding:10px;border:2px solid #86efac;border-radius:10px;margin:3px}
-table{width:100%;border-collapse:collapse;background:#fff}
+table{width:100%;border-collapse:collapse}
 th,td{padding:9px;border-bottom:1px solid #eee;text-align:center;white-space:nowrap}
-th{background:#065f46;color:#fff}
-tfoot td{background:#dcfce7;font-weight:bold}
+th{background:#065f46;color:#fff}tfoot td{background:#dcfce7;font-weight:bold}
 .w{overflow:auto;border-radius:14px}
 .lv{color:#fff;border-radius:99px;padding:3px 11px;font-weight:bold}
-.A{background:#16a34a}.B{background:#65a30d}.C{background:#eab308}
-.D{background:#f97316}.E{background:#ef4444}.F{background:#7c2d12}
-.bar{height:24px;background:linear-gradient(90deg,#16a34a,#84cc16);border-radius:99px;margin:6px 0}
+.A{background:#16a34a}.B{background:#65a30d}.C{background:#eab308}.D{background:#f97316}.E{background:#ef4444}.F{background:#7c2d12}
+.neg{color:#dc2626;font-weight:bold}.pos{color:#047857;font-weight:bold}
+.appHead{color:#fff;padding:22px;border-radius:18px;margin-bottom:12px}
+.appHead h2{margin:0;font-size:30px}
+#login{position:fixed;inset:0;background:linear-gradient(135deg,#064e3b,#16a34a);z-index:99;display:flex;align-items:center;justify-content:center}
+#login .c{width:min(92vw,380px);text-align:center}
+#login input{width:90%}
 </style>
-<h1>🌿 لوحة الشركة كلها</h1>
+<div id="login"><div class="c">
+<h1>🌿 لوحة هيما ود مرين</h1><p>🔐 دخول السيستم</p>
+<input id="uName" placeholder="اسم المستخدم">
+<input id="uPass" type="password" placeholder="الباسورد" onkeydown="if(event.key=='Enter')doLogin()">
+<br><button class="g" onclick="doLogin()">دخول</button>
+<p id="loginMsg"></p></div></div>
+<h1>🌿 لوحة هيما ود مرين اللوجستية</h1>
+<p>👤 <b id="who"></b> <button class="red" onclick="logout()">خروج</button></p>
 <nav id="nav"></nav>
 <section class="page on" id="home">
 <div class="grid" id="cards"></div>
-<div class="c">🧾 محاسبة نوفمبر: 12,655 طلب، صافي الشركة 194,969 ريال، فاتورة الخطاب 8,299 وربحه 3,099</div>
-<div class="c">🛣️ مسافة ديسمبر: 11,400 توصيلة، 62,489 كم، 51,222 كم مدفوعة</div>
+<div class="c"><h2>📱 التطبيقات</h2><div id="appBtns"></div>
+<div class="adminOnly"><h3>➕ ضيف تطبيق جديد</h3>
+<input id="appName" placeholder="اسم التطبيق">
+<input id="appIcon" placeholder="🚀" style="width:70px">
+<input id="appColor" type="color" value="#16a34a">
+<button class="g" onclick="addApp()">➕ ضيف التطبيق</button></div></div>
+<div class="c" id="alerts"></div>
+<div class="c">🧾 هنقر نوفمبر: 12,655 طلب، صافي 194,969، فاتورة الخطاب 8,299 وربحه 3,099</div>
+<div class="c">🛣️ هنقر ديسمبر: 11,400 توصيلة، 62,489 كم، 51,222 مدفوعة</div>
 <div class="c">🪪 الإقامات: 4 منتهية لازم تتجدد</div>
 </section>
-<section class="page" id="main">
-<div class="c">
-<h2>📈 متابعة آخر 3 شهور والليفل والرواتب</h2>
-<div id="monthBtns"></div>
-<button class="g" onclick="excel()">⬇️ تنزيل إكسل</button>
-<h3>➕ ضيف شهر جديد من إكسل الأداء</h3>
-<p>اكتب الشهر واختار سنته، ولو بقوا 4 أقدم شهر يروح لسنته في السنوي</p>
-<input id="mName" placeholder="اسم الشهر، مثال: يناير">
-<select id="mYear"><option>2026</option><option selected>2027</option><option>2028</option><option>2029</option><option>2030</option></select>
+<section class="page" id="hunger">
+<div class="appHead" style="background:linear-gradient(135deg,#facc15,#dc2626)"><h2>🍔 هنقرستيشن</h2><p>الليفلات والرواتب والخصومات والسلف</p></div>
+<div class="c"><div id="monthBtns"></div>
+<button class="g" onclick="excel()">⬇️ إكسل</button>
+<input id="q" placeholder="🔎 ابحث" oninput="show(cur)">
+<div class="adminOnly">
+<h3>⚙️ تكلفة المندوب شهريا</h3>
+<input id="costIn" type="number" value="5400">
+<button class="g" onclick="setCost()">💾 احفظ</button><span id="costMsg"></span>
+<h3>➕ شهر جديد</h3>
+<input id="mName" placeholder="يناير">
+<select id="mYear"><option>2026</option><option selected>2027</option><option>2028</option></select>
 <input type="file" accept=".xlsx,.xls,.csv" onchange="addMonth(this)">
-<h3>➕ إضافة مندوب في الشهر المفتوح</h3>
+<h3>➕ مندوب</h3>
 <input id="nId" placeholder="الآي دي"><input id="nName" placeholder="الاسم">
 <input id="nOrd" type="number" placeholder="الطلبات">
+<input id="nDed" type="number" placeholder="خصم/سلفة">
 <select id="nLv"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option selected>F</option></select>
 <button class="g" onclick="addR()">➕ ضيف</button>
-<div id="box"></div>
 </div>
-</section>
-<section class="page" id="year">
-<div class="c"><h2>📊 السنين</h2><div id="yearBtns"></div><div id="yearBox"></div></div>
-</section>
+<div id="box"></div></div></section>
+<section class="page" id="year"><div class="c"><h2>📊 السنين، هنقرستيشن</h2>
+<div id="yearBtns"></div><div id="yearBox"></div></div></section>
+<section class="page" id="users"><div class="c">
+<h2>👑 الصلاحية النهائية عند هيما بس</h2>
+<h3>➕ ضيف مشرف، يشوف ويرفع بس</h3>
+<input id="newUser" placeholder="اسم المستخدم">
+<input id="newPass" placeholder="الباسورد">
+<button class="g" onclick="addUser()">➕ ضيفه</button>
+<h3>🔑 غير باسوردك</h3>
+<input id="myPass" type="password" placeholder="الباسورد الجديد">
+<button class="g" onclick="changeMyPass()">💾 غيره</button>
+<div id="usersBox"></div></div></section>
 <div id="secs"></div>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <script>
-let SN={4637662:'ساجيم رين',4488451:'شهزاد امتياز',4602501:'مد تيتون',4422984:'اديتا',4424424:'محمد ال حسن',4446393:'جابران محمود',4833325:'إبراهيم عبد الاله',4423063:'نصير محمود',4422916:'مهدي حسن',4446413:'شكيل طاهر',4423142:'مد ناهيد',4450431:'محمد فهيم',4606963:'دانيش محمد',4637566:'محمد تنمي',4836002:'الطاهر مصطفى',4473524:'الريح محمد',4446360:'حسيب عباس',4474080:'الخطاب بابكر',4605075:'مجيد خان',4446342:'عوض سامي',4422968:'أبو نعيم',4422943:'محمد هاشم',4496818:'ابراهيم محمد',4446331:'محمد أليم',4430193:'رافع احمد',4439294:'نصير ميا',4445981:'غير موجود',4461033:'محمد عبيد',4422335:'مد سيام',4453088:'بشير ميا',4447299:'سيد علي عباس',4422706:'مد ربيع',4423160:'ريدوي مياه',4421569:'غير موجود'};
-const P=s=>s.split(';').map(x=>x.split(','));
-let MONTHS={
-'نوفمبر':{y:'2026',d:P('4421569,235,D;4422335,373,C;4422916,423,C;4422943,347,C;4422968,379,C;4422984,471,F;4423063,416,B;4423142,255,F;4424424,419,B;4430193,317,F;4439294,301,C;4445981,162,F;4446331,359,C;4446342,310,C;4446360,453,F;4446393,535,C;4446413,386,C;4447299,381,B;4450431,486,C;4453088,426,D;4461033,368,B;4473524,176,F;4474080,529,B;4488451,388,A;4496818,350,C;4602501,242,C;4605075,355,C;4606963,391,C;4637566,462,D;4637662,455,B;4833325,501,C;4836002,300,F')},
-'ديسمبر':{y:'2026',d:P('4422706,74,E;4423160,72,F;4424424,447,A;4836002,367,F;4602501,463,B;4488451,478,B;4637662,493,B;4422984,451,F;4422916,431,B;4461033,252,F;4446393,447,B;4422943,339,C;4423063,436,C;4446331,334,C;4833325,442,C;4473524,366,F;4474080,363,F;4450431,392,C;4422335,231,C;4453088,170,E;4446360,366,F;4445981,277,F;4496818,337,C;4447299,87,E;4606963,381,C;4446342,359,D;4422968,340,F;4430193,307,D;4423142,402,F;4637566,370,D;4446413,410,F;4605075,362,D;4421569,67,F;4439294,287,F')}};
-let ARCHIVE={},cur='ديسمبر',curYear='2026';
-let sv=localStorage.getItem('years2');
-if(sv){let s=JSON.parse(sv);MONTHS=s.m;ARCHIVE=s.a||{};SN=s.n;}
-const SEC=[['hr','👥 الموارد البشرية'],['fuel','⛽ البنزين'],['exp','💸 المصروفات'],['fleet','🚗 السيارات'],['store','🏭 المخازن']];
-secs.innerHTML=SEC.map(s=>'<section class="page" id="'+s[0]+'Page"><div class="c"><h2>'+s[1]+'</h2><p>ارفع إكسل الخانة دي من عندك</p><input type="file" accept=".xlsx,.xls,.csv" onchange="up(this,\''+s[0]+'\')"><div id="'+s[0]+'"></div></div></section>').join('');
-const TABS=[['home','🏠 نظرة عامة'],['main','📈 آخر 3 شهور'],['year','📊 السنين'],...SEC.map(s=>[s[0]+'Page',s[1]])];
-nav.innerHTML=TABS.map((t,i)=>'<button class="'+(!i?'on':'')+'" onclick="openTab(\''+t[0]+'\',this)">'+t[1]+'</button>').join('');
-function openTab(id,btn){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
-document.getElementById(id).classList.add('on');btn.classList.add('on');
-if(id=='year')buildYear(curYear);
-window.scrollTo(0,0);
-}
-const f=n=>Math.round(n).toLocaleString('en-US');
-function sal(o,l){
-if((l=='A'||l=='B')&&o>=450)return 2000+(o-450)*8;
-return o*({A:3.5,B:3.5,C:2.5,D:2,E:1.5,F:1}[l]||1);
-}
-function totals(d){
-let orders=d.reduce((s,x)=>s+ +x[1],0);
-let paid=d.reduce((s,x)=>s+sal(+x[1],x[2]),0);
-let income=orders*15.5;
-return{orders,paid,income,profit:income-paid};
-}
-function saveAll(){localStorage.setItem('years2',JSON.stringify({m:MONTHS,a:ARCHIVE,n:SN}));}
-function monthButtons(){
-monthBtns.innerHTML=Object.keys(MONTHS).map(m=>'<button class="'+(m==cur?'on':'')+'" onclick="show(\''+m+'\')">'+m+' '+MONTHS[m].y+'</button>').join('');
-}
-async function addMonth(inp){
-let name=mName.value.trim(),file=inp.files[0];
-if(!name)return alert('اكتب اسم الشهر الأول، مثال يناير');
-if(!file)return;
-let wb=XLSX.read(await file.arrayBuffer()),rows=[];
-wb.SheetNames.forEach(sh=>{
-XLSX.utils.sheet_to_json(wb.Sheets[sh],{header:1,defval:''}).forEach(r=>rows.push(r));
-});
-let out=[];
-rows.forEach(r=>{
-let cells=r.map(c=>String(c).trim());
-let id=cells.find(c=>/^\d{6,8}$/.test(c));
-let lv=cells.find(c=>/^[A-F]$/i.test(c));
-let nums=cells.filter(c=>/^\d+$/.test(c)&&c!=id).map(Number).filter(n=>n>0&&n<3000);
-if(id&&lv&&nums.length)out.push([id,Math.max(...nums),lv.toUpperCase()]);
-});
-if(!out.length)return alert('ما لقيتش آي دي وليفل وطلبات في الملف ده');
-delete ARCHIVE[name];
-MONTHS[name]={y:mYear.value,d:out};
-let moved='';
-while(Object.keys(MONTHS).length>3){
-let old=Object.keys(MONTHS)[0];
-ARCHIVE[old]=MONTHS[old];delete MONTHS[old];moved=old;
-}
-saveAll();show(name);
-alert('اتضاف '+name+' '+mYear.value+' ✅ '+out.length+' مندوب'+(moved?'\nوشهر '+moved+' راح سنته في السنين':''));
-}
-function addR(){
-if(!nId.value||!nName.value)return alert('اكتب الآي دي والاسم');
-SN[nId.value]=nName.value;MONTHS[cur].d.push([nId.value,+nOrd.value||0,nLv.value]);
-saveAll();show(cur);alert('اتضاف ✅');
-}
-function delR(id){
-if(!confirm('تحذف المندوب ده من '+cur+'؟'))return;
-MONTHS[cur].d=MONTHS[cur].d.filter(x=>x[0]!=id);saveAll();show(cur);
-}
-function editR(id){
-let x=MONTHS[cur].d.find(x=>x[0]==id);
-let name=prompt('الاسم',SN[id]||'');if(name===null)return;
-let ord=prompt('الطلبات',x[1]);if(ord===null)return;
-let lv=prompt('الليفل A B C D E F',x[2]);if(lv===null)return;
-SN[id]=name;x[1]=+ord||0;x[2]=lv.toUpperCase();saveAll();show(cur);
-}
-function show(m){
-cur=m;monthButtons();
-let d=[...MONTHS[m].d].sort((a,b)=>b[1]-a[1]),t=totals(d);
-let h='<h3>شهر '+m+' '+MONTHS[m].y+'</h3><div class="w"><table id="tbl"><tr><th>#</th><th>الاسم</th><th>الآي دي</th><th>الليفل</th><th>الطلبات</th><th>ناقصه ل450</th><th>الراتب</th><th>دخل الشركة</th><th>الفرق</th><th>تعديل وحذف</th></tr>';
-d.forEach((x,i)=>{let o=+x[1];
-h+='<tr><td>'+(i+1)+'</td><td>'+(SN[x[0]]||x[0])+'</td><td>'+x[0]+'</td><td><span class="lv '+x[2]+'">'+x[2]+'</span></td><td><b>'+o+'</b></td><td>'+(o>=450?'✅ حقق':450-o)+'</td><td><b>'+f(sal(o,x[2]))+'</b></td><td>'+f(o*15.5)+'</td><td><b>'+f(o*15.5-sal(o,x[2]))+'</b></td><td><button class="blue" onclick="editR(\''+x[0]+'\')">✏️ عدل</button><button class="red" onclick="delR(\''+x[0]+'\')">🗑️ احذف</button></td></tr>';});
-h+='<tfoot><tr><td colspan="4">الإجمالي</td><td>'+f(t.orders)+'</td><td></td><td>'+f(t.paid)+' ريال</td><td>'+f(t.income)+'</td><td>'+f(t.profit)+'</td><td></td></tr></tfoot></table></div>';
-box.innerHTML=h;
-}
-function buildYear(y){
-curYear=y;
-let all={...ARCHIVE,...MONTHS};
-let years=[...new Set(['2026','2027',...Object.values(all).map(x=>x.y)])].sort();
-yearBtns.innerHTML=years.map(v=>'<button class="'+(v==y?'on':'')+'" onclick="buildYear(\''+v+'\')">سنة '+v+'</button>').join('');
-let names=Object.keys(all).filter(m=>all[m].y==y);
-let T={orders:0,paid:0,income:0,profit:0};
-let rows=names.map(m=>{
-let t=totals(all[m].d);
-Object.keys(T).forEach(k=>T[k]+=t[k]);
-return{name:m,...t,archived:!!ARCHIVE[m]};
-});
-let max=Math.max(1,...rows.map(r=>r.profit));
-yearBox.innerHTML='<h3>سنة '+y+'</h3>'+
-(rows.length?
-'<div class="grid">'+
-'<div class="c">📦 طلبات السنة<b>'+f(T.orders)+'</b></div>'+
-'<div class="c">💵 الدخل<b>'+f(T.income)+' ريال</b></div>'+
-'<div class="c">💸 اللي مشي رواتب<b>'+f(T.paid)+' ريال</b></div>'+
-'<div class="c">'+(T.profit>=0?'📈 في فايدة':'📉 ما في فايدة')+'<b>'+f(Math.abs(T.profit))+' ريال</b></div>'+
-'</div>'+
-rows.map(r=>'<p><b>'+r.name+'</b>'+(r.archived?' 📁 أرشيف':' 🟢 شغال')+'، فايدته '+f(r.profit)+' ريال</p><div class="bar" style="width:'+Math.max(3,r.profit/max*100)+'%"></div>').join('')+
-'<div class="w"><table><tr><th>الشهر</th><th>الحالة</th><th>الطلبات</th><th>الدخل</th><th>اللي مشي</th><th>الفايدة</th></tr>'+
-rows.map(r=>'<tr><td>'+r.name+'</td><td>'+(r.archived?'📁 أرشيف':'🟢 آخر 3 شهور')+'</td><td>'+f(r.orders)+'</td><td>'+f(r.income)+'</td><td>'+f(r.paid)+'</td><td><b>'+f(r.profit)+'</b></td></tr>').join('')+
-'<tfoot><tr><td>سنة '+y+'</td><td></td><td>'+f(T.orders)+'</td><td>'+f(T.income)+'</td><td>'+f(T.paid)+'</td><td>'+f(T.profit)+'</td></tr></tfoot></table></div>'
-:'<p>لسه ما في شهور في سنة '+y+'، أول شهر تضيفه هيتجمع هنا</p>');
-}
-function excel(){
-let a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob(['\ufeff'+tbl.outerHTML],{type:'application/vnd.ms-excel'}));
-a.download='رواتب-'+cur+'.xls';a.click();
-}
-cards.innerHTML='<div class="c">👥 المناديب<b>34</b></div><div class="c">📦 طلبات ديسمبر<b>11,400</b></div><div class="c">💵 رواتب ديسمبر<b>25,852 ريال</b></div><div class="c">🏢 صافي الشركة نوفمبر<b>194,969 ريال</b></div>';
-show('ديسمبر');buildYear('2026');
-function drawUp(id,rows){
-if(!rows.length)return;
-document.getElementById(id).innerHTML='<div class="w"><table>'+rows.map((r,i)=>'<tr>'+r.map(c=>i?'<td>'+(c??'')+'</td>':'<th>'+(c??'')+'</th>').join('')+'</tr>').join('')+'</table></div>';
-}
-async function up(inp,id){
-let file=inp.files[0];if(!file)return;
-let wb=XLSX.read(await file.arrayBuffer());
-let rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
-localStorage.setItem('up_'+id,JSON.stringify(rows));
-drawUp(id,rows);alert('اترفع واتحفظ ✅ '+rows.length+' سطر');
-}
-SEC.forEach(s=>{let v=localStorage.getItem('up_'+s[0]);if(v)drawUp(s[0],JSON.parse(v));});
-</script>
+let USERS=JSON.parse(localStorage.getItem('heimaUsers')||'null')||
+[{u:'admin',p:'heima123',role:'المدير النهائي',active:true}];
+USERS.forEach(x=>{if(x.u=='admin')x.role='المدير النهائي';else x.role='مشرف';});
+let ME=JSON.parse(sessionStorage.getItem('heimaMe')||'null');
+const isAdmin=()=>ME&&ME.u=='admin';
+function guard(){if(!isAdmin()){alert('🚫 الصلاحية النهائية عند هيما بس');return false;}return true;}
+function saveUsers(){localStorage.setItem('heimaUsers',JSON.stringify(USERS));}
+function doLogin(){
+let x=USERS.find(x=>x.u==uName.value.trim()&&x.p==uPass.value);
+if(!x)return loginMsg.textContent='❌ المستخدم أو الباسورد غلط';
+if(!x.active)return loginMsg.textContent='
