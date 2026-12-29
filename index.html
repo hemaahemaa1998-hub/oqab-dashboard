@@ -14,89 +14,111 @@ main{padding:16px;max-width:1100px;margin:auto}.page{display:none}.page.on{displ
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px}
 .card b{font-size:26px;color:#22c55e;display:block;margin-top:8px}
-h2{color:#facc15}table{width:100%;border-collapse:collapse;background:#1e293b}
+h2{color:#facc15}table{width:100%;border-collapse:collapse;background:#1e293b;margin-top:14px}
 th,td{padding:11px;border-bottom:1px solid #334155;text-align:right;font-size:14px}th{background:#020617;color:#22c55e}
-.ok{color:#22c55e}.wait{color:#facc15}.bad{color:#f87171}
-.bar{height:12px;background:#334155;border-radius:10px;margin:8px 0 16px}.bar i{display:block;height:100%;background:#22c55e;border-radius:10px}
 input,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff}
 .btn{background:#22c55e;border:0;padding:13px;border-radius:10px;font-weight:bold;width:100%}
+.del{background:#7f1d1d;color:#fff;border:0;border-radius:8px;padding:6px 10px}
 </style></head>
 <body>
-<header><h1>🚚 لوحة تحكم oqab</h1><p>التشغيل • المحاسبة • الموارد البشرية • الأسطول • المخازن</p></header>
+<header><h1>🚚 لوحة تحكم oqab</h1><p>ادخل داتاك وكل الأقسام مربوطة ببعضها</p></header>
 <nav>
 <button class="on" onclick="show(0,this)">نظرة عامة</button>
 <button onclick="show(1,this)">التشغيل</button>
 <button onclick="show(2,this)">المحاسبة</button>
 <button onclick="show(3,this)">الموارد البشرية</button>
-<button onclick="show(4,this)">الأسطول والصيانة</button>
+<button onclick="show(4,this)">الأسطول</button>
 <button onclick="show(5,this)">المخازن</button>
-<button onclick="show(6,this)">العملاء والمبيعات</button>
+<button onclick="show(6,this)">العملاء</button>
 </nav>
 <main>
-<section class="page on"><h2>نظرة عامة اليوم</h2>
+<section class="page on"><h2>نظرة عامة</h2>
 <div class="grid">
-<div class="card">شحنات اليوم<b>48</b></div><div class="card">تم التسليم<b>36</b></div>
-<div class="card">قيد التوصيل<b>9</b></div><div class="card">متأخرة<b>3</b></div>
-<div class="card">إيراد اليوم<b>18,450 ر.س</b></div><div class="card">سيارات شغالة<b>27 / 32</b></div>
-<div class="card">موظفين حاضرين<b>84 / 91</b></div><div class="card">فواتير مستحقة<b>12</b></div>
+<div class="card">كل الشحنات<b id="ovTotal">0</b></div>
+<div class="card">تم التسليم<b id="ovDone">0</b></div>
+<div class="card">قيد التوصيل<b id="ovProg">0</b></div>
+<div class="card">متأخرة<b id="ovLate">0</b></div>
+<div class="card">إيراد محصل<b id="ovRev">0 ر.س</b></div>
+<div class="card">سيارات شغالة<b id="ovCars">0 / 0</b></div>
+<div class="card">موظفين حاضرين<b id="ovEmp">0 / 0</b></div>
+<div class="card">فواتير مستحقة<b id="ovInv">0</b></div>
 </div>
-<div class="card" style="margin-top:14px"><h3>نسبة التسليم في الموعد</h3>92%<div class="bar"><i style="width:92%"></i></div>
-استغلال الأسطول 84%<div class="bar"><i style="width:84%"></i></div>
-تحصيل الفواتير 76%<div class="bar"><i style="width:76%"></i></div></div>
-</section><section class="page"><h2>التشغيل والشحنات</h2>
-<table><tr><th>رقم الشحنة</th><th>العميل</th><th>من</th><th>إلى</th><th>السائق</th><th>الحالة</th></tr>
-<tr><td>#1001</td><td>شركة النور</td><td>الدمام</td><td>الرياض</td><td>محمد علي</td><td class="ok">تم التسليم</td></tr>
-<tr><td>#1002</td><td>مصنع الخليج</td><td>الجبيل</td><td>جدة</td><td>أحمد حسن</td><td class="wait">قيد التوصيل</td></tr>
-<tr><td>#1003</td><td>متجر السلام</td><td>الخبر</td><td>الدمام</td><td>خالد عمر</td><td class="bad">متأخرة</td></tr></table>
-<div class="card" style="margin-top:14px"><h3>إضافة شحنة جديدة</h3>
-<input placeholder="اسم العميل"><input placeholder="من مدينة"><input placeholder="إلى مدينة">
-<select><option>نوع الشحنة: عادية</option><option>مبردة</option><option>ثقيلة</option><option>خطرة</option><option>سريعة</option></select>
-<button class="btn" onclick="alert('تم حفظ الشحنة ✅')">حفظ الشحنة</button></div>
+<div class="card" style="margin-top:14px">ابدأ من قسم التشغيل وضيف أول شحنة، وهتلاقي الأرقام هنا اتغيرت لوحدها.</div>
 </section>
-<section class="page"><h2>المحاسبة</h2>
-<div class="grid"><div class="card">إيرادات الشهر<b>412,000 ر.س</b></div>
-<div class="card">مصروفات الشهر<b>286,000 ر.س</b></div><div class="card">صافي الربح<b>126,000 ر.س</b></div>
-<div class="card">ديون العملاء<b>98,500 ر.س</b></div></div>
-<table style="margin-top:14px"><tr><th>الفاتورة</th><th>العميل</th><th>المبلغ</th><th>الحالة</th></tr>
-<tr><td>INV-501</td><td>شركة النور</td><td>24,000</td><td class="ok">مدفوعة</td></tr>
-<tr><td>INV-502</td><td>مصنع الخليج</td><td>41,500</td><td class="wait">مستحقة</td></tr>
-<tr><td>INV-503</td><td>متجر السلام</td><td>8,200</td><td class="bad">متأخرة</td></tr></table>
-<div class="card" style="margin-top:14px"><h3>أهم المصروفات</h3>
-<p>⛽ وقود: 64,000 &nbsp; 🔧 صيانة: 31,000 &nbsp; 👥 رواتب: 118,000 &nbsp; 🏭 إيجارات: 28,000</p></div>
+<section class="page"><h2>التشغيل والشحنات</h2>
+<div class="card"><h3>إضافة شحنة</h3>
+<input id="sClient" placeholder="اسم العميل">
+<input id="sFrom" placeholder="من مدينة">
+<input id="sTo" placeholder="إلى مدينة">
+<input id="sDriver" placeholder="اسم السائق">
+<input id="sAmount" type="number" placeholder="قيمة الشحنة بالريال">
+<select id="sStatus"><option>قيد التوصيل</option><option>تم التسليم</option><option>متأخرة</option></select>
+<button class="btn" onclick="addShip()">حفظ الشحنة</button></div>
+<table><tr><th>العميل</th><th>من</th><th>إلى</th><th>السائق</th><th>القيمة</th><th>الحالة</th><th></th></tr>
+<tbody id="shipBody"></tbody></table>
+</section><section class="page"><h2>المحاسبة</h2>
+<div class="grid">
+<div class="card">إيراد محصل<b id="acRev">0 ر.س</b></div>
+<div class="card">مصروفات<b id="acExp">0 ر.س</b></div>
+<div class="card">صافي الربح<b id="acProfit">0 ر.س</b></div>
+<div class="card">مستحق عند العملاء<b id="acDue">0 ر.س</b></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>إضافة فاتورة</h3>
+<input id="iClient" placeholder="اسم العميل">
+<input id="iAmt" type="number" placeholder="المبلغ بالريال">
+<select id="iStatus"><option>مستحقة</option><option>مدفوعة</option></select>
+<button class="btn" onclick="addInv()">حفظ الفاتورة</button></div>
+<table><tr><th>العميل</th><th>المبلغ</th><th>الحالة</th><th></th></tr>
+<tbody id="invBody"></tbody></table>
+<div class="card" style="margin-top:14px"><h3>إضافة مصروف</h3>
+<input id="xName" placeholder="المصروف: وقود، صيانة، رواتب...">
+<input id="xAmt" type="number" placeholder="المبلغ بالريال">
+<button class="btn" onclick="addExp()">حفظ المصروف</button></div>
+<table><tr><th>المصروف</th><th>المبلغ</th><th></th></tr>
+<tbody id="expBody"></tbody></table>
 </section>
 <section class="page"><h2>الموارد البشرية</h2>
-<div class="grid"><div class="card">كل الموظفين<b>91</b></div><div class="card">سائقين<b>34</b></div>
-<div class="card">إدارة ومكاتب<b>22</b></div><div class="card">مخازن وتحميل<b>35</b></div>
-<div class="card">إجازات اليوم<b>5</b></div><div class="card">رخص قربت تنتهي<b>4</b></div></div>
-<table style="margin-top:14px"><tr><th>الموظف</th><th>الوظيفة</th><th>الحضور</th><th>ملاحظة</th></tr>
-<tr><td>محمد علي</td><td>سائق</td><td class="ok">حاضر</td><td>رخصة سارية</td></tr>
-<tr><td>سارة خالد</td><td>محاسبة</td><td class="ok">حاضرة</td><td>-</td></tr>
-<tr><td>يوسف عمر</td><td>مشرف مخزن</td><td class="wait">إجازة</td><td>يرجع الأحد</td></tr></table>
-<div class="card" style="margin-top:14px"><h3>تنبيهات HR</h3><p>⚠️ تجديد إقامات: 3 &nbsp; ⚠️ انتهاء رخص قيادة: 4 &nbsp; ⚠️ كشف طبي سائقين: 6</p></div>
+<div class="grid">
+<div class="card">كل الموظفين<b id="hrTotal">0</b></div>
+<div class="card">حاضرين<b id="hrPresent">0</b></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>إضافة موظف</h3>
+<input id="empName" placeholder="اسم الموظف">
+<input id="empJob" placeholder="الوظيفة: سائق، محاسب...">
+<select id="empStatus"><option>حاضر</option><option>إجازة</option><option>غائب</option></select>
+<button class="btn" onclick="addEmp()">حفظ الموظف</button></div>
+<table><tr><th>الموظف</th><th>الوظيفة</th><th>الحالة</th><th></th></tr>
+<tbody id="empBody"></tbody></table>
 </section>
 <section class="page"><h2>الأسطول والصيانة</h2>
-<div class="grid"><div class="card">كل السيارات<b>32</b></div><div class="card">شغالة<b>27</b></div>
-<div class="card">في الصيانة<b>4</b></div><div class="card">عطلانة<b>1</b></div></div>
-<table style="margin-top:14px"><tr><th>السيارة</th><th>النوع</th><th>السائق</th><th>الحالة</th></tr>
-<tr><td>أ ب ج 1234</td><td>تريلا</td><td>محمد علي</td><td class="ok">شغالة</td></tr>
-<tr><td>د هـ و 5678</td><td>مبردة</td><td>أحمد حسن</td><td class="wait">صيانة دورية</td></tr>
-<tr><td>ز ح ط 9012</td><td>دينا</td><td>خالد عمر</td><td class="bad">عطل فرامل</td></tr></table>
+<div class="grid">
+<div class="card">كل السيارات<b id="fleetTotal">0</b></div>
+<div class="card">شغالة<b id="fleetWork">0</b></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>إضافة سيارة</h3>
+<input id="carPlate" placeholder="رقم اللوحة">
+<input id="carType" placeholder="النوع: تريلا، مبردة، دينا...">
+<input id="carDriver" placeholder="اسم السائق">
+<select id="carStatus"><option>شغالة</option><option>صيانة</option><option>عطلانة</option></select>
+<button class="btn" onclick="addCar()">حفظ السيارة</button></div>
+<table><tr><th>اللوحة</th><th>النوع</th><th>السائق</th><th>الحالة</th><th></th></tr>
+<tbody id="carBody"></tbody></table>
+</section><section class="page"><h2>المخازن</h2>
+<div class="card"><h3>إضافة صنف</h3>
+<input id="itemName" placeholder="اسم الصنف">
+<input id="itemStore" placeholder="المخزن: الدمام، الرياض...">
+<input id="itemQty" type="number" placeholder="الكمية">
+<button class="btn" onclick="addItem()">حفظ الصنف</button></div>
+<table><tr><th>الصنف</th><th>المخزن</th><th>الكمية</th><th></th></tr>
+<tbody id="itemBody"></tbody></table>
 </section>
-<section class="page"><h2>المخازن</h2>
-<div class="grid"><div class="card">مخزن الدمام<b>78%</b></div><div class="card">مخزن الرياض<b>64%</b></div>
-<div class="card">مخزن جدة<b>52%</b></div><div class="card">طلبات النهاردة<b>23</b></div></div>
-<table style="margin-top:14px"><tr><th>الصنف</th><th>المخزن</th><th>الكمية</th><th>الحالة</th></tr>
-<tr><td>كراتين تغليف</td><td>الدمام</td><td>1,240</td><td class="ok">متوفر</td></tr>
-<tr><td>بالات خشب</td><td>الرياض</td><td>86</td><td class="wait">قرب يخلص</td></tr>
-<tr><td>أشرطة لاصقة</td><td>جدة</td><td>12</td><td class="bad">ناقص</td></tr></table>
-</section>
-<section class="page"><h2>العملاء والمبيعات</h2>
-<div class="grid"><div class="card">كل العملاء<b>156</b></div><div class="card">عملاء جدد الشهر ده<b>9</b></div>
-<div class="card">طلبات الشهر<b>412</b></div><div class="card">متوسط قيمة الطلب<b>1,000 ر.س</b></div></div>
-<table style="margin-top:14px"><tr><th>العميل</th><th>طلبات الشهر</th><th>إجمالي التعامل</th><th>الحالة</th></tr>
-<tr><td>شركة النور</td><td>38</td><td>96,000 ر.س</td><td class="ok">عميل ذهبي</td></tr>
-<tr><td>مصنع الخليج</td><td>27</td><td>74,500 ر.س</td><td class="ok">منتظم</td></tr>
-<tr><td>متجر السلام</td><td>11</td><td>18,200 ر.س</td><td class="wait">عليه مستحقات</td></tr></table>
+<section class="page"><h2>العملاء</h2>
+<div class="card"><h3>إضافة عميل</h3>
+<input id="clientName" placeholder="اسم العميل أو الشركة">
+<input id="clientPhone" placeholder="رقم الجوال">
+<button class="btn" onclick="addClient()">حفظ العميل</button></div>
+<table><tr><th>العميل</th><th>الجوال</th><th></th></tr>
+<tbody id="clientBody"></tbody></table>
 </section>
 </main>
 <script>
@@ -105,6 +127,58 @@ document.querySelectorAll('.page').forEach(function(p,i){p.classList.toggle('on'
 document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('on')});
 btn.classList.add('on');window.scrollTo(0,0);
 }
+var DB=JSON.parse(localStorage.getItem('oqabDB')||'{"ships":[],"invs":[],"exps":[],"emps":[],"cars":[],"items":[],"clients":[]}');
+function save(){localStorage.setItem('oqabDB',JSON.stringify(DB));render();}
+function v(id){return document.getElementById(id).value.trim();}
+function num(id){return Number(document.getElementById(id).value)||0;}
+function del(t,i){DB[t].splice(i,1);save();}
+function addShip(){if(!v('sClient'))return alert('اكتب اسم العميل');
+DB.ships.push({c:v('sClient'),f:v('sFrom'),t:v('sTo'),d:v('sDriver'),a:num('sAmount'),s:v('sStatus')});save();}
+function addInv(){if(!v('iClient'))return alert('اكتب اسم العميل');
+DB.invs.push({c:v('iClient'),a:num('iAmt'),s:v('iStatus')});save();}
+function addExp(){if(!v('xName'))return alert('اكتب المصروف');
+DB.exps.push({n:v('xName'),a:num('xAmt')});save();}
+function addEmp(){if(!v('empName'))return alert('اكتب اسم الموظف');
+DB.emps.push({n:v('empName'),j:v('empJob'),s:v('empStatus')});save();}
+function addCar(){if(!v('carPlate'))return alert('اكتب رقم اللوحة');
+DB.cars.push({p:v('carPlate'),t:v('carType'),d:v('carDriver'),s:v('carStatus')});save();}
+function addItem(){if(!v('itemName'))return alert('اكتب اسم الصنف');
+DB.items.push({n:v('itemName'),s:v('itemStore'),q:num('itemQty')});save();}
+function addClient(){if(!v('clientName'))return alert('اكتب اسم العميل');
+DB.clients.push({n:v('clientName'),p:v('clientPhone')});save();}
+function rows(id,list,fn){document.getElementById(id).innerHTML=list.map(fn).join('');}
+function dBtn(t,i){return '<button class="del" onclick="del(\''+t+'\','+i+')">حذف</button>';}
+function render(){
+rows('shipBody',DB.ships,function(x,i){return '<tr><td>'+x.c+'</td><td>'+x.f+'</td><td>'+x.t+'</td><td>'+x.d+'</td><td>'+x.a+'</td><td>'+x.s+'</td><td>'+dBtn('ships',i)+'</td></tr>';});
+rows('invBody',DB.invs,function(x,i){return '<tr><td>'+x.c+'</td><td>'+x.a+'</td><td>'+x.s+'</td><td>'+dBtn('invs',i)+'</td></tr>';});
+rows('expBody',DB.exps,function(x,i){return '<tr><td>'+x.n+'</td><td>'+x.a+'</td><td>'+dBtn('exps',i)+'</td></tr>';});
+rows('empBody',DB.emps,function(x,i){return '<tr><td>'+x.n+'</td><td>'+x.j+'</td><td>'+x.s+'</td><td>'+dBtn('emps',i)+'</td></tr>';});
+rows('carBody',DB.cars,function(x,i){return '<tr><td>'+x.p+'</td><td>'+x.t+'</td><td>'+x.d+'</td><td>'+x.s+'</td><td>'+dBtn('cars',i)+'</td></tr>';});
+rows('itemBody',DB.items,function(x,i){return '<tr><td>'+x.n+'</td><td>'+x.s+'</td><td>'+x.q+'</td><td>'+dBtn('items',i)+'</td></tr>';});
+rows('clientBody',DB.clients,function(x,i){return '<tr><td>'+x.n+'</td><td>'+x.p+'</td><td>'+dBtn('clients',i)+'</td></tr>';});
+var paid=DB.invs.filter(function(x){return x.s==='مدفوعة';}).reduce(function(a,x){return a+x.a;},0);
+var due=DB.invs.filter(function(x){return x.s!=='مدفوعة';}).reduce(function(a,x){return a+x.a;},0);
+var exp=DB.exps.reduce(function(a,x){return a+x.a;},0);
+var work=DB.cars.filter(function(x){return x.s==='شغالة';}).length;
+var pres=DB.emps.filter(function(x){return x.s==='حاضر';}).length;
+document.getElementById('ovTotal').textContent=DB.ships.length;
+document.getElementById('ovDone').textContent=DB.ships.filter(function(x){return x.s==='تم التسليم';}).length;
+document.getElementById('ovProg').textContent=DB.ships.filter(function(x){return x.s==='قيد التوصيل';}).length;
+document.getElementById('ovLate').textContent=DB.ships.filter(function(x){return x.s==='متأخرة';}).length;
+document.getElementById('ovRev').textContent=paid+' ر.س';
+document.getElementById('ovCars').textContent=work+' / '+DB.cars.length;
+document.getElementById('ovEmp').textContent=pres+' / '+DB.emps.length;
+document.getElementById('ovInv').textContent=DB.invs.filter(function(x){return x.s!=='مدفوعة';}).length;
+document.getElementById('acRev').textContent=paid+' ر.س';
+document.getElementById('acExp').textContent=exp+' ر.س';
+document.getElementById('acProfit').textContent=(paid-exp)+' ر.س';
+document.getElementById('acDue').textContent=due+' ر.س';
+document.getElementById('hrTotal').textContent=DB.emps.length;
+document.getElementById('hrPresent').textContent=pres;
+document.getElementById('fleetTotal').textContent=DB.cars.length;
+document.getElementById('fleetWork').textContent=work;
+}
+render();
 </script>
 </body>
 </html>
