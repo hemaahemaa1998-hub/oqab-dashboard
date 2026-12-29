@@ -20,31 +20,44 @@ table{width:100%;border-collapse:collapse;background:#1e293b}
 th,td{padding:10px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
 th{background:#020617;color:#22c55e}
 .upload{background:#22c55e;color:#000;font-weight:bold;padding:13px;border-radius:10px;display:block;cursor:pointer;max-width:440px;margin:12px auto}
+.wrap{overflow:auto}
 </style></head><body>
 <header><h1>🚚 لوحة تحكم oqab اللوجستية</h1><p id="status">ارفع أي عدد ملفات إكسل</p>
 <label class="upload">📁 رفع أي عدد ملفات إكسل<input type="file" id="file" accept=".xlsx,.xls,.csv" multiple hidden></label></header>
-<nav id="nav"></nav><main id="main"></main>
+<nav>
+<button class="active" onclick="openPage('home',this)">🏠 نظرة عامة</button>
+<button onclick="openPage('ops',this)">🚚 التشغيل والحركة</button>
+<button onclick="openPage('acc',this)">💰 المحاسبة</button>
+<button onclick="openPage('inv',this)">🧾 الفواتير</button>
+<button onclick="openPage('hr',this)">👥 الموارد البشرية</button>
+<button onclick="openPage('perf',this)">📈 الأداء</button>
+<button onclick="openPage('store',this)">🏭 المخازن</button>
+</nav>
+<main>
+<section id="home" class="page active"><h2>🏠 نظرة عامة</h2>
+<div class="card"><h3>🔎 بحث عن مندوب</h3>
+<input placeholder="ابحث بالاسم أو الآي دي أو رقم الإقامة أو الليفيل..." oninput="searchDelegate(this.value)">
+<div id="delegateResult"></div></div>
+<div class="grid" id="summary"></div>
+<div class="card"><h3>الربح والخسارة</h3><p id="report"></p></div></section>
+<section id="ops" class="page"><h2>🚚 التشغيل والحركة</h2><div class="card"><input placeholder="ابحث..." oninput="draw('ops',this.value)"><p id="msg-ops"></p></div><div class="wrap" id="box-ops"></div></section>
+<section id="acc" class="page"><h2>💰 المحاسبة</h2><div class="card"><input placeholder="ابحث..." oninput="draw('acc',this.value)"><p id="msg-acc"></p></div><div class="wrap" id="box-acc"></div></section>
+<section id="inv" class="page"><h2>🧾 الفواتير</h2><div class="card"><input placeholder="ابحث..." oninput="draw('inv',this.value)"><p id="msg-inv"></p></div><div class="wrap" id="box-inv"></div></section>
+<section id="hr" class="page"><h2>👥 الموارد البشرية</h2><div class="card"><input placeholder="ابحث بالاسم أو الآي دي أو الإقامة أو الليفيل..." oninput="draw('hr',this.value)"><p id="msg-hr"></p></div><div class="wrap" id="box-hr"></div></section>
+<section id="perf" class="page"><h2>📈 الأداء</h2><div class="card"><input placeholder="ابحث..." oninput="draw('perf',this.value)"><p id="msg-perf"></p></div><div class="wrap" id="box-perf"></div></section>
+<section id="store" class="page"><h2>🏭 المخازن</h2><div class="card"><input placeholder="ابحث..." oninput="draw('store',this.value)"><p id="msg-store"></p></div><div class="wrap" id="box-store"></div></section>
+</main>
 <script>
 const cats={
-home:{t:'🏠 نظرة عامة',k:[]},
-ops:{t:'🚚 التشغيل والحركة',k:['تشغيل','رحلة','طلب','توصيل','سيارة','مركبة','سائق','حركة','شحنة','مندوب']},
+ops:{t:'🚚 التشغيل والحركة',k:['تشغيل','رحلة','طلب','توصيل','سيارة','مركبة','سائق','حركة','شحنة']},
 acc:{t:'💰 المحاسبة',k:['محاسب','راتب','رواتب','خصم','حافز','مصروف','ايراد','إيراد','دخل','ربح','خسارة','تكلفة']},
-inv:{t:'🧾 الفواتير',k:['فاتورة','فواتير','عميل','مبيعات','ضريبة','مبلغ']},
-hr:{t:'👥 الموارد البشرية',k:['موارد','بشرية','موظف','مندوب','اقامة','إقامة','جنسية','وظيفة','ليفيل','level']},
-perf:{t:'📈 الأداء',k:['اداء','أداء','تقييم','نسبة','هدف','انجاز','إنجاز','تأخير','شكوى','ليفيل','level']},
+inv:{t:'🧾 الفواتير',k:['فاتورة','فواتير','عميل','مبيعات','ضريبة']},
+hr:{t:'👥 الموارد البشرية',k:['موارد','بشرية','موظف','اقامة','إقامة','جنسية','وظيفة','ليفيل','level']},
+perf:{t:'📈 الأداء',k:['اداء','أداء','تقييم','نسبة','هدف','انجاز','إنجاز','تأخير','شكوى']},
 store:{t:'🏭 المخازن',k:['مخزن','مخازن','صنف','كمية','رصيد','منتج','مخزون']}
 };
 let data={},seen=new Set();
-Object.keys(cats).forEach(id=>{if(id!='home')data[id]={head:[],rows:[]}});
-const nav=document.getElementById('nav'),main=document.getElementById('main');
-Object.entries(cats).forEach(([id,c],i)=>{
-nav.innerHTML+='<button class="'+(i==0?'active':'')+'" onclick="openPage(\''+id+'\',this)">'+c.t+'</button>';
-main.innerHTML+='<section id="'+id+'" class="page '+(i==0?'active':'')+'"><h2>'+c.t+'</h2>'+
-(id=='home'
-?'<div class="card"><h3>🔎 بحث عن مندوب</h3><input id="delegateQ" placeholder="ابحث بالاسم أو الآي دي أو رقم الإقامة أو الليفيل..." oninput="searchDelegate(this.value)"><div id="delegateResult"></div></div><div class="grid" id="summary"></div><div class="card" id="report"></div>'
-:'<div class="card"><input placeholder="ابحث بالاسم أو الآي دي أو الإقامة أو الليفيل..." oninput="draw(\''+id+'\',this.value)"><p id="msg-'+id+'"></p></div><div style="overflow:auto"><table id="table-'+id+'"></table></div>')+
-'</section>';
-});
+Object.keys(cats).forEach(id=>data[id]={head:[],rows:[]});
 function openPage(id,btn){
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
@@ -53,9 +66,9 @@ document.getElementById(id).classList.add('active');btn.classList.add('active');
 function num(v){let n=parseFloat(String(v).replace(/[^0-9.-]/g,''));return isNaN(n)?0:n}
 function fmt(n){return Math.round(n).toLocaleString('en-US')}
 function classify(text){
-let best=null,score=0;
-for(let id in cats){if(id=='home')continue;
-let s=cats[id].k.filter(k=>text.toLowerCase().includes(k.toLowerCase())).length;
+text=text.toLowerCase();let best=null,score=0;
+for(let id in cats){
+let s=cats[id].k.filter(k=>text.includes(k.toLowerCase())).length;
 if(s>score){score=s;best=id;}
 }
 return score?best:null;
@@ -63,8 +76,63 @@ return score?best:null;
 function merge(id,rows){
 rows=rows.filter(r=>r.some(c=>String(c).trim()!==''));
 if(rows.length<2)return 0;
-let head=rows[0].map(x=>String(x).trim());
-let d=data[id],added=0;
+let head=rows[0].map(x=>String(x).trim()),d=data[id],added=0;
 head.forEach(h=>{if(h&&!d.head.includes(h))d.head.push(h)});
 rows.slice(1).forEach(r=>{
-let
+let obj={};head.forEach((h,i)=>obj[h]=r[i]===undefined?'':r[i]);
+let key=id+JSON.stringify(obj);
+if(seen.has(key))return;
+seen.add(key);d.rows.push(obj);added++;
+});
+return added;
+}
+document.getElementById('file').onchange=async function(e){
+let files=Array.from(e.target.files);if(!files.length)return;
+let ok=0,ignored=0,added=0;
+for(let f of files){
+try{
+let wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+let used=false;
+wb.SheetNames.forEach(sheet=>{
+let rows=XLSX.utils.sheet_to_json(wb.Sheets[sheet],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'});
+let id=classify(f.name+' '+sheet+' '+(rows[0]||[]).join(' '));
+if(!id){ignored++;return;}
+let n=merge(id,rows);added+=n;if(n)used=true;
+});
+if(used)ok++;else ignored++;
+}catch(err){ignored++;}
+}
+try{localStorage.setItem('oqabSmart2',JSON.stringify(data));}catch(err){}
+show();
+alert('اتقبل '+ok+' ملف، اتضاف '+added+' صف جديد، واترفض أو مكرر '+ignored);
+};
+function tableHTML(d,rows){
+if(!d.head.length)return '<p>لسه مفيش داتا هنا</p>';
+return '<table><tr>'+d.head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+
+rows.slice(0,300).map(r=>'<tr>'+d.head.map(h=>'<td>'+(r[h]||'')+'</td>').join('')+'</tr>').join('')+'</table>';
+}
+function draw(id,q){
+q=(q||'').trim().toLowerCase();
+let d=data[id];
+let rows=d.rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
+document.getElementById('msg-'+id).textContent='عدد الصفوف: '+d.rows.length;
+document.getElementById('box-'+id).innerHTML=tableHTML(d,rows);
+}
+function searchDelegate(q){
+q=q.trim().toLowerCase();
+let box=document.getElementById('delegateResult');
+if(!q){box.innerHTML='';return;}
+let html='',found=0,totals={};
+Object.keys(data).forEach(id=>{
+let d=data[id];
+let rows=d.rows.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(q)));
+if(!rows.length)return;
+found+=rows.length;
+rows.forEach(r=>Object.keys(r).forEach(h=>{
+if(['راتب','خصم','حافز','مبلغ','ايراد','إيراد','مصروف','صافي'].some(w=>h.includes(w)))
+totals[h]=(totals[h]||0)+num(r[h]);
+}));
+html+='<h3>'+cats[id].t+' ('+rows.length+')</h3><div class="wrap">'+tableHTML(d,rows)+'</div>';
+});
+let totalHTML=Object.keys(totals).map(h=>'<div class="card">إجمالي '+h+'<b>'+fmt(totals[h])+'</b></div>').join('');
+box.innerHTML=found?'<p>لقينا '+found+' سجل مربوط بالبحث ده ✅</p><div
