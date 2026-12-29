@@ -1,0 +1,30 @@
+<!doctype html><html dir=rtl><meta charset=utf-8>
+<style>*{box-sizing:border-box}body{font-family:Tahoma;margin:0;background:#faf9f6;color:#222}aside{position:fixed;right:0;top:0;width:240px;background:#f3efe7;height:100vh;overflow:auto;padding:16px;border-left:1px solid #e5ded0}aside h3{font-size:26px;margin:5px 0 15px}select{width:100%;background:#fde047;padding:14px;border:0;border-radius:10px;font-weight:bold;font-size:16px}aside button{display:block;width:100%;text-align:right;background:none;border:0;padding:11px;cursor:pointer;border-radius:8px;font-size:15px}aside button:hover{background:#fff}main{margin-right:240px;padding:26px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.c{background:#fff;border:1px solid #e8e3da;border-radius:14px;padding:18px;margin:12px 0;box-shadow:0 3px 12px #0001}.grid .c{margin:0;text-align:center}.grid b{display:block;font-size:30px;margin-top:8px}input{padding:11px;margin:4px;border:1px solid #ddd;border-radius:9px}.b{background:#fde047;border:0;padding:11px 18px;border-radius:9px;font-weight:bold;cursor:pointer}.r{background:#fee2e2}table{width:100%;background:#fff;border-collapse:collapse}td{padding:9px;border-bottom:1px solid #eee;white-space:nowrap}tr:first-child td{background:#fde047;font-weight:bold}</style>
+<body><aside><h3>عقاب</h3>
+<select id=app onchange=show()><option>هنقرستيشن</option><option>جاهز</option><option>كيتا</option><option>مرسول</option></select>
+<button onclick=go(this)>لوحة الأسطول</button><button onclick=go(this)>التقرير اليومي</button><button onclick=go(this)>الأداء</button><button onclick=go(this)>الطلبات اليومية</button><button onclick=go(this)>الطلبات الشهرية</button><button onclick=go(this)>كل الطلبات</button><button onclick=go(this)>رفع الملفات</button><button onclick=go(this)>التقارير</button><button onclick=go(this)>العمال</button><button onclick=go(this)>المستحقات</button><button onclick=go(this)>الرواتب</button><button onclick=go(this)>المركبات</button><button onclick=go(this)>المخالفات</button><button onclick=go(this)>الفواتير</button>
+</aside><main><h2 id=t></h2>
+<div class=grid><div class=c>التطبيق<b id=a1></b></div><div class=c>الشهر<b id=a2></b></div><div class=c>كل الصفوف<b id=num>0</b></div><div class=c>الملفات<b id=files>0</b></div></div>
+<div class=c>السنة <input id=yr type=number value=2026 style=width:100px> الشهر <input id=mo type=number value=12 min=1 max=12 style=width:80px> <button class=b onclick=show()>عرض الشهر</button></div>
+<div class=c><h3>رفع التلات ملفات مع بعض</h3>حددهم بـ Ctrl، الجديد هيمسح قديم نفس الشهر والسنة ويتحدث في كل الخانات<br><br><input type=file multiple accept=.xlsx,.xls,.csv onchange=up(this)></div>
+<div class=c><input id=q placeholder="ابحث بالآي دي أو الاسم" oninput=show() style=width:300px>
+<button class=b onclick=exp()>تصدير إكسل</button> <button class=b onclick=print()>PDF</button> <button class="b r" onclick=del()>مسح الشهر ده</button></div>
+<div class=c style=overflow:auto;max-height:65vh><table id=tb></table></div></main>
+<script src=https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js></script>
+<script>
+var C='كل الطلبات';
+function go(b){C=b.innerHTML;show()}
+function key(){return app.value+'|'+yr.value+'-'+mo.value}
+function rows(){return JSON.parse(localStorage[key()]||'[]')}
+function show(){t.innerHTML=app.value+' - '+C;a1.innerHTML=app.value;a2.innerHTML=mo.value+'/'+yr.value;
+var r=rows(),s=q.value;num.innerHTML=r.length;files.innerHTML=new Set(r.map(function(v){return v[0]})).size;
+tb.innerHTML=r.filter(function(v){return v.join(' ').indexOf(s)>=0}).slice(0,500).map(function(v){return '<tr><td>'+v.join('</td><td>')+'</td></tr>'}).join('')||'<tr><td>لسه مفيش داتا في الشهر ده</td></tr>'}
+async function up(e){if(!e.files.length)return;var r=[];
+for(var f of e.files){var w=XLSX.read(await f.arrayBuffer());var a=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:''});
+a.forEach(function(v){r.push([f.name].concat(v))})}
+localStorage[key()]=JSON.stringify(r);alert('اتحدث '+app.value+' شهر '+mo.value+'/'+yr.value+'\nالصفوف: '+r.length);show()}
+function exp(){var csv='\ufeff'+rows().map(function(v){return v.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv]));a.download=app.value+'-'+yr.value+'-'+mo.value+'.csv';a.click()}
+function del(){if(confirm('تمسح شهر '+mo.value+'/'+yr.value+'؟')){localStorage.removeItem(key());show()}}
+show()
+</script>
