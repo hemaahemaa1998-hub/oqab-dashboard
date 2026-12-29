@@ -44,7 +44,7 @@ const LANG={'🏠 الرئيسية':'🏠 Home','📊 ربح وخسارة':'📊
 let lb=document.createElement('button');lb.textContent='🌐 EN';lb.style.cssText='position:fixed;top:10px;left:10px;z-index:99;background:#facc15;color:#000;font-weight:bold';let en=false;
 lb.onclick=()=>{en=!en;document.documentElement.dir=en?'ltr':'rtl';lb.textContent=en?'🌐 عربي':'🌐 EN';document.querySelectorAll('button,th,h2').forEach(el=>{let t=el.textContent.trim();if(en&&LANG[t])el.textContent=LANG[t];if(!en)for(let k in LANG)if(LANG[k]==t)el.textContent=k})};
 document.body.appendChild(lb);
-</script></body></html>let st=document.createElement('style');st.textContent=`
+  let st=document.createElement('style');st.textContent=`
 body{background:#f3f5f9!important;color:#111!important;padding:0 0 110px!important;font-family:system-ui}
 .hero{background:#0047e1;color:#fff;border-radius:0 0 36px 36px;padding:28px 18px 30px;text-align:center}
 .hero .exp{font-size:18px;border-right:4px solid #fff;padding-right:10px;text-align:right}
@@ -66,3 +66,4 @@ let cats=['A','B','C','D','E','F'],col={A:'#065f46',B:'#159947',C:'#6fce9b',D:'#
 $('home').innerHTML=`<div class="hero"><div class="exp">المتوقع حتى 27 ديسمبر: 13,326 طلبًا</div><div class="alert">متأخر: أقل من المتوقع بـ ${F(13326-tot)} طلبًا</div><div class="stats"><div><b>500</b><span>طلب يوم 27 ديسمبر</span></div><div><b>31</b><span>مندوبًا عملوا يوم 27 ديسمبر</span></div><div><b>3,900</b><span>طلب للوصول إلى الهدف</span></div></div></div><div class="panel"><h2>فئات الجودة</h2><p>${DATA.length} مندوبًا في ديسمبر 2026، والأفضل A.</p><div class="qgrid">${cats.map(c=>{let n=DATA.filter(x=>x[2]==c).length;return `<div class="q"><div class="top"><span class="badge" style="background:${col[c]};${c=='D'?'color:#111':''}">فئة ${c}</span><span>${Math.round(n/DATA.length*100)}%</span></div><b>${n}</b> <small>مندوب</small></div>`}).join('')}</div></div>`;
 let bn=document.createElement('div');bn.className='bottomnav';bn.innerHTML='<button class="on" onclick="go(this,\'الرئيسية\')">⌂<br>الرئيسية</button><button onclick="go(this,\'الأداء\')">📊<br>الطلبات</button><button onclick="go(this,\'العمال\')">👤<br>المناديب</button>';document.body.appendChild(bn);
 function go(el,t){document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.remove('on'));el.classList.add('on');[...document.querySelectorAll('button')].find(b=>b.textContent.includes(t)&&!b.closest('.bottomnav'))?.click();window.scrollTo(0,0)}
+</script></body></html>
