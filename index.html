@@ -29,6 +29,7 @@ th{background:linear-gradient(135deg,#facc15,#f97316);color:#111;position:sticky
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#facc15,#f97316,#ef4444)}
 .badge{display:inline-block;padding:4px 10px;border-radius:999px;background:#14532d;color:#bbf7d0;font-weight:bold}
 .badge.bad{background:#7f1d1d;color:#fecaca}
+.plus{color:#4ade80;font-weight:bold}.minus{color:#f87171;font-weight:bold}
 </style></head><body>
 <button id="langBtn" onclick="toggleLang()">EN</button>
 <header><h1 id="title">🍔 لوحة ود مرين</h1><p id="status">ارفع أي شيت وهيتحلل لوحده</p>
@@ -47,7 +48,9 @@ store:['store','warehouse','stock','مخزن','مخازن']};
 var meta=['فترة العمل','من تاريخ','إلى تاريخ','عدد الأيام','اسم الملف','الشيت','اسم المندوب','الآي دي المرتبط','الليفيل المرتبط','الإقامة المرتبطة','الموبايل المرتبط','حالة الربط'];
 var months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var data={},seen={},lang=localStorage.getItem('lang')||'ar';
-var settings=JSON.parse(localStorage.getItem('wadSettings')||'{"price":0,"cost":0,"bonus":0,"deduct":0,"target":90,"ordersTarget":0,"iqama":30}');
+var settings=JSON.parse(localStorage.getItem('wadSettings')||'{}');
+settings=Object.assign({price:0,cost:5400,bonus:0,deduct:0,target:90,ordersTarget:0,iqama:30},settings);
+if(!settings.cost)settings.cost=5400;
 ['ops','acc','inv','hr','perf','store'].forEach(function(id){data[id]={head:[],rows:[]}});
 function el(id){return document.getElementById(id)}
 function num(v){var n=parseFloat(String(v).replace(/[^0-9.-]/g,''));return isNaN(n)?0:n}
@@ -77,6 +80,15 @@ var phW=['رقم الجوال','mobile','phone','موبايل','هاتف','جو�
 function dname(r){return r['اسم المندوب']||pick(r,nameW)||pick(r,idW)}
 function ordersOf(r){return num(pick(r,['completed_orders','completed orders','orders','order count','طلبات']))}
 function distOf(r){return num(pick(r,['total_manhattan_distance','manhattan_distance','distance','مسافة']))}
+function incomeOf(r){
+if(r['الشيت']==='Rider_Bonus_Wallet')return num(pick(r,['total quest','quest']));
+if(r['الشيت']!=='Rider LVL')return 0;
+var pen=['stacking_deduction','declined_penalties_day_logic','late_penalty','no_show_penalty',
+'no_show_penalty_special_cities','daily_acceptance_rate_penalty','missed_days_penalty','working_days_penalty']
+.reduce(function(t,k){return t+num(pick(r,[k]))},0);
+return num(pick(r,['basic_payment']))+num(pick(r,['distance_payment']))+
+num(pick(r,['segment_payment']))+pen;
+}
 function buildPages(){
 var nav='',html='';
 Object.keys(cats).forEach(function(id){
@@ -86,31 +98,31 @@ html+='<section id="page-'+id+'" class="page"><h2>'+cats[id]+'</h2><div id="body
 el('nav').innerHTML=nav;el('main').innerHTML=html;
 el('body-home').innerHTML=
 '<div class="card"><h3>🤖 التحليل التلقائي</h3><div id="autoBox"><p>ارفع أي شيت وهيتحلل هنا لوحده</p></div></div>'+
-'<div class="card"><h3>🎯 مهمة اللوحة دي</h3><p>كل الإكسل مربوط بالآي دي والإقامة والاسم والموبايل.</p>'+
+'<div class="card"><h3>🎯 مهمة اللوحة دي</h3><p>كل شهر لوحده، والدخل من غير الضريبة، والمتبقي بعد تكلفة المندوب.</p>'+
 '<input placeholder="ابحث بالاسم أو الآي دي أو الإقامة أو الموبايل..." oninput="searchAll(this.value)"><div id="searchBox"></div></div>'+
 '<div class="card"><h3>🔗 ربط كل الإكسل مع بعض</h3><div id="linkBox"></div></div>'+
 '<div class="card"><h3>👤 ملف موحد لكل مندوب</h3><div class="wrap" id="masterBox"></div></div>'+
-'<div class="card"><h3>📅 فترات العمل الشهرية</h3><div id="periodBox"></div></div>'+
+'<div class="card"><h3>📅 الشهور</h3><div id="periodBox"></div></div>'+
 '<div class="grid" id="summary"></div>'+
 '<div class="card"><h3>⚠️ تنبيهات الشغل</h3><div id="alertBox"></div></div>'+
-'<div class="card"><h3>🏆 أعلى وأقل أداء</h3><div id="topBox"></div></div>';
+'<div class="card"><h3>🏆 أعلى وأقل متبقي</h3><div id="topBox"></div></div>';
 el('body-current').innerHTML=
-'<div class="card"><h3>🎯 مهمة اللوحة دي</h3><p>بتفتح لوحدها على آخر شهر فيه شغل.</p>'+
+'<div class="card"><h3>🎯 مهمة اللوحة دي</h3><p>شهر واحد بس: دخل كل مندوب، تكلفته، والمتبقي منه.</p>'+
 '<label>اختار الشهر</label><input type="month" id="curMonth" onchange="buildCurrent()"><p id="curPeriod"></p></div>'+
 '<div class="grid" id="curSummary"></div>'+
 '<div class="card"><input placeholder="ابحث عن مندوب..." oninput="buildCurrent(this.value)"><div class="wrap" id="curBox"></div></div>';
 ['ops','acc','inv','hr','perf','store'].forEach(function(id){
-var task={ops:'الرحلات والمركبات والمسافات.',acc:'Rider LVL والحوافز والخصومات.',
-inv:'Co LVL وإجمالي الفاتورة والضريبة والصافي.',hr:'ملف العمال وملف الإقامات، أساس الربط.',
+var task={ops:'الرحلات والمركبات والمسافات.',acc:'Rider LVL والحوافز والخصومات والمتبقي بعد التكلفة.',
+inv:'Co LVL وإجمالي الفاتورة والضريبة والصافي.',hr:'ملف العمال وملف الإقامات، بيانات ثابتة من غير شهر.',
 perf:'Breakdown: الطلبات والساعات وأيام الشغل والليفيل والمسافة.',
 store:'الأصناف والكميات والرصيد.'}[id];
 el('body-'+id).innerHTML='<div class="card"><h3>🎯 مهمة اللوحة دي</h3><p>'+task+'</p><p id="kpi-'+id+'"></p>'+
 '<input placeholder="ابحث أو اكتب 2026-11..." oninput="draw(\''+id+'\',this.value)">'+
 '<p id="msg-'+id+'"></p><button onclick="exportCSV(\''+id+'\')">⬇️ تصدير إكسل</button></div>'+
 '<div class="wrap" id="box-'+id+'"></div>'+
-(id==='acc'?'<div class="card"><h3>💵 جدول مستحقات المناديب</h3><div class="wrap" id="salaryBox"></div></div>':'');
+(id==='acc'?'<div class="card"><h3>💵 دخل ومتبقي كل مندوب آخر شهر</h3><div class="wrap" id="salaryBox"></div></div>':'');
 });
-el('body-reports').innerHTML='<div class="card"><h3>🎯 مهمة اللوحة دي</h3><p>ملخص تنفيذي ورسوم وطباعة PDF.</p>'+
+el('body-reports').innerHTML='<div class="card"><h3>🎯 مهمة اللوحة دي</h3><p>كل شهر لوحده: الدخل والتكلفة والمتبقي.</p>'+
 '<div id="chart"></div><div id="monthChart"></div><div id="exec"></div>'+
 '<button class="active" onclick="window.print()">🖨️ طباعة / PDF</button></div>';
 el('body-manage').innerHTML='<div class="card"><h3>🎯 مهمة اللوحة دي</h3><p>تعديل وحذف أي صف.</p>'+
@@ -122,9 +134,9 @@ el('body-manage').innerHTML='<div class="card"><h3>🎯 مهمة اللوحة د
 '<button class="gold" onclick="deleteFiltered()">🗑️ حذف اللي ظاهر بس</button> '+
 '<button class="danger" onclick="deleteSection()">🗑️ حذف الخانة كلها</button></div>'+
 '<div class="card" id="editBox" style="display:none"></div><div class="wrap" id="mgTable"></div>';
-el('body-settings').innerHTML='<div class="card"><h3>🎯 مهمة اللوحة دي</h3><p>الأسعار والرواتب والأهداف.</p>'+
+el('body-settings').innerHTML='<div class="card"><h3>🎯 مهمة اللوحة دي</h3><p>تكلفة المندوب الشهرية والأهداف.</p>'+
+'<label>تكلفة المندوب في الشهر</label><input id="sCost" type="number">'+
 '<label>سعر الطلب</label><input id="sPrice" type="number">'+
-'<label>الراتب الأساسي</label><input id="sCost" type="number">'+
 '<label>حافز الطلب</label><input id="sBonus" type="number">'+
 '<label>خصم ثابت</label><input id="sDeduct" type="number">'+
 '<label>هدف الأداء %</label><input id="sTarget" type="number">'+
@@ -139,64 +151,9 @@ el('body-extras').innerHTML=
 '<button onclick="exportAll()">⬇️ تصدير الكل</button> '+
 '<button onclick="window.print()">🖨️ طباعة</button></div>'+
 '<div class="grid" id="extraSummary"></div>'+
-'<div class="card"><h3>🏆 أعلى 10 بالطلبات</h3><div id="extraTop"></div></div>'+
+'<div class="card"><h3>🏆 أعلى 10 بالمتبقي</h3><div id="extraTop"></div></div>'+
 '<div class="card"><h3>⚠️ إقامات قربت أو منتهية</h3><div id="extraIqama"></div></div>'+
 '<div class="card"><h3>🧾 الفواتير</h3><div id="extraInv"></div></div>'+
 '<div class="card"><h3>🔴 مفيش ليهم شغل آخر شهر</h3><div id="extraIdle"></div></div>';
 el('sPrice').value=settings.price;el('sCost').value=settings.cost;el('sBonus').value=settings.bonus;
-el('sDeduct').value=settings.deduct;el('sTarget').value=settings.target;
-el('sOrders').value=settings.ordersTarget;el('sIqama').value=settings.iqama;
-openPage('home',document.querySelector('[data-page="home"]'));
-}
-function openPage(id,btn){
-document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
-document.querySelectorAll('#nav button').forEach(function(b){b.classList.remove('active')});
-el('page-'+id).classList.add('active');
-if(btn)btn.classList.add('active');
-else{var b=document.querySelector('[data-page="'+id+'"]');if(b)b.classList.add('active')}
-if(id==='manage')buildManage();
-if(id==='extras')buildExtras();
-window.scrollTo(0,0);
-}
-function toggleLang(){
-lang=lang==='ar'?'en':'ar';localStorage.setItem('lang',lang);
-document.documentElement.dir=lang==='en'?'ltr':'rtl';
-el('langBtn').textContent=lang==='en'?'عربي':'EN';
-el('title').textContent=lang==='en'?'🍔 Wad Marin Dashboard':'🍔 لوحة ود مرين';
-var en={home:'🏠 Overview',current:'🟢 Current',ops:'🚚 Operations',acc:'💰 Accounting',inv:'🧾 Invoices',hr:'👥 HR',perf:'📈 Performance',store:'🏭 Warehouses',reports:'📊 Reports',manage:'✏️ Edit',settings:'⚙️ Settings',extras:'⭐ Extras'};
-document.querySelectorAll('#nav button').forEach(function(b){
-b.textContent=lang==='en'?en[b.getAttribute('data-page')]:cats[b.getAttribute('data-page')];
-});
-}
-function parseDate(v){
-var s=String(v).trim(),m=s.match(/(20\d{2})[-/](\d{1,2})[-/](\d{1,2})/);
-if(m)return new Date(+m[1],+m[2]-1,+m[3]);
-m=s.match(/(\d{1,2})[-/](\d{1,2})[-/](20\d{2})/);
-if(m)return new Date(+m[3],+m[2]-1,+m[1]);
-return null;
-}
-function period(d){
-var from=new Date(d.getFullYear(),d.getMonth(),1),to=new Date(d.getFullYear(),d.getMonth()+1,0);
-return{from:fd(from),to:fd(to),days:to.getDate(),
-label:months[d.getMonth()]+' '+d.getFullYear()+' | '+fd(from)+' إلى '+fd(to)+' ('+to.getDate()+' يوم)'};
-}
-function latestMonth(){
-var ms=data.perf.rows.map(function(r){return r['من تاريخ']}).filter(Boolean).sort();
-if(ms.length)return ms[ms.length-1];
-ms=allRows().map(function(r){return r['من تاريخ']}).filter(Boolean).sort();
-return ms.length?ms[ms.length-1]:'';
-}
-function fileMonth(rows,name,sheet){
-var i,r,c,m;
-for(i=0;i<rows.length;i++)for(var j=0;j<rows[i].length;j++){
-m=String(rows[i][j]).trim().match(/^(20\d{2})[-/](\d{1,2})(?:[-/]\d{1,2})?$/);
-if(m&&cleanH((rows[0]||[])[j]).indexOf('report')>=0)return new Date(+m[1],+m[2]-1,1);
-}
-var mm={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11};
-var low=(name+' '+sheet).toLowerCase();
-for(var n in mm)if(low.indexOf(n)>=0)
-return new Date(+(low.match(/20\d{2}/)||[new Date().getFullYear()])[0],mm[n],1);
-return new Date();
-}
-function classifySheet(file,sheet,headText){
-var s=sheet.trim().toLowerCase(),f=file.toLower
+el('sD
