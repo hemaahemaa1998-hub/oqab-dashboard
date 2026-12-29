@@ -32,7 +32,7 @@ th{background:#f97316;color:#111}
 var cats={
 home:'🏠 نظرة عامة',current:'🟢 الحالة الحالية',ops:'🚚 التشغيل',acc:'💰 المحاسبة',
 inv:'🧾 الفواتير',hr:'👥 الموارد البشرية',perf:'📈 الأداء',store:'🏭 المخازن',
-reports:'📊 التقارير',manage:'✏️ حذف وتعديل',settings:'⚙️ الإعدادات'};
+reports:'📊 التقارير',manage:'✏️ حذف وتعديل',settings:'⚙️ الإعدادات',extras:'⭐ إضافات'};
 var keys={
 ops:['vehicle','delivery','distance','trip','order','تشغيل','مركبة','مسافة','طلب'],
 acc:['salary','payroll','deduction','bonus','expense','revenue','راتب','خصم','حافز','مصروف'],
@@ -44,105 +44,4 @@ var meta=['فترة العمل','من تاريخ','إلى تاريخ','عدد ا
 var months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var data={},seen={},lang=localStorage.getItem('lang')||'ar';
 var settings=JSON.parse(localStorage.getItem('wadSettings')||'{"price":0,"cost":0,"bonus":0,"deduct":0,"target":90,"ordersTarget":0,"iqama":30}');
-['ops','acc','inv','hr','perf','store'].forEach(function(id){data[id]={head:[],rows:[]}});
-function el(id){return document.getElementById(id)}
-function num(v){var n=parseFloat(String(v).replace(/[^0-9.-]/g,''));return isNaN(n)?0:n}
-function fmt(n){return Math.round(n).toLocaleString('en-US')}
-function fd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function norm(v){var s=String(v||'').trim().toLowerCase().replace(/[\s\-_]/g,'').replace(/\.0$/,'');if(/^\d+$/.test(s))s=s.replace(/^0+(?=\d)/,'');return s}
-function pick(r,words){
-for(var i=0;i<words.length;i++)for(var h in r){if(meta.indexOf(h)<0&&h.trim().toLowerCase()===words[i])return r[h]}
-for(var i=0;i<words.length;i++)for(var h in r){if(meta.indexOf(h)<0&&h.toLowerCase().indexOf(words[i])>=0)return r[h]}
-return '';
-}
-var idW=['rider id','driver id','employee id','worker id','id','كود المندوب','رقم المندوب','كود'];
-var nameW=['rider name','driver name','employee name','full name','name','اسم المندوب','الاسم','اسم'];
-var iq
-  <script>
-document.getElementById('nav').insertAdjacentHTML('beforeend',
-'<button onclick="openPage(\'extras\',this);buildExtras()">⭐ إضافات</button>');
-document.getElementById('main').insertAdjacentHTML('beforeend',
-'<section id="page-extras" class="page"><h2>⭐ إضافات ود مرين</h2>'+
-'<div class="card"><h3>🎯 مهمة اللوحة دي</h3><p>أهم الحاجات اللي محتاج تشوفها بسرعة من غير ما تلف على كل الخانات.</p>'+
-'<button class="active" onclick="buildExtras()">🔄 تحديث الإضافات</button> '+
-'<button onclick="exportAll()">⬇️ تصدير كل الخانات</button> '+
-'<button onclick="window.print()">🖨️ طباعة</button></div>'+
-'<div class="grid" id="extraSummary"></div>'+
-'<div class="card"><h3>🏆 أعلى 10 مناديب بالطلبات</h3><div id="extraTop"></div></div>'+
-'<div class="card"><h3>⚠️ إقامات قربت تخلص أو منتهية</h3><div id="extraIqama"></div></div>'+
-'<div class="card"><h3>🧾 فواتير غير مدفوعة</h3><div id="extraInv"></div></div>'+
-'<div class="card"><h3>🔴 مناديب مفيش ليهم شغل الشهر الحالي</h3><div id="extraIdle"></div></div>'+
-'<div class="card"><h3>📉 أداء أقل من الهدف</h3><div id="extraLow"></div></div>'+
-'</section>');
-function exportAll(){
-['ops','acc','inv','hr','perf','store'].forEach(function(id){
-if(data[id].rows.length)setTimeout(function(){exportCSV(id)},300);
-});
-}
-function buildExtras(){
-var all=allRows();
-var orders=sumW(['orders','order count','طلبات'],all);
-var dist=sumW(['distance','مسافة','km'],all);
-var rev=sumW(['ايراد','إيراد','invoice amount','total amount','revenue'],all)||orders*settings.price;
-var exp=sumW(['مصروف','راتب','خصم','salary','expense'],all)||data.hr.rows.length*settings.cost;
-var avgOrder=orders?rev/orders:0;
-var avgDist=orders?dist/orders:0;
-document.getElementById('extraSummary').innerHTML=
-'<div class="card">🍔 المناديب<b>'+data.hr.rows.length+'</b></div>'+
-'<div class="card">📦 الطلبات<b>'+fmt(orders)+'</b></div>'+
-'<div class="card">💵 متوسط دخل الطلب<b>'+fmt(avgOrder)+'</b></div>'+
-'<div class="card">🛣️ متوسط مسافة الطلب<b>'+avgDist.toFixed(1)+'</b></div>'+
-'<div class="card">📈 الربح أو الخسارة<b>'+fmt(rev-exp)+'</b></div>'+
-'<div class="card">🗂️ كل الصفوف<b>'+all.length+'</b></div>';
-var people={};
-data.perf.rows.concat(data.ops.rows).forEach(function(r){
-if(!dname(r))return;
-var k=norm(r['الآي دي المرتبط'])||norm(dname(r));
-if(!people[k])people[k]={name:dname(r),id:r['الآي دي المرتبط'],orders:0,dist:0};
-people[k].orders+=num(pick(r,['orders','order count','طلبات']));
-people[k].dist+=num(pick(r,['distance','مسافة','km']));
-});
-var top=Object.values(people).sort(function(a,b){return b.orders-a.orders}).slice(0,10);
-document.getElementById('extraTop').innerHTML=top.length?
-top.map(function(x,i){return '<p>'+(i+1)+'. <b>'+x.name+'</b> ('+(x.id||'')+') — '+fmt(x.orders)+' طلب | '+fmt(x.dist)+' مسافة</p>'}).join('')
-:'<p>ارفع الأداء أو التشغيل الأول</p>';
-var today=new Date(),iq=[];
-data.hr.rows.forEach(function(r){
-var expd=pick(r,['expiry','expire','end date','انتهاء','صلاحية']),d=new Date(expd);
-if(expd&&!isNaN(d)){
-var days=Math.ceil((d-today)/86400000);
-if(days<=settings.iqama)iq.push({name:dname(r),id:r['الآي دي المرتبط'],days:days,date:expd});
-}
-});
-iq.sort(function(a,b){return a.days-b.days});
-document.getElementById('extraIqama').innerHTML=iq.length?
-iq.slice(0,30).map(function(x){
-return '<p>'+(x.days<0?'🚨 منتهية من '+Math.abs(x.days)+' يوم':'⚠️ فاضل '+x.days+' يوم')+
-' — <b>'+x.name+'</b> ('+(x.id||'')+') | '+x.date+'</p>';
-}).join(''):'<p>مفيش إقامات قربت تخلص ✅</p>';
-var unpaid=data.inv.rows.filter(function(r){
-return /unpaid|pending|overdue|غير مدفوع|لم تدفع|متأخر/.test(JSON.stringify(r).toLowerCase());
-});
-document.getElementById('extraInv').innerHTML=unpaid.length?
-'<p>عددها: <b>'+unpaid.length+'</b></p><div class="wrap">'+table(data.inv,unpaid)+'</div>'
-:'<p>مفيش فواتير غير مدفوعة ✅</p>';
-var now=new Date(),curFrom=fd(new Date(now.getFullYear(),now.getMonth(),1));
-var worked={};
-data.perf.rows.concat(data.ops.rows).forEach(function(r){
-if(r['من تاريخ']===curFrom)worked[norm(r['الآي دي المرتبط'])||norm(dname(r))]=1;
-});
-var idle=data.hr.rows.filter(function(r){
-return !worked[norm(r['الآي دي المرتبط'])||norm(dname(r))];
-});
-document.getElementById('extraIdle').innerHTML=idle.length?
-'<p>عددها: <b>'+idle.length+'</b></p>'+
-idle.slice(0,50).map(function(r){return '<p>🔴 <b>'+dname(r)+'</b> ('+(r['الآي دي المرتبط']||'')+') | ليفيل '+(r['الليفيل المرتبط']||'-')+'</p>'}).join('')
-:'<p>كل المناديب اشتغلوا الشهر الحالي ✅</p>';
-var low=data.perf.rows.filter(function(r){var s=score(r);return s>0&&s<settings.target});
-document.getElementById('extraLow').innerHTML=low.length?
-'<p>عددها: <b>'+low.length+'</b> | الهدف '+settings.target+'%</p>'+
-low.slice(0,50).map(function(r){return '<p>📉 <b>'+dname(r)+'</b> ('+(r['الآي دي المرتبط']||'')+') — '+score(r).toFixed(1)+'% | '+r['فترة العمل']+'</p>'}).join('')
-:'<p>مفيش أداء أقل من الهدف ✅</p>';
-}
-buildExtras();
-</script>
+['ops','
