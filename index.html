@@ -6,120 +6,65 @@
 <style>
 body{margin:0;font-family:Arial;background:#0f172a;color:#e2e8f0}
 header,nav{background:#020617;text-align:center;padding:14px}
-h1{color:#22c55e;margin:0}h2{color:#facc15}
+h1{color:#22c55e;margin:0}h2{color:#facc15}h3{color:#22c55e}
 nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-button{padding:11px 16px;border:0;border-radius:10px;background:#1e293b;color:#fff}
+button{padding:11px 15px;border:0;border-radius:10px;background:#1e293b;color:#fff}
 button.active{background:#22c55e;color:#000;font-weight:bold}
-main{padding:16px;max-width:1100px;margin:auto}
+main{padding:16px;max-width:1150px;margin:auto}
 .page{display:none}.page.active{display:block}
 .card{background:#1e293b;border-radius:14px;padding:16px;margin:14px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.grid b{font-size:24px;color:#22c55e;display:block}
-input{width:100%;padding:13px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.grid b{font-size:23px;color:#22c55e;display:block}
+input{width:100%;padding:14px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box;font-size:17px}
 table{width:100%;border-collapse:collapse;background:#1e293b}
 th,td{padding:10px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
 th{background:#020617;color:#22c55e}
-.upload{background:#22c55e;color:#000;font-weight:bold;padding:13px;border-radius:10px;display:block;cursor:pointer;max-width:420px;margin:12px auto}
+.upload{background:#22c55e;color:#000;font-weight:bold;padding:13px;border-radius:10px;display:block;cursor:pointer;max-width:440px;margin:12px auto}
 </style></head><body>
-<header><h1>🚚 لوحة تحكم oqab اللوجستية</h1><p id="status">ارفع ملف الإكسل عشان الداتا تظهر</p>
-<label class="upload">📁 رفع ملف الإكسل<input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></label></header>
-<nav>
-<button class="active" onclick="openPage('home',this)">🏠 الرئيسية</button>
-<button onclick="openPage('ops',this)">🚚 التشغيل</button>
-<button onclick="openPage('acc',this)">💰 المحاسبة</button>
-<button onclick="openPage('hr',this)">👥 الموارد البشرية</button>
-<button onclick="openPage('store',this)">🏭 المخازن</button>
-</nav>
-<main>
-<section id="home" class="page active"><h2>تحليل الرواتب</h2><div class="grid" id="summary"></div></section>
-<section id="ops" class="page"></section>
-<section id="acc" class="page"><h2>💰 المحاسبة - مربوطة بأسماء المناديب</h2>
-<div class="card"><input id="q" placeholder="ابحث بالاسم أو الآي دي..." oninput="drawAcc()"><p id="accMsg"></p></div>
-<div style="overflow:auto"><table id="accTable"></table></div></section>
-<section id="hr" class="page"></section>
-<section id="store" class="page"></section>
-</main>
+<header><h1>🚚 لوحة تحكم oqab اللوجستية</h1><p id="status">ارفع أي عدد ملفات إكسل</p>
+<label class="upload">📁 رفع أي عدد ملفات إكسل<input type="file" id="file" accept=".xlsx,.xls,.csv" multiple hidden></label></header>
+<nav id="nav"></nav><main id="main"></main>
 <script>
-const names={ops:'التشغيل',acc:'المحاسبة',hr:'الموارد البشرية',store:'المخازن'};
-let data={},joined=[];
-['ops','hr','store'].forEach(id=>{
-document.getElementById(id).innerHTML='<h2>'+names[id]+'</h2><div class="card"><p id="msg-'+id+'"></p></div><div style="overflow:auto"><table id="table-'+id+'"></table></div>';
+const cats={
+home:{t:'🏠 نظرة عامة',k:[]},
+ops:{t:'🚚 التشغيل والحركة',k:['تشغيل','رحلة','طلب','توصيل','سيارة','مركبة','سائق','حركة','شحنة','مندوب']},
+acc:{t:'💰 المحاسبة',k:['محاسب','راتب','رواتب','خصم','حافز','مصروف','ايراد','إيراد','دخل','ربح','خسارة','تكلفة']},
+inv:{t:'🧾 الفواتير',k:['فاتورة','فواتير','عميل','مبيعات','ضريبة','مبلغ']},
+hr:{t:'👥 الموارد البشرية',k:['موارد','بشرية','موظف','مندوب','اقامة','إقامة','جنسية','وظيفة','ليفيل','level']},
+perf:{t:'📈 الأداء',k:['اداء','أداء','تقييم','نسبة','هدف','انجاز','إنجاز','تأخير','شكوى','ليفيل','level']},
+store:{t:'🏭 المخازن',k:['مخزن','مخازن','صنف','كمية','رصيد','منتج','مخزون']}
+};
+let data={},seen=new Set();
+Object.keys(cats).forEach(id=>{if(id!='home')data[id]={head:[],rows:[]}});
+const nav=document.getElementById('nav'),main=document.getElementById('main');
+Object.entries(cats).forEach(([id,c],i)=>{
+nav.innerHTML+='<button class="'+(i==0?'active':'')+'" onclick="openPage(\''+id+'\',this)">'+c.t+'</button>';
+main.innerHTML+='<section id="'+id+'" class="page '+(i==0?'active':'')+'"><h2>'+c.t+'</h2>'+
+(id=='home'
+?'<div class="card"><h3>🔎 بحث عن مندوب</h3><input id="delegateQ" placeholder="ابحث بالاسم أو الآي دي أو رقم الإقامة أو الليفيل..." oninput="searchDelegate(this.value)"><div id="delegateResult"></div></div><div class="grid" id="summary"></div><div class="card" id="report"></div>'
+:'<div class="card"><input placeholder="ابحث بالاسم أو الآي دي أو الإقامة أو الليفيل..." oninput="draw(\''+id+'\',this.value)"><p id="msg-'+id+'"></p></div><div style="overflow:auto"><table id="table-'+id+'"></table></div>')+
+'</section>';
 });
 function openPage(id,btn){
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 document.getElementById(id).classList.add('active');btn.classList.add('active');
 }
-function col(head,words,fallback){
-let i=head.findIndex(h=>words.some(w=>String(h).includes(w)));
-return i>=0?i:fallback;
+function num(v){let n=parseFloat(String(v).replace(/[^0-9.-]/g,''));return isNaN(n)?0:n}
+function fmt(n){return Math.round(n).toLocaleString('en-US')}
+function classify(text){
+let best=null,score=0;
+for(let id in cats){if(id=='home')continue;
+let s=cats[id].k.filter(k=>text.toLowerCase().includes(k.toLowerCase())).length;
+if(s>score){score=s;best=id;}
 }
-function num(v){return parseFloat(String(v).replace(/[^0-9.-]/g,''))||0}
-function fmt(n){return n.toLocaleString('en-US')}
-function show(){
-buildJoin();
-['ops','hr','store'].forEach(drawSimple);
-document.getElementById('status').textContent='تم تحميل الإكسل ✅ الداتا محفوظة على الجهاز ده';
+return score?best:null;
 }
-document.getElementById('file').onchange=e=>{
-let f=e.target.files[0];if(!f)return;
-let r=new FileReader();
-r.onload=ev=>{
-let wb=XLSX.read(ev.target.result,{type:'array',cellDates:true});
-for(let id in names){
-let name=wb.SheetNames.includes(names[id])?names[id]:null;
-data[id]=name?XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'}):[];
-}
-localStorage.setItem('oqabData',JSON.stringify(data));
-show();alert('تم رفع الإكسل ✅');
-};
-r.readAsArrayBuffer(f);
-};
-function buildJoin(){
-let hr=data.hr||[],acc=data.acc||[];
-if(hr.length<2||acc.length<2){joined=[];drawAcc();drawSummary();return;}
-let hId=col(hr[0],['اي دي','آي دي','ID','id','كود'],0);
-let hName=col(hr[0],['اسم'],1);
-let hIqama=col(hr[0],['اقامة','إقامة'],2);
-let people={};
-hr.slice(1).forEach(r=>people[String(r[hId]).trim()]={name:r[hName],iqama:r[hIqama]});
-let aId=col(acc[0],['اي دي','آي دي','ID','id','كود'],0);
-let aSalary=col(acc[0],['راتب'],1);
-let aDeduct=col(acc[0],['خصم'],2);
-let aBonus=col(acc[0],['حافز','مكاف'],3);
-let totals={};
-acc.slice(1).filter(r=>r[aId]!=='').forEach(r=>{
-let id=String(r[aId]).trim();
-if(!totals[id])totals[id]={id:id,name:(people[id]||{}).name||'غير موجود في الموارد البشرية',iqama:(people[id]||{}).iqama||'',salary:0,deduct:0,bonus:0};
-totals[id].salary+=num(r[aSalary]);
-totals[id].deduct+=num(r[aDeduct]);
-totals[id].bonus+=num(r[aBonus]);
-});
-joined=Object.values(totals).map(x=>({...x,net:x.salary-x.deduct+x.bonus})).sort((a,b)=>b.net-a.net);
-drawAcc();drawSummary();
-}
-function drawSummary(){
-let t={salary:0,deduct:0,bonus:0,net:0};
-joined.forEach(x=>{t.salary+=x.salary;t.deduct+=x.deduct;t.bonus+=x.bonus;t.net+=x.net;});
-document.getElementById('summary').innerHTML=
-'<div class="card">المناديب<b>'+joined.length+'</b></div>'+
-'<div class="card">إجمالي الرواتب<b>'+fmt(t.salary)+'</b></div>'+
-'<div class="card">إجمالي الخصم<b>'+fmt(t.deduct)+'</b></div>'+
-'<div class="card">إجمالي الحافز<b>'+fmt(t.bonus)+'</b></div>'+
-'<div class="card">إجمالي الصافي<b>'+fmt(t.net)+'</b></div>';
-}
-function drawAcc(){
-let q=document.getElementById('q').value.trim();
-let list=joined.filter(x=>JSON.stringify(x).includes(q));
-document.getElementById('accMsg').textContent=joined.length?'عدد المناديب: '+joined.length+' ✅':'ارفع الإكسل الأول';
-document.getElementById('accTable').innerHTML='<tr><th>الآي دي</th><th>اسم المندوب</th><th>رقم الإقامة</th><th>الراتب</th><th>الخصم</th><th>الحافز</th><th>الصافي</th></tr>'+
-list.map(x=>'<tr><td>'+x.id+'</td><td>'+x.name+'</td><td>'+x.iqama+'</td><td>'+fmt(x.salary)+'</td><td>'+fmt(x.deduct)+'</td><td>'+fmt(x.bonus)+'</td><td><b>'+fmt(x.net)+'</b></td></tr>').join('');
-}
-function drawSimple(id){
-let rows=data[id]||[];
-document.getElementById('msg-'+id).textContent=rows.length?'عدد الصفوف: '+(rows.length-1)+' ✅':'الشيت ده فاضي';
-document.getElementById('table-'+id).innerHTML=rows.map((r,i)=>'<tr>'+r.map(c=>i==0?'<th>'+c+'</th>':'<td>'+c+'</td>').join('')+'</tr>').join('');
-}
-let saved=localStorage.getItem('oqabData');
-if(saved){data=JSON.parse(saved);show();}else{drawAcc();drawSummary();}
-</script></body></html>
+function merge(id,rows){
+rows=rows.filter(r=>r.some(c=>String(c).trim()!==''));
+if(rows.length<2)return 0;
+let head=rows[0].map(x=>String(x).trim());
+let d=data[id],added=0;
+head.forEach(h=>{if(h&&!d.head.includes(h))d.head.push(h)});
+rows.slice(1).forEach(r=>{
+let
