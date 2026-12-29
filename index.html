@@ -13,9 +13,10 @@ button.active{background:#22c55e;color:#000;font-weight:bold}
 main{padding:14px;max-width:1150px;margin:auto}
 .page{display:none}.page.active{display:block}
 .card{background:#1e293b;border-radius:14px;padding:15px;margin:12px 0}
+.alert{border:1px solid #facc15}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:11px}
 .grid b{font-size:22px;color:#22c55e;display:block}
-input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box;font-size:16px;margin:5px 0}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box;font-size:16px;margin:5px 0}
 table{width:100%;border-collapse:collapse;background:#1e293b}
 th,td{padding:9px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
 th{background:#020617;color:#22c55e}
@@ -41,6 +42,8 @@ label{color:#facc15}
 <input placeholder="ابحث بالاسم أو الآي دي أو رقم الإقامة أو الليفيل..." oninput="searchDelegate(this.value)">
 <div id="delegateResult"></div></div>
 <div class="grid" id="summary"></div>
+<div class="card alert"><h3>⚠️ تنبيهات الشغل</h3><div id="alerts"></div></div>
+<div class="card"><h3>🏆 أعلى المناديب وأقل أداء</h3><div id="tops"></div></div>
 <div class="card"><h3>الربح والخسارة</h3><p id="report"></p></div></section>
 <section id="ops" class="page"><h2>🚚 التشغيل والحركة والمركبات والمسافات</h2><div class="card"><input placeholder="ابحث..." oninput="draw('ops',this.value)"><p id="msg-ops"></p></div><div class="wrap" id="box-ops"></div></section>
 <section id="acc" class="page"><h2>💰 المحاسبة والرواتب</h2><div class="card"><input placeholder="ابحث..." oninput="draw('acc',this.value)"><p id="msg-acc"></p></div><div class="wrap" id="box-acc"></div></section>
@@ -55,15 +58,16 @@ label{color:#facc15}
 <label>هدف الأداء %</label><input id="setTarget" type="number">
 <label>تنبيه انتهاء الإقامة قبل كام يوم</label><input id="setIqama" type="number">
 <button class="active" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+<button onclick="exportData()">⬇️ تصدير نسخة احتياطية</button>
 <button onclick="clearData()">🗑️ مسح كل الداتا</button>
 <p id="setMsg"></p></div></section>
 </main>
 <script>
 const cats={
-ops:{t:'🚚 التشغيل والحركة',k:['تشغيل','رحلة','طلب','توصيل','سيارة','مركبة','سائق','حركة','شحنة','vehicle','vehicles','delivery','distance','trip','order','rider distance']},
+ops:{t:'🚚 التشغيل والحركة',k:['تشغيل','رحلة','طلب','توصيل','سيارة','مركبة','سائق','حركة','شحنة','vehicle','vehicles','delivery','distance','trip','order']},
 acc:{t:'💰 المحاسبة',k:['محاسب','راتب','رواتب','خصم','حافز','مصروف','ايراد','إيراد','دخل','ربح','خسارة','تكلفة','salary','payroll','deduction','bonus','expense','revenue']},
 inv:{t:'🧾 الفواتير',k:['فاتورة','فواتير','عميل','مبيعات','ضريبة','invoice','ftr','billing','vat','client']},
-hr:{t:'👥 الموارد البشرية',k:['موارد','بشرية','موظف','اقامة','إقامة','جنسية','وظيفة','ليفيل','level','worker','workers','iqama','iqamaa','employee','rider id','nationality']},
+hr:{t:'👥 الموارد البشرية',k:['موارد','بشرية','موظف','اقامة','إقامة','جنسية','وظيفة','ليفيل','level','worker','workers','iqama','iqamaa','employee','nationality']},
 perf:{t:'📈 الأداء',k:['اداء','أداء','تقييم','نسبة','هدف','انجاز','إنجاز','تأخير','شكوى','performance','perform','quality','3pl','score','rating','target']},
 store:{t:'🏭 المخازن',k:['مخزن','مخازن','صنف','كمية','رصيد','منتج','مخزون','store','warehouse','stock','inventory']}
 };
@@ -80,144 +84,11 @@ function num(v){let n=parseFloat(String(v).replace(/[^0-9.-]/g,''));return isNaN
 function fmt(n){return Math.round(n).toLocaleString('en-US')}
 function classify(text){
 text=text.toLowerCase();let best=null,score=0;
-for(let id in cats){
-let s=0;
+for(let id in cats){let s=0;
 cats[id].k.forEach(k=>{if(text.includes(k.toLowerCase()))s+=k.length>4?3:1});
-if(s>score){score=s;best=id;}
-}
+if(s>score){score=s;best=id;}}
 return score?best:null;
 }
 function findHeader(rows){
 let best=0,bestScore=-1;
-rows.slice(0,12).forEach((r,i)=>{
-let cells=r.filter(c=>String(c).trim()!=='');
-let text=r.join(' ').toLowerCase();
-let score=cells.length;
-['id','name','اسم','اقامة','iqama','level','ليفيل','invoice','فاتورة','salary','راتب','vehicle','مركبة','rider','مندوب','amount','مبلغ','date','تاريخ'].forEach(k=>{if(text.includes(k))score+=5});
-if(score>bestScore){bestScore=score;best=i;}
-});
-return best;
-}
-function merge(id,rows){
-rows=rows.filter(r=>r.some(c=>String(c).trim()!==''));
-if(rows.length<2)return 0;
-let hi=findHeader(rows);
-let head=rows[hi].map((x,i)=>String(x).trim()||('عمود '+(i+1)));
-let d=data[id],added=0;
-head.forEach(h=>{if(!d.head.includes(h))d.head.push(h)});
-rows.slice(hi+1).forEach(r=>{
-let obj={};head.forEach((h,i)=>obj[h]=r[i]===undefined?'':r[i]);
-if(!Object.values(obj).some(v=>String(v).trim()!==''))return;
-let key=id+JSON.stringify(obj);
-if(seen.has(key))return;
-seen.add(key);d.rows.push(obj);added++;
-});
-return added;
-}
-document.getElementById('file').onchange=async function(e){
-let files=Array.from(e.target.files);if(!files.length)return;
-let ok=0,ignored=0,added=0,names=[];
-for(let f of files){
-try{
-let wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
-let used=false;
-wb.SheetNames.forEach(sheet=>{
-let rows=XLSX.utils.sheet_to_json(wb.Sheets[sheet],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'});
-let hi=findHeader(rows);
-let text=f.name+' '+sheet+' '+(rows[hi]||[]).join(' ');
-let id=classify(text);
-if(!id){ignored++;return;}
-let n=merge(id,rows);added+=n;
-if(n){used=true;names.push(f.name+' ← '+cats[id].t);}
-});
-if(used)ok++;else ignored++;
-}catch(err){ignored++;}
-}
-try{localStorage.setItem('oqabSmart3',JSON.stringify(data));}catch(err){}
-show();
-alert('اتقبل '+ok+' ملف، اتضاف '+added+' صف جديد، واترفض أو مكرر '+ignored+'\n\n'+names.join('\n'));
-};
-function tableHTML(d,rows){
-if(!d.head.length)return '<p>لسه مفيش داتا هنا، ارفع الإكسل الأول</p>';
-return '<table><tr>'+d.head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+
-rows.slice(0,300).map(r=>'<tr>'+d.head.map(h=>'<td>'+(r[h]||'')+'</td>').join('')+'</tr>').join('')+'</table>';
-}
-function draw(id,q){
-q=(q||'').trim().toLowerCase();
-let d=data[id];
-let rows=d.rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
-document.getElementById('msg-'+id).textContent='عدد الصفوف: '+d.rows.length+(q?'، نتيجة البحث: '+rows.length:'');
-document.getElementById('box-'+id).innerHTML=tableHTML(d,rows);
-}
-function searchDelegate(q){
-q=q.trim().toLowerCase();
-let box=document.getElementById('delegateResult');
-if(!q){box.innerHTML='';return;}
-let html='',found=0,totals={};
-Object.keys(data).forEach(id=>{
-let d=data[id];
-let rows=d.rows.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(q)));
-if(!rows.length)return;
-found+=rows.length;
-rows.forEach(r=>Object.keys(r).forEach(h=>{
-let hl=h.toLowerCase();
-if(['راتب','خصم','حافز','مبلغ','ايراد','إيراد','مصروف','صافي','salary','amount','bonus','deduction','distance','مسافة','order','طلب'].some(w=>hl.includes(w)))
-totals[h]=(totals[h]||0)+num(r[h]);
-}));
-html+='<h3>'+cats[id].t+' ('+rows.length+')</h3><div class="wrap">'+tableHTML(d,rows)+'</div>';
-});
-let totalHTML=Object.keys(totals).map(h=>'<div class="card">إجمالي '+h+'<b>'+fmt(totals[h])+'</b></div>').join('');
-box.innerHTML=found?'<p>لقينا '+found+' سجل مربوط بالبحث ده ✅</p><div class="grid">'+totalHTML+'</div>'+html:'<p>مش لاقي مندوب بالبيانات دي.</p>';
-}
-function sumWords(words){
-let total=0;
-Object.values(data).forEach(d=>d.rows.forEach(r=>{
-Object.keys(r).forEach(h=>{let hl=h.toLowerCase();if(words.some(w=>hl.includes(w)))total+=num(r[h])});
-}));
-return total;
-}
-function show(){
-Object.keys(data).forEach(id=>draw(id,''));
-let revenue=sumWords(['ايراد','إيراد','دخل','مبيعات','قيمة الفاتورة','اجمالي الفاتورة','إجمالي الفاتورة','invoice amount','total amount','revenue']);
-let expense=sumWords(['مصروف','تكلفة','راتب','خصم','وقود','صيانة','salary','expense','deduction']);
-let orders=data.ops.rows.length+data.perf.rows.length;
-let estRevenue=settings.price?orders*settings.price:0;
-let estCost=settings.cost?data.hr.rows.length*settings.cost:0;
-let profit=(revenue||estRevenue)-(expense||estCost);
-let totalRows=Object.values(data).reduce((s,d)=>s+d.rows.length,0);
-document.getElementById('summary').innerHTML=
-'<div class="card">إجمالي الصفوف<b>'+totalRows+'</b></div>'+
-'<div class="card">الإيرادات<b>'+fmt(revenue||estRevenue)+'</b></div>'+
-'<div class="card">المصروفات<b>'+fmt(expense||estCost)+'</b></div>'+
-'<div class="card">'+(profit>=0?'الربح':'الخسارة')+'<b>'+fmt(Math.abs(profit))+'</b></div>'+
-Object.keys(data).map(id=>'<div class="card">'+cats[id].t+'<b>'+data[id].rows.length+' صف</b></div>').join('');
-document.getElementById('report').textContent='الإيرادات '+fmt(revenue||estRevenue)+'، المصروفات '+fmt(expense||estCost)+'، '+(profit>=0?'الربح ':'الخسارة ')+fmt(Math.abs(profit))+(settings.price?' (محسوبة بسعر الطلب من الإعدادات)':'');
-document.getElementById('status').textContent=totalRows?'تم الربط ✅':'ارفع أي عدد ملفات إكسل';
-}
-function saveSettings(){
-settings={price:num(document.getElementById('setPrice').value),cost:num(document.getElementById('setCost').value),target:num(document.getElementById('setTarget').value),iqama:num(document.getElementById('setIqama').value)};
-localStorage.setItem('oqabSettings',JSON.stringify(settings));
-document.getElementById('setMsg').textContent='اتحفظت الإعدادات ✅';
-show();
-}
-function clearData(){
-if(!confirm('متأكد تمسح كل الداتا؟'))return;
-Object.keys(cats).forEach(id=>data[id]={head:[],rows:[]});
-seen.clear();localStorage.removeItem('oqabSmart3');show();
-}
-document.getElementById('setPrice').value=settings.price;
-document.getElementById('setCost').value=settings.cost;
-document.getElementById('setTarget').value=settings.target;
-document.getElementById('setIqama').value=settings.iqama;
-try{
-let saved=localStorage.getItem('oqabSmart3');
-if(saved){
-let parsed=JSON.parse(saved);
-Object.keys(cats).forEach(id=>{
-if(parsed[id]&&parsed[id].head&&parsed[id].rows)data[id]=parsed[id];
-data[id].rows.forEach(r=>seen.add(id+JSON.stringify(r)));
-});
-}
-}catch(err){}
-show();
-</script></body></html>
+rows.slice(0,12).forEach
