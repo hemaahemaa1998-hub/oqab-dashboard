@@ -1,0 +1,44 @@
+<!doctype html><html dir=rtl><meta charset=utf-8>
+<style>*{box-sizing:border-box}body{font-family:Tahoma;margin:0;background:#faf9f6}aside{position:fixed;right:0;top:0;width:240px;background:#f3efe7;height:100vh;overflow:auto;padding:16px}select{width:100%;background:#fde047;padding:14px;border:0;border-radius:10px;font-weight:bold}aside button{display:block;width:100%;text-align:right;background:none;border:0;padding:11px;cursor:pointer;border-radius:8px}main{margin-right:240px;padding:26px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.c{background:#fff;border:1px solid #e8e3da;border-radius:14px;padding:18px;margin:12px 0}.grid .c{margin:0;text-align:center}.grid b{display:block;font-size:28px}input{padding:11px;border:1px solid #ddd;border-radius:9px}.b{background:#fde047;border:0;padding:11px 18px;border-radius:9px;font-weight:bold}table{width:100%;background:#fff;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #eee;white-space:nowrap}th{background:#fde047}</style>
+<body><aside><h3>عقاب</h3><select id=app onchange=show()><option>هنقرستيشن</option><option>جاهز</option><option>كيتا</option><option>مرسول</option></select>
+<button onclick=go(this)>لوحة الأسطول</button><button onclick=go(this)>التقرير اليومي</button><button onclick=go(this)>الأداء</button><button onclick=go(this)>كل الطلبات</button><button onclick=go(this)>العمال</button><button onclick=go(this)>المستحقات</button><button onclick=go(this)>الرواتب</button><button onclick=go(this)>المركبات</button><button onclick=go(this)>الفواتير</button></aside>
+<main><h2 id=t></h2>
+<div class=grid><div class=c>المناديب<b id=n1>0</b></div><div class=c>الطلبات المكتملة<b id=n2>0</b></div><div class=c>متوسط الجودة<b id=n3>0</b></div><div class=c>مشكلة بصمة الوجه<b id=n4>0</b></div></div>
+<div class=c><h3>ارفع ملفاتك كلها مع بعض</h3>العمال + الأداء + الجودة + الفاتورة، هيتربطوا برقم المندوب<br><br><input type=file multiple accept=.xlsx,.xls,.csv onchange=up(this)></div>
+<div class=c><input id=q placeholder="ابحث برقم المندوب أو الاسم" oninput=show()> <button class=b onclick=print()>PDF</button></div>
+<div class=c style=overflow:auto;max-height:60vh><table id=tb></table></div></main>
+<script src=https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js></script>
+<script>
+var C='الأداء',P={};
+function go(b){C=b.innerHTML;show()}
+function num(v){return parseFloat(String(v).replace(/[^0-9.-]/g,''))||0}
+function get(id){id=String(id).trim();if(!P[id])P[id]={id:id};return P[id]}
+function show(){P=JSON.parse(localStorage[app.value+'P']||'{}');t.innerHTML=app.value+' - '+C;
+var a=Object.values(P);n1.innerHTML=a.length;
+n2.innerHTML=a.reduce(function(s,x){return s+(x.orders||0)},0);
+var qs=a.filter(function(x){return x.quality});n3.innerHTML=qs.length?(qs.reduce(function(s,x){return s+x.quality},0)/qs.length).toFixed(1):0;
+n4.innerHTML=a.filter(function(x){return x.face!==undefined&&x.face<50}).length;
+a=a.filter(function(x){return JSON.stringify(x).indexOf(q.value)>=0}).sort(function(x,y){return (y.orders||0)-(x.orders||0)});
+tb.innerHTML='<tr><th>رقم المندوب</th><th>الاسم</th><th>الإقامة</th><th>انتهاء الإقامة</th><th>الطلبات</th><th>أيام العمل</th><th>القبول</th><th>الليفيل</th><th>الجودة</th><th>بصمة الوجه</th><th>المسافة</th><th>مبلغ الليفيل</th></tr>'+
+a.slice(0,500).map(function(x){return '<tr><td>'+x.id+'</td><td>'+(x.name||'')+'</td><td>'+(x.iqama||'')+'</td><td>'+(x.expiry||'')+'</td><td>'+(x.orders||'')+'</td><td>'+(x.days||'')+'</td><td>'+(x.accept||'')+'</td><td>'+(x.segment||'')+'</td><td>'+(x.quality||'')+'</td><td>'+(x.face===undefined?'':x.face)+'</td><td>'+(x.dist||'')+'</td><td>'+(x.pay||'')+'</td></tr>'}).join('')}
+async function up(e){P={};
+for(var file of e.files){var w=XLSX.read(await file.arrayBuffer(),{cellDates:true});
+for(var s of w.SheetNames){var rows=XLSX.utils.sheet_to_json(w.Sheets[s],{defval:'',raw:false,dateNF:'yyyy-mm-dd'});
+rows.forEach(function(r){var id=r['Rider Id']||r['Rider ID']||r['rider_id']||r['رقم مندوب هنقرستيشن *'];if(!id)return;var x=get(id);
+if(r['الاسم الكامل (بالعربية)'])x.name=r['الاسم الكامل (بالعربية)'];
+if(r['رقم الإقامة *'])x.iqama=r['رقم الإقامة *'];
+if(r['تاريخ انتهاء الإقامة'])x.expiry=r['تاريخ انتهاء الإقامة'];
+if(r['Completed Deliveries'])x.orders=num(r['Completed Deliveries']);
+if(r['completed_orders'])x.orders=num(r['completed_orders']);
+if(r['Working Days'])x.days=num(r['Working Days']);
+if(r['Acceptance Rate'])x.accept=r['Acceptance Rate'];
+if(r['Current Segment'])x.segment=r['Current Segment'];
+if(r['segment'])x.segment=r['segment'];
+if(r['Current Quality Score'])x.quality=num(r['Current Quality Score']);
+if(r['Facial Recognition Success Rate (%)']!=='')x.face=num(r['Facial Recognition Success Rate (%)']);
+if(r['total_manhattan_distance'])x.dist=Math.round(num(r['total_manhattan_distance']));
+if(r['segment_payment'])x.pay=num(r['segment_payment']);
+})}}
+localStorage[app.value+'P']=JSON.stringify(P);alert('اتربط '+Object.keys(P).length+' مندوب');show()}
+show()
+</script>
