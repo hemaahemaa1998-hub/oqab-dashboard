@@ -10,8 +10,10 @@ nav,.months{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:1
 nav{position:sticky;top:0;z-index:5}
 button{padding:11px 15px;border:0;border-radius:10px;background:#1e293b;color:#fff;font-size:15px;cursor:pointer}
 button.active,.add,.upload{background:#22c55e;color:#000;font-weight:bold}
+button.locked{opacity:.45}
 .months button.has{outline:2px solid #22c55e}
-.add,.upload,.reset{width:100%;margin-top:8px;padding:14px}.reset{background:#475569;color:#fff}
+.add,.upload,.reset,.finish{width:100%;margin-top:8px;padding:14px}.reset{background:#475569;color:#fff}
+.finish{background:#facc15;color:#000;font-weight:bold}
 .edit{background:#f59e0b;color:#000}.del{background:#dc2626}
 main{padding:16px;max-width:1150px;margin:auto}.page{display:none}.page.active{display:block}
 .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
@@ -40,11 +42,13 @@ th{background:#020617;color:#22c55e}h2{color:#facc15}
 <main>
 <section id="home" class="page active">
 <div class="card"><label>السنة</label>
-<select id="year" onchange="changeYear()"><option>2025</option><option selected>2026</option><option>2027</option></select>
-<button class="upload" onclick="fileInput.click()">📂 اربط كل الملفات والشيتات</button>
+<select id="year" onchange="changeYear()"><option>2025</option><option>2026</option><option>2027</option><option>2028</option></select>
+<button class="upload" onclick="fileInput.click()">📂 ارفع الشيت هنا وهو يتربط ويترتب</button>
 <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" multiple hidden onchange="readFiles(this)">
-<p>اختار كل الملفات مرة واحدة: الفاتورة، العمال، الإقامات، المركبات، الجودة، المسافات، الأداء. الموقع هيعرف كل ملف لوحده ويربطه ويحفظه.</p>
-<p id="uploadMsg"></p></div>
+<p>العمال ثابتين ومربوطين في كل الشهور. ارفع الأداء كل يوم، وآخر رفعة هي اللي تتحسب، والنسب تبان لليوم وللشهر.</p>
+<p id="uploadMsg"></p>
+<button class="finish" onclick="finishMonth()">✅ إنهاء الشهر ده وفتح اللي بعده</button>
+</div>
 <h2 id="monthTitle"></h2><div class="grid" id="summary"></div>
 <h2>🏢 إجمالي الشركة Co LVL</h2><div class="grid" id="coSummary"></div>
 <h2>📂 الملفات المربوطة</h2><div class="card" id="linkedFiles"></div>
@@ -55,7 +59,7 @@ th{background:#020617;color:#22c55e}h2{color:#facc15}
 <button class="reset" onclick="deleteMonth()">🗑️ حذف بيانات الشهر ده</button></div>
 <div style="overflow:auto"><table id="accTable"></table></div></section>
 <section id="ops" class="page"><h2>🚚 التشغيل Breakdown</h2><div style="overflow:auto"><table id="opsTable"></table></div></section>
-<section id="perf" class="page"><h2>📈 أداء المناديب ديسمبر</h2><div style="overflow:auto"><table id="perfTable"></table></div></section>
+<section id="perf" class="page"><h2>📈 أداء المناديب</h2><div class="card" id="perfInfo"></div><div style="overflow:auto"><table id="perfTable"></table></div></section>
 <section id="quality" class="page"><h2>⭐ جودة التوصيل</h2><div style="overflow:auto"><table id="qualityTable"></table></div></section>
 <section id="distance" class="page"><h2>🛣️ المسافات</h2><div style="overflow:auto"><table id="distanceTable"></table></div></section>
 <section id="hr" class="page"><h2>👥 العمال</h2><div style="overflow:auto"><table id="hrTable"></table></div></section>
@@ -67,7 +71,7 @@ th{background:#020617;color:#22c55e}h2{color:#facc15}
 <section id="templates" class="page">
 <h2>📥 نماذج إكسل جاهزة</h2>
 <div class="card">
-<p>نزل النموذج، املاه، وبعدين ارفعه من الرئيسية بزر اربط كل الملفات والشيتات.</p>
+<p>نزل النموذج، املاه، وبعدين ارفعه من الرئيسية.</p>
 <button class="upload" onclick="downloadAllTemplates()">📦 تنزيل كل النماذج في ملف واحد</button>
 <div id="templateButtons"></div>
 </div>
@@ -82,7 +86,10 @@ const CO={orders:12655,basic:99010,distance:64217.87,segment:19332.75,excl:17758
 const HR=[["أبو نعيم","4422968","2606075741","2027-08-05","الدمام","بنجلاديش"],["إبراهيم عبد الاله عبد الرحمن","4833325","2509330235","2027-01-06","الدمام","السودان"],["ابراهيم محمد على عمر","4496818","2521560686","2027-03-13","الدمام","السودان"],["الخطاب بابكر محمد علي","4474080","2538228285","2027-02-13","الدمام","السودان"],["الريح محمد الزاكي الزين","4473524","2618620773","2027-01-08","الدمام","السودان"],["الطاهر مصطفى حسن محمد","4836002","2635855485","2027-01-14","الدمام","السودان"],["بشير ميا ميا بشير","4453088","2617699240","2027-03-07","الدمام","بنجلاديش"],["جابران محمود ميرزا ارشد","4446393","2581272388","2027-01-07","الدمام","باكستان"],["حسيب عباس غلام صفدر","4446360","2574542268","2027-01-26","الدمام","باكستان"],["دانيش محمد محمد طارق","4606963","2557856024","2027-03-15","الدمام","باكستان"],["رافع احمد","4430193","2614673057","2027-03-28","الدمام","بنجلاديش"],["ريدوي مياه","4423160","2558436487","2027-03-26","الدمام","بنجلاديش"],["ساجيم - - رين","4637662","2261308767","2027-02-18","الدمام","نيبالي"],["سيد شهباز حيدر شاه","4425164","2618613216","2026-07-07","الدمام","باكستان"],["سيد علي عباس سياي سيد الفات","4447299","2579312709","2026-12-09","الدمام","باكستان"],["شكيل طاهر محمد بشير خان","4446413","2581101314","2027-01-02","الدمام","باكستان"],["شهزاد امتياز","4488451","2370253359","2027-02-10","الدمام","هندى"],["صابير جمال خاندكار خاندكار","4430253","2612639704","2026-08-07","الدمام","بنجلاديش"],["عوض سامي حسن الطيب","4446342","2616287641","2027-03-25","الدمام","السودان"],["مجيد خان خادم شاه","4605075","2581101074","2027-01-02","الدمام","باكستان"],["محمد أليم ظفار الله خان","4446331","2574542367","2027-04-21","الدمام","باكستان"],["محمد تنمي ساركر ساركر","4637566","2603398567","2027-07-04","الدمام","بنجلاديش"],["محمد شهاب علي رحمن","4447502","2556514178","2026-12-01","الدمام","باكستان"],["محمد عبيد محمد شهيد","4461033","2580999817","2027-01-07","الدمام","باكستان"],["محمد فهيم بويان","4450431","2590796708","2027-02-12","الدمام","بنجلاديش"],["محمد هاشم محمد أسلم","4422943","2581101926","2027-01-02","الدمام","باكستان"],["محمد ال حسن  ريدوي","4424424","2598937858","2027-02-02","الدمام","بنجلاديش"],["مد تيتون","4602501","2614560767","2027-02-08","الدمام","بنجلاديش"],["مد ربيع ال مد مياه","4422706","2586378651","2027-02-25","الدمام","بنجلاديش"],["مد سيام ساركر","4422335","2614673255","2027-03-28","الدمام","بنجلاديش"],["مد ناهيد امين مد","4423142","2569679752","2027-02-13","الدمام","بنجلاديش"],["مهدي حسن","4422916","2614670996","2027-03-15","الدمام","بنجلاديش"],["نصير محمود ظفار محمود","4423063","2599930613","2027-05-24","الدمام","باكستان"],["اديتا","4422984","2600393264","2027-05-28","الدمام","باكستان"],["نصير ميا","4439294","2605550017","2027-05-29","الدمام","باكستان"]];
 let ALL=JSON.parse(localStorage.getItem('oqabMonths')||'null')||{'2026-11':NOV};
 let FILES=JSON.parse(localStorage.getItem('oqabLinkedFiles')||'[]');
-let year='2026',month=11;
+let STATE=JSON.parse(localStorage.getItem('oqabMonthState')||'null')||{current:'2026-12',done:['2026-11']};
+let PERF_LOG=JSON.parse(localStorage.getItem('oqabPerfLog')||'[]');
+let PERF_SNAP=JSON.parse(localStorage.getItem('oqabPerfSnap')||'[]');
+let year=STATE.current.slice(0,4),month=parseInt(STATE.current.slice(5,7));
 function key(){return year+'-'+String(month).padStart(2,'0')}
 function DATA(){return ALL[key()]||[]}
 function nameOf(id){let p=HR.find(r=>r[1]==String(id).trim()||r[2]==String(id).trim());return p?p[0]:'غير موجود'}
@@ -90,9 +97,36 @@ function openPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classL
 function fmt(n){return Math.round(n).toLocaleString('en-US')}
 function num(v){return parseFloat(String(v).replace(/[^0-9.-]/g,''))||0}
 function net(x){return x[3]+x[4]+x[5]+x[6]+x[7]}
-function save(){localStorage.setItem('oqabMonths',JSON.stringify(ALL));try{localStorage.setItem('oqabLinkedFiles',JSON.stringify(FILES))}catch(e){alert('الملفات كبيرة على حفظ المتصفح، هتفضل مربوطة لحد ما تقفل الصفحة')}draw()}
+function save(){
+ localStorage.setItem('oqabMonths',JSON.stringify(ALL));
+ localStorage.setItem('oqabMonthState',JSON.stringify(STATE));
+ localStorage.setItem('oqabPerfLog',JSON.stringify(PERF_LOG));
+ try{localStorage.setItem('oqabLinkedFiles',JSON.stringify(FILES))}catch(e){alert('الملفات كبيرة على حفظ المتصفح، هتفضل مربوطة لحد ما تقفل الصفحة')}
+ draw();
+}
 function changeYear(){year=document.getElementById('year').value;draw()}
-function selectMonth(m){month=m;draw()}
+function monthStatus(k){
+ if(STATE.done.includes(k))return '✅';
+ if(k===STATE.current)return '🔵';
+ if(k>STATE.current)return '🔒';
+ return '';
+}
+function selectMonth(m){
+ let k=year+'-'+String(m).padStart(2,'0');
+ if(k>STATE.current&&!STATE.done.includes(k)){alert('الشهر ده لسه مقفول 🔒 خلص الشهر الحالي الأول');return}
+ month=m;draw();
+}
+function finishMonth(){
+ if(key()!==STATE.current){alert('الشهر الحالي هو '+STATE.current+'، افتحه الأول');return}
+ if(!confirm('تخلص '+MONTH_NAMES[month-1]+' '+year+' وتفتح اللي بعده؟'))return;
+ if(!STATE.done.includes(key()))STATE.done.push(key());
+ let y=parseInt(year),m=month+1;
+ if(m>12){m=1;y++}
+ STATE.current=y+'-'+String(m).padStart(2,'0');
+ year=String(y);month=m;
+ save();
+ alert('اتفتح '+MONTH_NAMES[month-1]+' '+year+' 🔵 ارفع شيتاته الجديدة');
+}
 function linkedName(row){for(let c of row){let n=nameOf(c);if(n!=='غير موجود')return n}return 'غير موجود'}
 function genericTable(rows,emptyMsg){
  if(!rows||!rows.length)return '<tr><td>'+emptyMsg+'</td></tr>';
@@ -120,6 +154,10 @@ function detect(fileName,sheetName,rows){
  return 'other';
 }
 async function readFiles(input){
+ if(key()!==STATE.current){
+  alert('الرفع للشهر الحالي بس 🔵 افتح '+STATE.current+' الأول');
+  input.value='';return;
+ }
  let done=[];
  for(let file of input.files){
   try{
@@ -127,11 +165,17 @@ async function readFiles(input){
    for(let sheetName of wb.SheetNames){
     let rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'});
     let cat=detect(file.name,sheetName,rows);
-    FILES=FILES.filter(x=>!(x.file===file.name&&x.sheet===sheetName));
+    FILES=FILES.filter(x=>!(x.file===file.name&&x.sheet===sheetName&&x.month===key()));
     FILES.push({file:file.name,sheet:sheetName,cat:cat,month:key(),rows:rows});
     if(cat==='invoice-riders')linkInvoice(rows);
+    if(cat==='performance'){
+     let today=new Date().toISOString().slice(0,10);
+     PERF_LOG=PERF_LOG.filter(x=>!(x.month===key()&&x.date===today));
+     PERF_LOG.push({month:key(),date:today,file:file.name,rows:rows.length-1});
+     savePerfSnapshot(rows);
+    }
    }
-   done.push(file.name+' ✅');
+   done.push(file.name+' ✅ اتربط واترتّب');
   }catch(e){done.push(file.name+' ❌')}
  }
  save();
@@ -148,13 +192,82 @@ function linkInvoice(riders){
   return [parseInt(id),nameOf(id),num(r[idx('completed_orders')]),num(r[idx('basic_payment')]),num(r[idx('distance_payment')]),num(r[idx('segment_payment')]),bonuses[id]||0,deductCols.reduce((s,i)=>s+num(r[i]),0),num(r[idx('Rider Balance')])];
  });
 }
+function savePerfSnapshot(rows){
+ let today=new Date().toISOString().slice(0,10);
+ PERF_SNAP=PERF_SNAP.filter(x=>!(x.month===key()&&x.date===today));
+ PERF_SNAP.push({month:key(),date:today,rows:rows});
+ if(PERF_SNAP.length>40)PERF_SNAP=PERF_SNAP.slice(-40);
+ try{localStorage.setItem('oqabPerfSnap',JSON.stringify(PERF_SNAP))}catch(e){}
+}
+function aggPerf(rows){
+ let h=rows[0].map(x=>String(x).trim()),idx=n=>h.indexOf(n),map={};
+ rows.slice(1).forEach(r=>{
+  let id=String(r[idx('Rider Id')]).trim();if(!id)return;
+  if(!map[id])map[id]={id:id,levels:[],shifts:0,days:0,planned:0,actual:0,completed:0,declined:0,noshow:0,stacked:0,cancelled:0,notified:0,accepted:0,attW:0,accW:0,conW:0,chatW:0,tga:'compliant',errors:[]};
+  let x=map[id],level=String(r[idx('Batch Number')]).trim();
+  if(level&&!x.levels.includes(level))x.levels.push(level);
+  x.shifts+=num(r[idx('# Shifts')]);x.days+=num(r[idx('Working Days')]);
+  x.planned+=num(r[idx('Planned Working Hours')]);x.actual+=num(r[idx('Actual Working Hours')]);
+  x.completed+=num(r[idx('Completed Deliveries')]);x.declined+=num(r[idx('Declined Deliveries')]);
+  x.noshow+=num(r[idx('No Shows')]);x.stacked+=num(r[idx('Stacked Deliveries')]);
+  x.cancelled+=num(r[idx('Cancelled Deliveries')]);
+  x.notified+=num(r[idx('Notified Deliveries')]);x.accepted+=num(r[idx('Accepted Deliveries')]);
+  x.attW+=num(r[idx('Attendance Rate')])*num(r[idx('Planned Working Hours')]);
+  x.accW+=num(r[idx('Acceptance Rate')])*num(r[idx('Notified Deliveries')]);
+  x.conW+=num(r[idx('Contact Rate')])*num(r[idx('Notified Deliveries')]);
+  x.chatW+=num(r[idx('Rider-Customer Chat Response %')])*num(r[idx('Completed Deliveries')]);
+  if(String(r[idx('TGA Status')]).toLowerCase().includes('not'))x.tga='not compliant';
+  let err=String(r[idx('Error Codes')]).trim();
+  if(err&&err!=='0'&&!x.errors.includes(err))x.errors.push(err);
+ });
+ return map;
+}
+function pct(v){return v===null||isNaN(v)?'—':(v*100).toFixed(1)+'%'}
+function ratio(a,b){return b>0?a/b:null}
+function drawPerf(){
+ let snaps=PERF_SNAP.filter(x=>x.month===key());
+ let rows=latest('performance');
+ let list,info;
+ if(rows&&rows.length>1){
+  let todayMap=aggPerf(rows);
+  let yest=snaps.length>1?aggPerf(snaps[snaps.length-2].rows):null;
+  list=Object.values(todayMap).map(x=>{
+   let y=yest&&yest[x.id]?yest[x.id]:null;
+   let d=f=>y?x[f]-y[f]:x[f];
+   return {...x,levels:x.levels.sort().join('، '),errors:x.errors.join('، '),
+    completedDay:d('completed'),
+    attDay:ratio(d('attW'),d('planned')),attMonth:ratio(x.attW,x.planned),
+    accDay:ratio(d('accW'),d('notified')),accMonth:ratio(x.accW,x.notified),
+    conDay:ratio(d('conW'),d('notified')),conMonth:ratio(x.conW,x.notified),
+    noDay:ratio(d('noshow'),d('shifts')),noMonth:ratio(x.noshow,x.shifts),
+    chatDay:ratio(d('chatW'),d('completed')),chatMonth:ratio(x.chatW,x.completed)};
+  });
+  info='آخر رفعة: '+(snaps.length?snaps[snaps.length-1].date:'النهارده')+
+   (yest?' — نسبة اليوم من الفرق بين آخر رفعتين':' — دي أول رفعة، نسبة اليوم هي نفس نسبة الشهر لحد ما ترفع بكره');
+ }else{
+  list=PERF.map(x=>({id:x[0],levels:'',shifts:x[2],days:x[3],planned:x[4],actual:x[5],completed:x[6],completedDay:x[6],declined:x[7],noshow:x[8],stacked:x[9],cancelled:x[10],tga:'',errors:'',
+   attDay:null,attMonth:null,accDay:null,accMonth:null,conDay:null,conMonth:null,noDay:null,noMonth:null,chatDay:null,chatMonth:null}));
+  info='ارفع شيت الأداء من الرئيسية، والنسب هتظهر من الشيت نفسه';
+ }
+ list.sort((a,b)=>b.completed-a.completed);
+ document.getElementById('perfInfo').innerHTML=
+ 'الشهر 🔵 '+MONTH_NAMES[month-1]+' '+year+
+ '<br>إجمالي مكتملة الشهر: <b>'+fmt(list.reduce((s,x)=>s+x.completed,0))+'</b>'+
+ '<br>إجمالي مكتملة اليوم: <b>'+fmt(list.reduce((s,x)=>s+x.completedDay,0))+'</b>'+
+ '<br>'+info;
+ document.getElementById('perfTable').innerHTML=
+ '<tr><th>الترتيب</th><th>الآي دي</th><th>الاسم</th><th>الليفل</th><th>مكتملة اليوم</th><th>مكتملة الشهر</th><th>الحضور اليوم / الشهر</th><th>القبول اليوم / الشهر</th><th>التواصل اليوم / الشهر</th><th>عدم الحضور اليوم / الشهر</th><th>الرد على العميل اليوم / الشهر</th><th>أيام العمل</th><th>ساعات فعلية</th><th>المرفوضة</th><th>المكدسة</th><th>TGA</th><th>الأخطاء</th></tr>'+
+ list.map((x,i)=>`<tr><td>${i+1}</td><td>${x.id}</td><td>${nameOf(x.id)}</td><td>${x.levels}</td><td><b>${fmt(x.completedDay)}</b></td><td><b>${fmt(x.completed)}</b></td><td>${pct(x.attDay)} / ${pct(x.attMonth)}</td><td>${pct(x.accDay)} / ${pct(x.accMonth)}</td><td>${pct(x.conDay)} / ${pct(x.conMonth)}</td><td>${pct(x.noDay)} / ${pct(x.noMonth)}</td><td>${pct(x.chatDay)} / ${pct(x.chatMonth)}</td><td>${fmt(x.days)}</td><td>${x.actual.toFixed(2)}</td><td>${fmt(x.declined)}</td><td>${fmt(x.stacked)}</td><td>${x.tga}</td><td>${x.errors}</td></tr>`).join('');
+}
 function draw(){
+ document.getElementById('year').value=year;
  document.getElementById('months').innerHTML=MONTH_NAMES.map((n,i)=>{
   let k=year+'-'+String(i+1).padStart(2,'0');
-  return `<button class="${month===i+1?'active':''} ${ALL[k]?'has':''}" onclick="selectMonth(${i+1})">${n}${ALL[k]?' ✅':''}</button>`;
+  let locked=k>STATE.current&&!STATE.done.includes(k);
+  return `<button class="${month===i+1?'active':''} ${ALL[k]?'has':''} ${locked?'locked':''}" onclick="selectMonth(${i+1})">${monthStatus(k)} ${n}</button>`;
  }).join('');
  let data=DATA();
- document.getElementById('status').textContent=MONTH_NAMES[month-1]+' '+year+(data.length?' ✅':'');
+ document.getElementById('status').textContent=monthStatus(key())+' '+MONTH_NAMES[month-1]+' '+year;
  document.getElementById('monthTitle').textContent='تحليل '+MONTH_NAMES[month-1]+' '+year;
  let q=document.getElementById('q').value.trim();
  let list=[...data].sort((a,b)=>net(b)-net(a)).filter(x=>JSON.stringify(x).includes(q));
@@ -162,6 +275,7 @@ function draw(){
  list.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${fmt(x[2])}</td><td>${fmt(x[3])}</td><td>${fmt(x[4])}</td><td>${fmt(x[5])}</td><td>${fmt(x[6])}</td><td>${fmt(x[7])}</td><td>${fmt(x[8])}</td><td><b>${fmt(net(x))}</b></td><td><button class="edit" onclick="editRider(${x[0]})">✏️</button> <button class="del" onclick="deleteRider(${x[0]})">🗑️</button></td></tr>`).join('');
  let t=data.reduce((s,x)=>({o:s.o+x[2],b:s.b+x[6],d:s.d+x[7],n:s.n+net(x)}),{o:0,b:0,d:0,n:0});
  document.getElementById('summary').innerHTML=`
+ <div class="card">حالة الشهر<b>${monthStatus(key())}</b></div>
  <div class="card">المناديب<b>${data.length}</b></div><div class="card">الطلبات<b>${fmt(t.o)}</b></div>
  <div class="card">الحافز الإضافي<b>${fmt(t.b)}</b></div><div class="card">الخصومات<b>${fmt(t.d)}</b></div>
  <div class="card">مستحق المناديب<b>${fmt(t.n)}</b></div><div class="card">شيتات مربوطة<b>${FILES.length}</b></div>`;
@@ -171,32 +285,31 @@ function draw(){
  <div class="card">المسافة<b>${fmt(co.distance)}</b></div><div class="card">الحافز القطاعي<b>${fmt(co.segment)}</b></div>
  <div class="card">قبل الضريبة<b>${fmt(co.excl)}</b></div><div class="card">الضريبة<b>${fmt(co.vat)}</b></div>
  <div class="card">شامل الضريبة<b>${fmt(co.incl)}</b></div><div class="card">رصيد المناديب<b>${fmt(co.balance)}</b></div>
- <div class="card">صافي الشركة<b>${fmt(co.net)}</b></div>`:'<div class="card">اربط فاتورة الشهر وهيظهر إجمالي الشركة هنا</div>';
- document.getElementById('linkedFiles').innerHTML=FILES.length?FILES.map(f=>f.file+' ← '+f.sheet+' ('+(f.rows.length-1)+' صف) ✅').join('<br>'):'لسه مفيش ملفات مربوطة من الموقع، دوس اربط كل الملفات واختارهم كلهم مرة واحدة';
+ <div class="card">صافي الشركة<b>${fmt(co.net)}</b></div>`:'<div class="card">ارفع فاتورة الشهر وهيظهر إجمالي الشركة هنا</div>';
+ document.getElementById('linkedFiles').innerHTML=FILES.length?FILES.map(f=>f.month+' — '+f.file+' ← '+f.sheet+' ('+(f.rows.length-1)+' صف) ✅').join('<br>'):'لسه مفيش ملفات مربوطة من الموقع';
  let ops=(key()==='2026-11')?OPS:[];
  document.getElementById('opsTable').innerHTML='<tr><th>الآي دي</th><th>الاسم</th><th>الطلبات</th><th>ساعات العمل</th><th>أيام كاملة</th><th>أيام العمل</th><th>القطاع</th><th>سعر القطاع</th><th>المسافة الكلية</th><th>المسافة المدفوعة</th></tr>'+
  ops.map(x=>`<tr><td>${x[0]}</td><td>${nameOf(x[0])}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td>${x[5]}</td><td>${x[6]}</td><td>${fmt(x[7])}</td><td>${fmt(x[8])}</td></tr>`).join('');
- document.getElementById('perfTable').innerHTML='<tr><th>الآي دي</th><th>الاسم</th><th>الباتشات</th><th>الشيفتات</th><th>أيام العمل</th><th>ساعات مخططة</th><th>ساعات فعلية</th><th>المكتملة</th><th>المرفوضة</th><th>عدم حضور</th><th>المكدسة</th><th>الملغية</th></tr>'+
- [...PERF].sort((a,b)=>b[6]-a[6]).map(x=>`<tr><td>${x[0]}</td><td>${nameOf(x[0])}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td>${x[5]}</td><td><b>${x[6]}</b></td><td>${x[7]}</td><td>${x[8]}</td><td>${x[9]}</td><td>${x[10]}</td></tr>`).join('');
- document.getElementById('qualityTable').innerHTML=genericTable(latest('quality'),'اربط ملف جودة التوصيل من الرئيسية وهيظهر هنا بكل أعمدته');
- document.getElementById('distanceTable').innerHTML=genericTable(latest('distance'),'اربط ملف المسافات من الرئيسية وهيظهر هنا بكل أعمدته');
+ drawPerf();
+ document.getElementById('qualityTable').innerHTML=genericTable(latest('quality'),'ارفع ملف جودة التوصيل من الرئيسية وهيظهر هنا');
+ document.getElementById('distanceTable').innerHTML=genericTable(latest('distance'),'ارفع ملف المسافات من الرئيسية وهيظهر هنا');
  let workers=latest('workers');
  document.getElementById('hrTable').innerHTML=workers?genericTable(workers,''):
  '<tr><th>الاسم</th><th>الآي دي</th><th>الإقامة</th><th>انتهاء الإقامة</th><th>المدينة</th><th>الجنسية</th></tr>'+HR.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
- document.getElementById('iqamaTable').innerHTML=genericTable(latest('iqama'),'اربط ملف الإقامات من الرئيسية وهيظهر هنا');
- document.getElementById('vehiclesTable').innerHTML=genericTable(latest('vehicles'),'اربط ملف المركبات من الرئيسية وهيظهر هنا');
+ document.getElementById('iqamaTable').innerHTML=genericTable(latest('iqama'),'ارفع ملف الإقامات من الرئيسية وهيظهر هنا');
+ document.getElementById('vehiclesTable').innerHTML=genericTable(latest('vehicles'),'ارفع ملف المركبات من الرئيسية وهيظهر هنا');
  drawSheetOptions();
 }
 function drawSheetOptions(){
  let sel=document.getElementById('sheetSelect'),old=sel.value;
- sel.innerHTML=FILES.map((f,i)=>`<option value="${i}">${f.file} ← ${f.sheet}</option>`).join('');
+ sel.innerHTML=FILES.map((f,i)=>`<option value="${i}">${f.month} — ${f.file} ← ${f.sheet}</option>`).join('');
  if(FILES[old])sel.value=old;
  drawSheet();
 }
 function drawSheet(){
  let f=FILES[document.getElementById('sheetSelect').value];
- if(!f){document.getElementById('sheetMsg').textContent='اربط الملفات من الرئيسية وهتظهر كل شيتاتها هنا';document.getElementById('sheetTable').innerHTML='';return}
- document.getElementById('sheetMsg').textContent=f.file+' ← '+f.sheet+' — '+(f.rows.length-1)+' صف، كل الأعمدة ✅';
+ if(!f){document.getElementById('sheetMsg').textContent='ارفع الملفات من الرئيسية وهتظهر كل شيتاتها هنا';document.getElementById('sheetTable').innerHTML='';return}
+ document.getElementById('sheetMsg').textContent=f.file+' ← '+f.sheet+' — '+(f.rows.length-1)+' صف ✅';
  document.getElementById('sheetTable').innerHTML=genericTable(f.rows,'الشيت فاضي');
 }
 function editRider(id){
