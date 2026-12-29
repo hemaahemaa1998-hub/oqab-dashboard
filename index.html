@@ -1,49 +1,99 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة الأرباح</title>
+<title>لوحة تحكم oqab</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
-body{font-family:Tahoma,Arial;background:#f4f6f8;margin:0;padding:16px;color:#222}
-h1{text-align:center;color:#0b6e4f}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.card{background:#fff;border-radius:14px;padding:18px;text-align:center;box-shadow:0 2px 8px #0002}
-.card b{display:block;font-size:26px;color:#0b6e4f;margin-top:8px}
-table{width:100%;background:#fff;border-collapse:collapse;margin-top:20px;border-radius:14px;overflow:hidden}
-th,td{padding:12px;text-align:center;border-bottom:1px solid #eee}
-th{background:#0b6e4f;color:#fff}
-</style>
-</head>
-<body>
-<h1>لوحة الأرباح</h1>
-<div class="cards">
-<div class="card">إجمالي المبيعات<b id="sales">0</b></div>
-<div class="card">إجمالي المصروفات<b id="expenses">0</b></div>
-<div class="card">صافي الربح<b id="profit">0</b></div>
-</div>
-<table>
-<tr><th>الشهر</th><th>المبيعات</th><th>المصروفات</th><th>الربح</th></tr>
-<tbody id="rows"></tbody>
-</table>
+body{margin:0;font-family:Arial;background:#0f172a;color:#e2e8f0}
+header,nav{background:#020617;text-align:center;padding:14px}
+h1{color:#22c55e;margin:0}h2{color:#facc15}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button{padding:11px 16px;border:0;border-radius:10px;background:#1e293b;color:#fff}
+button.active{background:#22c55e;color:#000;font-weight:bold}
+main{padding:16px;max-width:1100px;margin:auto}
+.page{display:none}.page.active{display:block}
+.card{background:#1e293b;border-radius:14px;padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.grid b{font-size:24px;color:#22c55e;display:block}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box}
+table{width:100%;border-collapse:collapse;background:#1e293b}
+th,td{padding:10px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
+th{background:#020617;color:#22c55e}
+</style></head><body>
+<header><h1>🚚 لوحة تحكم oqab اللوجستية</h1><p id="status">جاري تحميل data.xlsx...</p></header>
+<nav>
+<button class="active" onclick="openPage('home',this)">🏠 الرئيسية</button>
+<button onclick="openPage('ops',this)">🚚 التشغيل</button>
+<button onclick="openPage('acc',this)">💰 المحاسبة</button>
+<button onclick="openPage('hr',this)">👥 الموارد البشرية</button>
+<button onclick="openPage('store',this)">🏭 المخازن</button>
+</nav>
+<main>
+<section id="home" class="page active"><h2>تحليل الرواتب</h2><div class="grid" id="summary"></div></section>
+<section id="ops" class="page"></section>
+<section id="acc" class="page"><h2>💰 المحاسبة - مربوطة بأسماء المناديب</h2>
+<div class="card"><input id="q" placeholder="ابحث بالاسم أو الآي دي..." oninput="drawAcc()"><p id="accMsg"></p></div>
+<div style="overflow:auto"><table id="accTable"></table></div></section>
+<section id="hr" class="page"></section>
+<section id="store" class="page"></section>
+</main>
 <script>
-const data=[
-["يناير",12000,7000],
-["فبراير",13500,7200],
-["مارس",15000,8000],
-["أبريل",14200,7600],
-["مايو",16800,8400],
-["يونيو",17500,8900]
-];
-let s=0,e=0,h="";
-for(const d of data){
-s+=d[1];e+=d[2];
-h+="<tr><td>"+d[0]+"</td><td>"+d[1]+"</td><td>"+d[2]+"</td><td>"+(d[1]-d[2])+"</td></tr>";
+const names={ops:'التشغيل',acc:'المحاسبة',hr:'الموارد البشرية',store:'المخازن'};
+let data={},joined=[];
+['ops','hr','store'].forEach(id=>{
+document.getElementById(id).innerHTML='<h2>'+names[id]+'</h2><div class="card"><p id="msg-'+id+'"></p></div><div style="overflow:auto"><table id="table-'+id+'"></table></div>';
+});
+function openPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+document.getElementById(id).classList.add('active');btn.classList.add('active');
 }
-document.getElementById("rows").innerHTML=h;
-document.getElementById("sales").textContent=s;
-document.getElementById("expenses").textContent=e;
-document.getElementById("profit").textContent=s-e;
-</script>
-</body>
-</html>
+function col(head,words,fallback){
+let i=head.findIndex(h=>words.some(w=>String(h).includes(w)));
+return i>=0?i:fallback;
+}
+function num(v){return parseFloat(String(v).replace(/[^0-9.-]/g,''))||0}
+function fmt(n){return n.toLocaleString('en-US')}
+async function load(){
+try{
+let res=await fetch('data.xlsx?t='+Date.now());
+if(!res.ok)throw 0;
+let wb=XLSX.read(await res.arrayBuffer(),{type:'array',cellDates:true});
+for(let id in names){
+let name=wb.SheetNames.includes(names[id])?names[id]:null;
+data[id]=name?XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'}):[];
+}
+buildJoin();
+['ops','hr','store'].forEach(drawSimple);
+document.getElementById('status').textContent='محدث للجميع من data.xlsx ✅';
+}catch(e){document.getElementById('status').textContent='لسه مفيش ملف data.xlsx مرفوع';}
+}
+function buildJoin(){
+let hr=data.hr||[],acc=data.acc||[];
+if(hr.length<2||acc.length<2){joined=[];drawAcc();return;}
+let hId=col(hr[0],['اي دي','آي دي','ID','id','كود'],0);
+let hName=col(hr[0],['اسم'],1);
+let hIqama=col(hr[0],['اقامة','إقامة'],2);
+let people={};
+hr.slice(1).forEach(r=>people[String(r[hId]).trim()]={name:r[hName],iqama:r[hIqama]});
+let aId=col(acc[0],['اي دي','آي دي','ID','id','كود'],0);
+let aSalary=col(acc[0],['راتب'],1);
+let aDeduct=col(acc[0],['خصم'],2);
+let aBonus=col(acc[0],['حافز','مكاف'],3);
+let totals={};
+acc.slice(1).filter(r=>r[aId]!=='').forEach(r=>{
+let id=String(r[aId]).trim();
+if(!totals[id])totals[id]={id:id,name:(people[id]||{}).name||'غير موجود في الموارد البشرية',iqama:(people[id]||{}).iqama||'',salary:0,deduct:0,bonus:0};
+totals[id].salary+=num(r[aSalary]);
+totals[id].deduct+=num(r[aDeduct]);
+totals[id].bonus+=num(r[aBonus]);
+});
+joined=Object.values(totals).map(x=>({...x,net:x.salary-x.deduct+x.bonus})).sort((a,b)=>b.net-a.net);
+drawAcc();drawSummary();
+}
+function drawSummary(){
+let t={salary:0,deduct:0,bonus:0,net:0};
+joined.forEach(x=>{t.salary+=x.salary;t.deduct+=x.deduct;t.bonus+=x.bonus;t.net+=x.net;});
+document.getElementById('summary').innerHTML=
+'<div class="card">المناديب<b>'+joined.length+'</b></div>'+
+'<div class="card">إجمالي الرواتب<b>'+
