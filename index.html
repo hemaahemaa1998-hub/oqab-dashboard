@@ -3,119 +3,108 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>حساباتي</title>
+<title>لوحة تحكم oqab اللوجستية</title>
 <style>
-*{box-sizing:border-box;font-family:system-ui,Arial}
-body{margin:0;background:#f3f5f9;color:#0f172a}
-header{background:#0f2a5c;color:#fff;padding:22px 16px;text-align:center}
-header h1{margin:0;font-size:28px}
-header p{margin:6px 0 0;opacity:.85}
-nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#fff;position:sticky;top:0;z-index:5}
-nav button{border:0;background:#e8eefc;color:#0f2a5c;padding:10px 16px;border-radius:999px;font-weight:700;white-space:nowrap;cursor:pointer}
-nav button.on{background:#0f2a5c;color:#fff}
-main{max-width:900px;margin:auto;padding:16px}
-.page{display:none}.page.on{display:block}
-.card{background:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 4px 18px #0001}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0f172a;color:#e2e8f0}
+header{background:#020617;padding:18px;text-align:center}header h1{margin:0;color:#22c55e}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#1e293b;position:sticky;top:0}
+nav button{background:#334155;color:#fff;border:0;padding:10px 16px;border-radius:20px;white-space:nowrap}
+nav button.on{background:#22c55e;color:#052e16;font-weight:bold}
+main{padding:16px;max-width:1100px;margin:auto}.page{display:none}.page.on{display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.num{font-size:26px;font-weight:800;color:#0f2a5c}
-label{display:block;margin:10px 0 5px;font-weight:700}
-input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px}
-.btn{width:100%;margin-top:14px;border:0;background:#0f2a5c;color:#fff;padding:14px;border-radius:12px;font-size:17px;font-weight:800;cursor:pointer}
-.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #e2e8f0}
-.del{border:0;background:#fee2e2;color:#b91c1c;border-radius:10px;padding:7px 10px;cursor:pointer}
-.plus{color:#15803d;font-weight:800}.minus{color:#dc2626;font-weight:800}
-table{width:100%;border-collapse:collapse}th,td{padding:10px;text-align:right;border-bottom:1px solid #e2e8f0}
-</style>
-</head>
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px}
+.card b{font-size:26px;color:#22c55e;display:block;margin-top:8px}
+h2{color:#facc15}table{width:100%;border-collapse:collapse;background:#1e293b}
+th,td{padding:11px;border-bottom:1px solid #334155;text-align:right;font-size:14px}th{background:#020617;color:#22c55e}
+.ok{color:#22c55e}.wait{color:#facc15}.bad{color:#f87171}
+.bar{height:12px;background:#334155;border-radius:10px;margin:8px 0 16px}.bar i{display:block;height:100%;background:#22c55e;border-radius:10px}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff}
+.btn{background:#22c55e;border:0;padding:13px;border-radius:10px;font-weight:bold;width:100%}
+</style></head>
 <body>
-<header><h1>💰 حساباتي</h1><p>متابعة الحسابات والمصاريف والأقساط</p></header>
+<header><h1>🚚 لوحة تحكم oqab</h1><p>التشغيل • المحاسبة • الموارد البشرية • الأسطول • المخازن</p></header>
 <nav>
-<button class="on" onclick="openPage('home',this)">الرئيسية</button>
-<button onclick="openPage('acc',this)">الحسابات</button>
-<button onclick="openPage('trans',this)">المعاملات</button>
-<button onclick="openPage('months',this)">الشهور</button>
-<button onclick="openPage('inst',this)">الأقساط</button>
-<button onclick="openPage('iqama',this)">الإقامة</button>
+<button class="on" onclick="show(0,this)">نظرة عامة</button>
+<button onclick="show(1,this)">التشغيل</button>
+<button onclick="show(2,this)">المحاسبة</button>
+<button onclick="show(3,this)">الموارد البشرية</button>
+<button onclick="show(4,this)">الأسطول والصيانة</button>
+<button onclick="show(5,this)">المخازن</button>
+<button onclick="show(6,this)">العملاء والمبيعات</button>
 </nav>
 <main>
-<section id="home" class="page on">
+<section class="page on"><h2>نظرة عامة اليوم</h2>
 <div class="grid">
-<div class="card">الرصيد الكلي<div class="num" id="total">0</div></div>
-<div class="card">الدخل<div class="num" id="income">0</div></div>
-<div class="card">المصاريف<div class="num" id="expense">0</div></div>
-<div class="card">الأقساط المتبقية<div class="num" id="instTotal">0</div></div>
+<div class="card">شحنات اليوم<b>48</b></div><div class="card">تم التسليم<b>36</b></div>
+<div class="card">قيد التوصيل<b>9</b></div><div class="card">متأخرة<b>3</b></div>
+<div class="card">إيراد اليوم<b>18,450 ر.س</b></div><div class="card">سيارات شغالة<b>27 / 32</b></div>
+<div class="card">موظفين حاضرين<b>84 / 91</b></div><div class="card">فواتير مستحقة<b>12</b></div>
 </div>
-<div class="card"><h3>آخر المعاملات</h3><div id="last"></div></div>
+<div class="card" style="margin-top:14px"><h3>نسبة التسليم في الموعد</h3>92%<div class="bar"><i style="width:92%"></i></div>
+استغلال الأسطول 84%<div class="bar"><i style="width:84%"></i></div>
+تحصيل الفواتير 76%<div class="bar"><i style="width:76%"></i></div></div>
+</section><section class="page"><h2>التشغيل والشحنات</h2>
+<table><tr><th>رقم الشحنة</th><th>العميل</th><th>من</th><th>إلى</th><th>السائق</th><th>الحالة</th></tr>
+<tr><td>#1001</td><td>شركة النور</td><td>الدمام</td><td>الرياض</td><td>محمد علي</td><td class="ok">تم التسليم</td></tr>
+<tr><td>#1002</td><td>مصنع الخليج</td><td>الجبيل</td><td>جدة</td><td>أحمد حسن</td><td class="wait">قيد التوصيل</td></tr>
+<tr><td>#1003</td><td>متجر السلام</td><td>الخبر</td><td>الدمام</td><td>خالد عمر</td><td class="bad">متأخرة</td></tr></table>
+<div class="card" style="margin-top:14px"><h3>إضافة شحنة جديدة</h3>
+<input placeholder="اسم العميل"><input placeholder="من مدينة"><input placeholder="إلى مدينة">
+<select><option>نوع الشحنة: عادية</option><option>مبردة</option><option>ثقيلة</option><option>خطرة</option><option>سريعة</option></select>
+<button class="btn" onclick="alert('تم حفظ الشحنة ✅')">حفظ الشحنة</button></div>
 </section>
-
-<section id="acc" class="page">
-<div class="card"><h3>إضافة حساب</h3>
-<label>اسم الحساب</label><input id="accName" placeholder="مثال: الراجحي">
-<label>الرصيد الافتتاحي</label><input id="accBal" type="number" value="0">
-<button class="btn" onclick="addAcc()">إضافة الحساب</button></div>
-<div class="card"><h3>حساباتي</h3><div id="accList"></div></div>
+<section class="page"><h2>المحاسبة</h2>
+<div class="grid"><div class="card">إيرادات الشهر<b>412,000 ر.س</b></div>
+<div class="card">مصروفات الشهر<b>286,000 ر.س</b></div><div class="card">صافي الربح<b>126,000 ر.س</b></div>
+<div class="card">ديون العملاء<b>98,500 ر.س</b></div></div>
+<table style="margin-top:14px"><tr><th>الفاتورة</th><th>العميل</th><th>المبلغ</th><th>الحالة</th></tr>
+<tr><td>INV-501</td><td>شركة النور</td><td>24,000</td><td class="ok">مدفوعة</td></tr>
+<tr><td>INV-502</td><td>مصنع الخليج</td><td>41,500</td><td class="wait">مستحقة</td></tr>
+<tr><td>INV-503</td><td>متجر السلام</td><td>8,200</td><td class="bad">متأخرة</td></tr></table>
+<div class="card" style="margin-top:14px"><h3>أهم المصروفات</h3>
+<p>⛽ وقود: 64,000 &nbsp; 🔧 صيانة: 31,000 &nbsp; 👥 رواتب: 118,000 &nbsp; 🏭 إيجارات: 28,000</p></div>
 </section>
-
-<section id="trans" class="page">
-<div class="card"><h3>إضافة معاملة</h3>
-<label>النوع</label><select id="tType"><option value="in">دخل</option><option value="out">مصروف</option></select>
-<label>الوصف</label><input id="tName" placeholder="مثال: راتب / إيجار">
-<label>المبلغ</label><input id="tAmt" type="number">
-<label>الحساب</label><select id="tAcc"></select>
-<label>التاريخ</label><input id="tDate" type="date">
-<button class="btn" onclick="addTrans()">حفظ المعاملة</button></div>
-<div class="card"><h3>كل المعاملات</h3><div id="transList"></div></div>
+<section class="page"><h2>الموارد البشرية</h2>
+<div class="grid"><div class="card">كل الموظفين<b>91</b></div><div class="card">سائقين<b>34</b></div>
+<div class="card">إدارة ومكاتب<b>22</b></div><div class="card">مخازن وتحميل<b>35</b></div>
+<div class="card">إجازات اليوم<b>5</b></div><div class="card">رخص قربت تنتهي<b>4</b></div></div>
+<table style="margin-top:14px"><tr><th>الموظف</th><th>الوظيفة</th><th>الحضور</th><th>ملاحظة</th></tr>
+<tr><td>محمد علي</td><td>سائق</td><td class="ok">حاضر</td><td>رخصة سارية</td></tr>
+<tr><td>سارة خالد</td><td>محاسبة</td><td class="ok">حاضرة</td><td>-</td></tr>
+<tr><td>يوسف عمر</td><td>مشرف مخزن</td><td class="wait">إجازة</td><td>يرجع الأحد</td></tr></table>
+<div class="card" style="margin-top:14px"><h3>تنبيهات HR</h3><p>⚠️ تجديد إقامات: 3 &nbsp; ⚠️ انتهاء رخص قيادة: 4 &nbsp; ⚠️ كشف طبي سائقين: 6</p></div>
 </section>
-
-<section id="months" class="page">
-<div class="card"><h3>ملخص الشهور</h3><table><thead><tr><th>الشهر</th><th>الدخل</th><th>المصاريف</th><th>الصافي</th></tr></thead><tbody id="monthRows"></tbody></table></div>
+<section class="page"><h2>الأسطول والصيانة</h2>
+<div class="grid"><div class="card">كل السيارات<b>32</b></div><div class="card">شغالة<b>27</b></div>
+<div class="card">في الصيانة<b>4</b></div><div class="card">عطلانة<b>1</b></div></div>
+<table style="margin-top:14px"><tr><th>السيارة</th><th>النوع</th><th>السائق</th><th>الحالة</th></tr>
+<tr><td>أ ب ج 1234</td><td>تريلا</td><td>محمد علي</td><td class="ok">شغالة</td></tr>
+<tr><td>د هـ و 5678</td><td>مبردة</td><td>أحمد حسن</td><td class="wait">صيانة دورية</td></tr>
+<tr><td>ز ح ط 9012</td><td>دينا</td><td>خالد عمر</td><td class="bad">عطل فرامل</td></tr></table>
 </section>
-
-<section id="inst" class="page">
-<div class="card"><h3>إضافة قسط</h3>
-<label>الاسم</label><input id="iName" placeholder="مثال: قسط سيارة">
-<label>المبلغ المتبقي</label><input id="iAmt" type="number">
-<label>تاريخ الاستحقاق</label><input id="iDate" type="date">
-<button class="btn" onclick="addInst()">إضافة القسط</button></div>
-<div class="card"><h3>الأقساط</h3><div id="instList"></div></div>
+<section class="page"><h2>المخازن</h2>
+<div class="grid"><div class="card">مخزن الدمام<b>78%</b></div><div class="card">مخزن الرياض<b>64%</b></div>
+<div class="card">مخزن جدة<b>52%</b></div><div class="card">طلبات النهاردة<b>23</b></div></div>
+<table style="margin-top:14px"><tr><th>الصنف</th><th>المخزن</th><th>الكمية</th><th>الحالة</th></tr>
+<tr><td>كراتين تغليف</td><td>الدمام</td><td>1,240</td><td class="ok">متوفر</td></tr>
+<tr><td>بالات خشب</td><td>الرياض</td><td>86</td><td class="wait">قرب يخلص</td></tr>
+<tr><td>أشرطة لاصقة</td><td>جدة</td><td>12</td><td class="bad">ناقص</td></tr></table>
 </section>
-
-<section id="iqama" class="page">
-<div class="card"><h3>انتهاء الإقامة</h3>
-<label>تاريخ الانتهاء</label><input id="iqDate" type="date">
-<button class="btn" onclick="saveIqama()">حفظ</button>
-<p id="iqInfo" style="font-size:20px;font-weight:800"></p></div>
+<section class="page"><h2>العملاء والمبيعات</h2>
+<div class="grid"><div class="card">كل العملاء<b>156</b></div><div class="card">عملاء جدد الشهر ده<b>9</b></div>
+<div class="card">طلبات الشهر<b>412</b></div><div class="card">متوسط قيمة الطلب<b>1,000 ر.س</b></div></div>
+<table style="margin-top:14px"><tr><th>العميل</th><th>طلبات الشهر</th><th>إجمالي التعامل</th><th>الحالة</th></tr>
+<tr><td>شركة النور</td><td>38</td><td>96,000 ر.س</td><td class="ok">عميل ذهبي</td></tr>
+<tr><td>مصنع الخليج</td><td>27</td><td>74,500 ر.س</td><td class="ok">منتظم</td></tr>
+<tr><td>متجر السلام</td><td>11</td><td>18,200 ر.س</td><td class="wait">عليه مستحقات</td></tr></table>
 </section>
 </main>
-
 <script>
-const $=id=>document.getElementById(id);
-const fmt=n=>Number(n||0).toLocaleString('ar-SA')+' ر.س';
-let db=JSON.parse(localStorage.getItem('myAccounts')||'{"acc":[],"trans":[],"inst":[],"iqama":""}');
-function save(){localStorage.setItem('myAccounts',JSON.stringify(db));render()}
-function openPage(id,b){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
-function addAcc(){if(!$('accName').value)return alert('اكتب اسم الحساب');db.acc.push({name:$('accName').value,bal:+$('accBal').value||0});$('accName').value='';save()}
-function addTrans(){if(!$('tName').value||!$('tAmt').value)return alert('اكتب الوصف والمبلغ');db.trans.push({type:$('tType').value,name:$('tName').value,amt:+$('tAmt').value,acc:$('tAcc').value,date:$('tDate').value||new Date().toISOString().slice(0,10)});$('tName').value='';$('tAmt').value='';save()}
-function addInst(){if(!$('iName').value||!$('iAmt').value)return alert('اكتب الاسم والمبلغ');db.inst.push({name:$('iName').value,amt:+$('iAmt').value,date:$('iDate').value});$('iName').value='';$('iAmt').value='';save()}
-function saveIqama(){db.iqama=$('iqDate').value;save()}
-function del(kind,i){if(confirm('حذف؟')){db[kind].splice(i,1);save()}}
-function render(){
-let inc=db.trans.filter(t=>t.type=='in').reduce((s,t)=>s+t.amt,0);
-let exp=db.trans.filter(t=>t.type=='out').reduce((s,t)=>s+t.amt,0);
-let base=db.acc.reduce((s,a)=>s+a.bal,0);
-$('total').textContent=fmt(base+inc-exp);$('income').textContent=fmt(inc);$('expense').textContent=fmt(exp);
-$('instTotal').textContent=fmt(db.inst.reduce((s,x)=>s+x.amt,0));
-$('accList').innerHTML=db.acc.map((a,i)=>{let v=a.bal+db.trans.filter(t=>t.acc==a.name).reduce((s,t)=>s+(t.type=='in'?t.amt:-t.amt),0);return `<div class="row"><span>${a.name}</span><b>${fmt(v)}</b><button class="del" onclick="del('acc',${i})">حذف</button></div>`}).join('')||'لا توجد حسابات';
-$('tAcc').innerHTML=db.acc.map(a=>`<option>${a.name}</option>`).join('');
-let rows=db.trans.slice().reverse().map((t,ri)=>{let i=db.trans.length-1-ri;return `<div class="row"><span>${t.name}<br><small>${t.date} ${t.acc||''}</small></span><span class="${t.type=='in'?'plus':'minus'}">${t.type=='in'?'+':'-'} ${fmt(t.amt)}</span><button class="del" onclick="del('trans',${i})">حذف</button></div>`}).join('');
-$('transList').innerHTML=rows||'لا توجد معاملات';$('last').innerHTML=rows||'لا توجد معاملات بعد';
-let m={};db.trans.forEach(t=>{let k=t.date.slice(0,7);m[k]=m[k]||{i:0,e:0};t.type=='in'?m[k].i+=t.amt:m[k].e+=t.amt});
-$('monthRows').innerHTML=Object.keys(m).sort().reverse().map(k=>`<tr><td>${k}</td><td>${fmt(m[k].i)}</td><td>${fmt(m[k].e)}</td><td>${fmt(m[k].i-m[k].e)}</td></tr>`).join('');
-$('instList').innerHTML=db.inst.map((x,i)=>`<div class="row"><span>${x.name}<br><small>${x.date||''}</small></span><b>${fmt(x.amt)}</b><button class="del" onclick="del('inst',${i})">حذف</button></div>`).join('')||'لا توجد أقساط';
-if(db.iqama){$('iqDate').value=db.iqama;let d=Math.ceil((new Date(db.iqama)-new Date())/86400000);$('iqInfo').textContent=d>=0?'متبقي '+d+' يوم على الانتهاء':'انتهت من '+Math.abs(d)+' يوم'}
+function show(n,btn){
+document.querySelectorAll('.page').forEach(function(p,i){p.classList.toggle('on',i===n)});
+document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('on')});
+btn.classList.add('on');window.scrollTo(0,0);
 }
-$('tDate').value=new Date().toISOString().slice(0,10);
-render();
 </script>
 </body>
 </html>
