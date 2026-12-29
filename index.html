@@ -1,208 +1,24 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl"><head>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مؤسسة عقاب حبيبة الشمري</title>
+<title>مؤسسة عقاب حبيب الشمري</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:linear-gradient(135deg,#062e1b,#0b6e3f,#d4af37);min-height:100vh}
-.card{background:#fff;max-width:430px;margin:45px auto;padding:28px;border-radius:22px;text-align:center;box-shadow:0 15px 40px #0006}
-input,select,textarea{width:100%;padding:12px;margin:7px 0;border:2px solid #d4af37;border-radius:12px;font-size:16px}
-.btn{background:#0b6e3f;color:#fff;border:0;padding:12px 22px;border-radius:25px;font-size:16px;cursor:pointer;margin:5px}
-.mode{background:#fff;border:3px solid #d4af37;padding:13px 22px;border-radius:25px;font-size:17px;cursor:pointer;margin:5px;font-weight:bold}.mode.on{background:#d4af37}
-.top{background:#062e1b;color:#fff;padding:18px;text-align:center;font-size:23px;font-weight:bold;border-bottom:4px solid #d4af37}
-.wrap{max-width:1050px;margin:auto;padding:15px}
-.box{background:#fff;border-radius:18px;padding:18px;margin:15px 0}
-.stats,.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.stat{background:#0b6e3f;color:#fff;border:2px solid #d4af37;border-radius:16px;padding:18px;text-align:center}.stat b{font-size:26px;display:block;color:#ffd95e}
-.app{background:#fffaf0;border:2px solid #d4af37;border-radius:16px;padding:16px;text-align:center;text-decoration:none;color:#222;font-weight:bold}.app span{font-size:34px;display:block}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#e8f6ee}
+.card{background:#fff;max-width:430px;margin:40px auto;padding:26px;border-radius:20px;text-align:center}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border:2px solid #7fd6a4;border-radius:11px;font-size:15px}
+.btn{background:#0b6e3f;color:#fff;border:0;padding:11px 20px;border-radius:25px;cursor:pointer;margin:4px}
+.top{background:#062e1b;color:#fff;padding:14px;text-align:center;font-size:22px;font-weight:bold;border-bottom:4px solid #d4af37}
+.layout{display:flex}.side{width:210px;background:#084d2c;padding:14px;flex-shrink:0;min-height:90vh}
+.side button{display:block;width:100%;text-align:right;background:none;color:#fff;border:0;padding:13px;font-size:16px;cursor:pointer;border-radius:11px}
+.side button.on{background:#d4af37;color:#062e1b;font-weight:bold}
+.main{flex:1;padding:14px;max-width:1050px}.box{background:#fff;border-radius:16px;padding:18px}
+.stats,.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:11px}
+.stat{background:#0b6e3f;color:#fff;border:2px solid #d4af37;border-radius:15px;padding:16px;text-align:center}.stat b{font-size:25px;display:block;color:#ffd95e}
+.app{background:#fffaf0;border:2px solid #d4af37;border-radius:15px;padding:15px;text-align:center;font-weight:bold;cursor:pointer}.app span{font-size:32px;display:block}.app.on{background:#d4af37}
 table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #eee;padding:8px;text-align:center}
-.hide{display:none!important}.small{padding:6px 10px;border-radius:15px;border:0;cursor:pointer;margin:2px;background:#e8f6ee}
-.alert{background:#fff3cd;border:2px solid #d4af37;border-radius:14px;padding:14px;margin:8px 0;font-weight:bold}
+.hide{display:none!important}.small{padding:6px 10px;border-radius:14px;border:0;cursor:pointer;margin:2px;background:#e8f6ee}
+.alert{background:#fff3cd;border:2px solid #d4af37;border-radius:13px;padding:12px;margin:8px 0;font-weight:bold}
 .bar{background:#eee;border-radius:20px;height:22px;overflow:hidden}.bar div{background:linear-gradient(90deg,#0b6e3f,#d4af37);height:100%;color:#fff;text-align:center;font-weight:bold}
+@media(max-width:700px){.side{width:125px;padding:7px}.side button{font-size:13px;padding:10px}}
 </style></head><body>
-
-<div id="loginPage" class="card">
-<div style="font-size:64px">🦅</div>
-<h1>مؤسسة عقاب<br><span style="color:#b8912a">حبيبة الشمري</span></h1>
-<p>الأدمن: اسم المستخدم والباسورد<br>المندوب: اكتب الكود بتاعك بس</p>
-<input id="user" placeholder="اسم المستخدم أو كود المندوب">
-<input id="pass" type="password" placeholder="الباسورد، المندوب يسيبها فاضية">
-<button class="btn" onclick="login()">دخول 🦅</button>
-<div style="color:#0b6e3f;cursor:pointer;font-weight:bold" onclick="forgot()">نسيت الباسورد؟</div>
-<p id="msg"></p></div>
-
-<div id="app" class="hide">
-<div class="top">🦅 مؤسسة عقاب حبيبة الشمري<br><small id="who"></small></div>
-<div class="wrap" style="text-align:center">
-<button id="mA" class="mode on" onclick="setMode('admin')">🏢 نموذج الإدارة</button>
-<button id="mW" class="mode" onclick="setMode('work')">💼 نموذج الشغل</button>
-</div>
-<div class="wrap">
-
-<div id="myBox" class="box hide">
-<h3>⭐ ملفي وأدائي</h3><div id="myInfo"></div>
-<h3>🔔 تنبيهاتي</h3><div id="myAlerts"></div>
-</div>
-
-<div class="box"><h3>📱 التطبيقات</h3><div class="apps">
-<a class="app" target="_blank" href="https://wa.me/"><span>💬</span>واتساب</a>
-<a class="app" target="_blank" href="https://facebook.com"><span>📘</span>فيسبوك</a>
-<a class="app" target="_blank" href="https://instagram.com"><span>📸</span>إنستجرام</a>
-<a class="app" target="_blank" href="https://tiktok.com"><span>🎵</span>تيك توك</a>
-<a class="app" target="_blank" href="https://telegram.org"><span>✈️</span>تليجرام</a>
-<a class="app" target="_blank" href="https://youtube.com"><span>▶️</span>يوتيوب</a>
-</div></div>
-
-<div class="stats">
-<div class="stat"><b id="s1">0</b>العملاء</div>
-<div class="stat"><b id="s2">0</b>تم البيع</div>
-<div class="stat"><b id="s3">0</b>رصيد الحسابات</div>
-<div class="stat"><b id="s4">0</b>المناديب</div>
-</div>
-
-<div id="adminBox" class="box hide">
-<h3 id="uTitle">👑 إضافة مندوب أو موظف إدارة</h3>
-<input id="uName" placeholder="الاسم">
-<input id="uCode" placeholder="الكود أو اسم المستخدم، مثال 1111">
-<input id="uPass" placeholder="الباسورد، للمندوب سيبه فاضي">
-<input id="uIqama" placeholder="رقم الإقامة">
-<input id="uPhone" placeholder="رقم الجوال">
-<select id="uRole"><option value="delegate">🦅 مندوب</option><option value="supervisor">🧑‍💼 مشرف</option><option value="accountant">💰 محاسب</option><option value="hr">👥 موارد بشرية</option><option value="sales">📞 مبيعات</option><option value="viewer">👁️ مشاهدة بس</option></select>
-<select id="uLevel"><option>مبتدئ</option><option>متوسط</option><option>محترف</option><option>نجم ⭐</option></select>
-<input id="uRate" type="number" min="0" max="100" placeholder="التقييم من 100">
-<button class="btn" onclick="saveUser()">حفظ الشخص</button>
-<button class="btn" onclick="clearUser()">شخص جديد</button>
-<div style="overflow:auto"><table><thead><tr><th>الاسم</th><th>الكود</th><th>الإقامة</th><th>الجوال</th><th>الصلاحية</th><th>المستوى</th><th>التقييم</th><th>إجراءات</th></tr></thead><tbody id="usersList"></tbody></table></div>
-
-<h3>🔔 إرسال تنبيه</h3>
-<select id="nTo"></select>
-<textarea id="nText" placeholder="اكتب التنبيه، مثال: راجع عميلك النهارده"></textarea>
-<button class="btn" onclick="sendNote()">إرسال التنبيه</button>
-<button class="btn" onclick="autoNotes()">⚡ تنبيهات أوتوماتيك جاهزة</button>
-<div id="notesList"></div>
-
-<h3>🔑 باسورد الأدمن</h3>
-<input id="newPass" placeholder="الباسورد الجديد">
-<button class="btn" onclick="changePass()">تغيير</button>
-</div>
-
-<div id="clientsBox" class="box hide">
-<h3 id="cTitle">➕ عميل</h3>
-<input id="cName" placeholder="اسم العميل"><input id="cPhone" placeholder="رقم الجوال">
-<input id="cAmount" type="number" placeholder="المبلغ">
-<select id="cStatus"><option>جديد</option><option>تم التواصل</option><option>مهتم</option><option>تم البيع</option><option>مرفوض</option></select>
-<textarea id="cNotes" placeholder="ملاحظات"></textarea>
-<button class="btn edit" onclick="saveClient()">حفظ العميل</button>
-<input id="search" placeholder="🔍 بحث" oninput="show()">
-<div style="overflow:auto"><table><thead><tr><th>الاسم</th><th>الجوال</th><th>المبلغ</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="clientsList"></tbody></table></div>
-</div>
-
-<div id="moneyBox" class="box hide">
-<h3>💰 الحسابات</h3>
-<input id="moTitle" placeholder="البيان"><input id="moAmount" type="number" placeholder="المبلغ">
-<select id="moType"><option value="in">دخل ➕</option><option value="out">مصروف ➖</option></select>
-<button class="btn edit" onclick="addMoney()">حفظ</button>
-<table><thead><tr><th>البيان</th><th>المبلغ</th><th>النوع</th><th></th></tr></thead><tbody id="moneyList"></tbody></table>
-</div>
-
-<div id="tasksBox" class="box hide">
-<h3>✅ المهام</h3>
-<input id="tText" placeholder="المهمة">
-<button class="btn edit" onclick="addTask()">إضافة مهمة</button>
-<div id="tasksList"></div>
-</div>
-
-<button class="btn" onclick="location.reload()">خروج</button>
-</div></div>
-
-<script>
-const RN={admin:'👑 أدمن',delegate:'🦅 مندوب',supervisor:'🧑‍💼 مشرف',accountant:'💰 محاسب',hr:'👥 موارد بشرية',sales:'📞 مبيعات',viewer:'👁️ مشاهدة'};
-let users=JSON.parse(localStorage.getItem('oqabUsers')||'null');
-if(!users){users=[{name:'الأدمن',code:'admin',pass:'heima123',iqama:'',phone:'',role:'admin',level:'نجم ⭐',rate:100}];saveU();}
-let notes=JSON.parse(localStorage.getItem('oqabNotes')||'[]');
-let data=JSON.parse(localStorage.getItem('oqabData')||'null');
-if(!data)data={admin:{clients:[],money:[],tasks:[]},work:{clients:[],money:[],tasks:[]}};
-let me=null,mode='admin',editU=-1,editC=-1;
-const D=()=>data[mode];
-function saveU(){localStorage.setItem('oqabUsers',JSON.stringify(users));}
-function saveAll(){localStorage.setItem('oqabData',JSON.stringify(data));localStorage.setItem('oqabNotes',JSON.stringify(notes));}
-function forgot(){users.find(x=>x.role==='admin').pass='heima123';saveU();user.value='admin';pass.value='heima123';msg.innerText='رجع الباسورد heima123، دوس دخول';}
-function login(){
-me=users.find(x=>x.code===user.value.trim()&&(x.role==='delegate'?true:x.pass===pass.value.trim()));
-if(!me){msg.style.color='red';msg.innerText='الكود أو الباسورد غلط';return;}
-loginPage.classList.add('hide');app.classList.remove('hide');
-who.innerText=me.name+' - '+RN[me.role];
-let r=me.role;
-adminBox.classList.toggle('hide',r!=='admin');
-myBox.classList.toggle('hide',r==='admin');
-clientsBox.classList.toggle('hide',!['admin','supervisor','sales','delegate','viewer'].includes(r));
-moneyBox.classList.toggle('hide',!['admin','supervisor','accountant','viewer'].includes(r));
-tasksBox.classList.toggle('hide',r==='accountant');
-if(r==='viewer')document.querySelectorAll('.edit').forEach(b=>b.classList.add('hide'));
-show();
-}
-function setMode(m){mode=m;mA.classList.toggle('on',m==='admin');mW.classList.toggle('on',m==='work');show();}
-function clearUser(){editU=-1;uTitle.innerText='👑 إضافة مندوب أو موظف إدارة';uName.value=uCode.value=uPass.value=uIqama.value=uPhone.value=uRate.value='';}
-function saveUser(){
-if(!uName.value.trim()||!uCode.value.trim())return alert('اكتب الاسم والكود');
-let p={name:uName.value.trim(),code:uCode.value.trim(),pass:uPass.value.trim(),iqama:uIqama.value.trim(),phone:uPhone.value.trim(),role:uRole.value,level:uLevel.value,rate:Number(uRate.value||0)};
-if(editU>=0)users[editU]=p;else{
-if(users.find(x=>x.code===p.code))return alert('الكود مستخدم قبل كده');
-users.push(p);}
-saveU();clearUser();show();alert('اتحفظ ✅');
-}
-function editUser(i){let p=users[i];editU=i;uTitle.innerText='✏️ تعديل: '+p.name;uName.value=p.name;uCode.value=p.code;uPass.value=p.pass;uIqama.value=p.iqama;uPhone.value=p.phone;uRole.value=p.role;uLevel.value=p.level;uRate.value=p.rate;window.scrollTo(0,0);}
-function delUser(i){if(users[i].role==='admin')return alert('الأدمن ما يتمسحش');if(confirm('تحذف الشخص ده؟')){users.splice(i,1);saveU();show();}}
-function changePass(){users.find(x=>x.role==='admin').pass=newPass.value.trim();saveU();alert('اتغير ✅');}
-function sendNote(){
-if(!nText.value.trim())return alert('اكتب التنبيه');
-notes.unshift({to:nTo.value,text:nText.value.trim(),date:new Date().toLocaleString('ar-EG')});
-saveAll();nText.value='';show();alert('اتبعت التنبيه 🔔');
-}
-function autoNotes(){
-users.filter(x=>x.role==='delegate').forEach(p=>{
-let t=p.rate>=80?'🦅 أحسنت يا '+p.name+'، أداءك ممتاز، كمل كده':p.rate>=50?'⚡ يا '+p.name+'، قربت توصل، شد حيلك النهارده':'🔔 يا '+p.name+'، أداءك محتاج متابعة، راجع عملاءك وكلمني';
-notes.unshift({to:p.code,text:t,date:new Date().toLocaleString('ar-EG')});
-});
-saveAll();show();alert('اتبعتت التنبيهات الأوتوماتيك ⚡');
-}
-function delNote(i){notes.splice(i,1);saveAll();show();}
-function saveClient(){
-if(!cName.value.trim())return alert('اكتب اسم العميل');
-let c={name:cName.value,phone:cPhone.value,amount:Number(cAmount.value||0),status:cStatus.value,notes:cNotes.value,by:me.code};
-if(editC>=0)D().clients[editC]=c;else D().clients.unshift(c);
-editC=-1;cName.value=cPhone.value=cAmount.value=cNotes.value='';saveAll();show();
-}
-function editClient(i){let c=D().clients[i];editC=i;cName.value=c.name;cPhone.value=c.phone;cAmount.value=c.amount;cStatus.value=c.status;cNotes.value=c.notes||'';}
-function delClient(i){if(confirm('تحذف العميل؟')){D().clients.splice(i,1);saveAll();show();}}
-function addMoney(){D().money.unshift({title:moTitle.value,amount:Number(moAmount.value||0),type:moType.value});moTitle.value=moAmount.value='';saveAll();show();}
-function delMoney(i){D().money.splice(i,1);saveAll();show();}
-function addTask(){if(tText.value.trim())D().tasks.unshift({text:tText.value,done:false});tText.value='';saveAll();show();}
-function toggleTask(i){D().tasks[i].done=!D().tasks[i].done;saveAll();show();}
-function delTask(i){D().tasks.splice(i,1);saveAll();show();}
-function wa(phone,text){let p=phone.replace(/\D/g,'');if(p.startsWith('0'))p='2'+p;return 'https://wa.me/'+p+'?text='+encodeURIComponent(text);}
-function show(){
-let cs=D().clients;
-s1.innerText=cs.length;s2.innerText=cs.filter(c=>c.status==='تم البيع').length;
-s3.innerText=D().money.reduce((a,m)=>a+(m.type==='in'?m.amount:-m.amount),0);
-s4.innerText=users.filter(x=>x.role==='delegate').length;
-if(me&&me.role!=='admin'){
-let mine=cs.filter(c=>c.by===me.code),sold=mine.filter(c=>c.status==='تم البيع').length;
-myInfo.innerHTML=`<p><b>الاسم:</b> ${me.name} &nbsp; <b>الكود:</b> ${me.code}</p>
-<p><b>الإقامة:</b> ${me.iqama||'-'} &nbsp; <b>الجوال:</b> ${me.phone||'-'}</p>
-<p><b>المستوى:</b> ${me.level} &nbsp; <b>عملائي:</b> ${mine.length} &nbsp; <b>تم البيع:</b> ${sold}</p>
-<p><b>التقييم العام</b></p><div class="bar"><div style="width:${me.rate}%">${me.rate}%</div></div>`;
-let my=notes.filter(n=>n.to===me.code||n.to==='all');
-myAlerts.innerHTML=my.length?my.map(n=>`<div class="alert">🔔 ${n.text}<br><small>${n.date}</small></div>`).join(''):'لا يوجد تنبيهات';
-}
-usersList.innerHTML=users.map((p,i)=>`<tr><td>${p.name}</td><td>${p.code}</td><td>${p.iqama||'-'}</td><td>${p.phone||'-'}</td><td>${RN[p.role]}</td><td>${p.level}</td><td>${p.rate}%</td>
-<td><button class="small" onclick="editUser(${i})">✏️ تعديل</button><button class="small" onclick="delUser(${i})">🗑️ حذف</button>
-${p.phone?`<a target="_blank" href="${wa(p.phone,'🔔 تنبيه من مؤسسة عقاب حبيبة الشمري: ادخل اللوحة وشوف تنبيهاتك')}"><button class="small">💬 واتساب</button></a>`:''}</td></tr>`).join('');
-nTo.innerHTML='<option value="all">📢 الكل</option>'+users.filter(x=>x.role!=='admin').map(p=>`<option value="${p.code}">${p.name} (${p.code})</option>`).join('');
-notesList.innerHTML=notes.map((n,i)=>`<div class="alert">🔔 ${n.text} <small>(${n.to}) ${n.date}</small> <button class="small" onclick="delNote(${i})">🗑️</button></div>`).join('');
-let q=search.value;
-clientsList.innerHTML=cs.map((c,i)=>(c.name.includes(q)||c.phone.includes(q))?`<tr><td>${c.name}<br><small>${c.notes||''}</small></td><td>${c.phone}</td><td>${c.amount}</td><td>${c.status}</td>
-<td><a target="_blank" href="${wa(c.phone,'أهلاً '+c.name)}"><button class="small">💬</button></a><button class="small" onclick="editClient(${i})">✏️</button><button class="small" onclick="delClient(${i})">🗑️</button></td></tr>`:'').join('');
-moneyList.innerHTML=D().money.map((m,i)=>`<tr><td>${m.title}</td><td>${m.amount}</td><td>${m.type==='in'?'دخل ➕':'مصروف ➖'}</td><td><button class="small" onclick="delMoney(${i})">🗑️</button></td></tr>`).join('');
-tasksList.innerHTML=D().tasks.map((t,i)=>`<div class="alert"><input type="checkbox" style="width:auto" ${t.done?'checked':''} onchange="toggleTask(${i})"> ${t.done?'<s>'+t.text+'</s>':t.text} <button class="small" onclick="delTask(${i})">🗑️</button></div>`).join('');
-}
-</script></body></html>
+<div id="loginPage" class="card"><div style="font-size:58px">🦅</div>
+<h1
