@@ -21,9 +21,9 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #eee;pad
 </style></head><body>
 <div id="loginPage" class="card"><div style="font-size:55px">🦅</div>
 <h1>مؤسسة عقاب<br><span style="color:#b8912a">حبيب الشمري</span></h1>
-<p>الأدمن: اسم المستخدم والباسورد<br>المندوب: الكود بتاعك بس</p>
-<input id="user" placeholder="اسم المستخدم أو كود المندوب">
-<input id="pass" type="password" placeholder="الباسورد، المندوب يسيبها فاضية">
+<p>الأدمن: admin والباسورد heima123<br>المندوب: الكود بتاعك بس</p>
+<input id="user" value="admin">
+<input id="pass" type="password" value="heima123">
 <button class="btn" onclick="login()">دخول 🦅</button><p id="msg"></p></div>
 <div id="app" class="hide"><div class="top">🦅 مؤسسة عقاب حبيب الشمري<br><small id="who"></small></div>
 <div class="layout"><div class="side" id="side"></div><div class="main" id="main"></div></div></div>
@@ -31,6 +31,24 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #eee;pad
 const RN={admin:'👑 أدمن',delegate:'🦅 مندوب',supervisor:'🧑‍💼 مشرف',accountant:'💰 محاسب',hr:'👥 موارد بشرية',sales:'📞 مبيعات',viewer:'👁️ مشاهدة'};
 const APPS=[['whatsapp','💬','واتساب','https://wa.me/'],['facebook','📘','فيسبوك','https://facebook.com'],['instagram','📸','إنستجرام','https://instagram.com'],['tiktok','🎵','تيك توك','https://tiktok.com'],['telegram','✈️','تليجرام','https://telegram.org'],['youtube','▶️','يوتيوب','https://youtube.com'],['maps','📍','الخرائط','https://maps.google.com'],['mail','✉️','الإيميل','https://mail.google.com']];
 const SECS=[['home','🏠 الرئيسية'],['apps','📱 التطبيقات'],['clients','👥 العملاء'],['money','💰 الحسابات والشهور'],['people','🦅 المناديب والموظفين'],['stock','📦 المخزون'],['invoices','🧾 الفواتير'],['tasks','✅ المهام'],['notes','🔔 التنبيهات']];
-let U=JSON.parse(localStorage.oqabUsers||'null')||[{name:'الأدمن',code:'admin',pass:'heima123',iqama:'',phone:'',role:'admin',level:'نجم ⭐',rate:100}];
+let U=JSON.parse(localStorage.oqabUsers2||'null');
+if(!U){U=JSON.parse(localStorage.oqabUsers||'null')||[{name:'الأدمن',code:'admin',pass:'heima123',iqama:'',phone:'',role:'admin',level:'نجم ⭐',rate:100}];
+let a=U.find(x=>x.role=='admin');if(a){a.code='admin';a.pass='heima123'}}
 let N=JSON.parse(localStorage.oqabNotes||'[]');
-let T=JSON.parse(localStorage.oqabTemplates||'null')||['🦅 افتح اللينك وشوف مستواك وأداءك وتنبيهاتك','🔔 راجع عملاءك النهارده وكلمني','⚡ شد حيلك قربت توصل لهدفك','⭐ أحسنت أداءك ممتاز','📍 ابعت موقعك دلوق
+let T=JSON.parse(localStorage.oqabTemplates||'null')||['🦅 افتح اللينك وشوف مستواك وأداءك وتنبيهاتك','🔔 راجع عملاءك النهارده وكلمني','⚡ شد حيلك قربت توصل لهدفك','⭐ أحسنت أداءك ممتاز','📍 ابعت موقعك دلوقتي'];
+let D=JSON.parse(localStorage.oqabData2||'null');
+if(!D){D={admin:{clients:[],money:[],tasks:[],apps:{},stock:[],invoices:[]},work:{clients:[],money:[],tasks:[],apps:{},stock:[],invoices:[]}};
+let o=JSON.parse(localStorage.oqabData||'null');if(o){Object.assign(D.admin,o.admin);Object.assign(D.work,o.work)}
+JSON.parse(localStorage.heimaClients||'[]').forEach(c=>{if(!D.admin.clients.find(x=>x.name==c.name&&x.phone==c.phone))D.admin.clients.push(c)});
+JSON.parse(localStorage.heimaMoney||'[]').forEach(m=>D.admin.money.push(m))}
+let me,mode='admin',sec='home',curApp,ed={};
+const d=()=>D[mode],esc=s=>String(s??'').replace(/</g,'&lt;');
+function save(){localStorage.oqabUsers2=JSON.stringify(U);localStorage.oqabNotes=JSON.stringify(N);localStorage.oqabTemplates=JSON.stringify(T);localStorage.oqabData2=JSON.stringify(D)}save();
+function wa(p,t){p=String(p).replace(/\D/g,'');if(p[0]=='0')p='2'+p;return'https://wa.me/'+p+'?text='+encodeURIComponent(t||'')}
+function link(p){return location.origin+location.pathname+'?code='+p.code}
+function login(){me=U.find(x=>x.code==user.value.trim()&&(x.role=='delegate'||x.pass==pass.value.trim()));
+if(!me){msg.style.color='red';msg.innerText='الكود أو الباسورد غلط';return}enter()}
+function enter(){loginPage.classList.add('hide');app.classList.remove('hide');who.innerText=me.name+' - '+RN[me.role];draw()}
+let qc=new URLSearchParams(location.search).get('code');
+if(qc){let p=U.find(x=>x.code==qc&&x.role=='delegate');if(p){me=p;enter()}}
+function ok(s){
