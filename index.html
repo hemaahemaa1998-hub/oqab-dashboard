@@ -19,8 +19,10 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #475569;backgr
 table{width:100%;border-collapse:collapse;background:#1e293b}
 th,td{padding:10px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
 th{background:#020617;color:#22c55e}
+.upload{background:#22c55e;color:#000;font-weight:bold;padding:13px;border-radius:10px;display:block;cursor:pointer;max-width:420px;margin:12px auto}
 </style></head><body>
-<header><h1>🚚 لوحة تحكم oqab اللوجستية</h1><p id="status">جاري تحميل data.xlsx...</p></header>
+<header><h1>🚚 لوحة تحكم oqab اللوجستية</h1><p id="status">ارفع ملف الإكسل عشان الداتا تظهر</p>
+<label class="upload">📁 رفع ملف الإكسل<input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></label></header>
 <nav>
 <button class="active" onclick="openPage('home',this)">🏠 الرئيسية</button>
 <button onclick="openPage('ops',this)">🚚 التشغيل</button>
@@ -54,23 +56,28 @@ return i>=0?i:fallback;
 }
 function num(v){return parseFloat(String(v).replace(/[^0-9.-]/g,''))||0}
 function fmt(n){return n.toLocaleString('en-US')}
-async function load(){
-try{
-let res=await fetch('data.xlsx?t='+Date.now());
-if(!res.ok)throw 0;
-let wb=XLSX.read(await res.arrayBuffer(),{type:'array',cellDates:true});
+function show(){
+buildJoin();
+['ops','hr','store'].forEach(drawSimple);
+document.getElementById('status').textContent='تم تحميل الإكسل ✅ الداتا محفوظة على الجهاز ده';
+}
+document.getElementById('file').onchange=e=>{
+let f=e.target.files[0];if(!f)return;
+let r=new FileReader();
+r.onload=ev=>{
+let wb=XLSX.read(ev.target.result,{type:'array',cellDates:true});
 for(let id in names){
 let name=wb.SheetNames.includes(names[id])?names[id]:null;
 data[id]=name?XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'}):[];
 }
-buildJoin();
-['ops','hr','store'].forEach(drawSimple);
-document.getElementById('status').textContent='محدث للجميع من data.xlsx ✅';
-}catch(e){document.getElementById('status').textContent='لسه مفيش ملف data.xlsx مرفوع';}
-}
+localStorage.setItem('oqabData',JSON.stringify(data));
+show();alert('تم رفع الإكسل ✅');
+};
+r.readAsArrayBuffer(f);
+};
 function buildJoin(){
 let hr=data.hr||[],acc=data.acc||[];
-if(hr.length<2||acc.length<2){joined=[];drawAcc();return;}
+if(hr.length<2||acc.length<2){joined=[];drawAcc();drawSummary();return;}
 let hId=col(hr[0],['اي دي','آي دي','ID','id','كود'],0);
 let hName=col(hr[0],['اسم'],1);
 let hIqama=col(hr[0],['اقامة','إقامة'],2);
@@ -96,4 +103,23 @@ let t={salary:0,deduct:0,bonus:0,net:0};
 joined.forEach(x=>{t.salary+=x.salary;t.deduct+=x.deduct;t.bonus+=x.bonus;t.net+=x.net;});
 document.getElementById('summary').innerHTML=
 '<div class="card">المناديب<b>'+joined.length+'</b></div>'+
-'<div class="card">إجمالي الرواتب<b>'+
+'<div class="card">إجمالي الرواتب<b>'+fmt(t.salary)+'</b></div>'+
+'<div class="card">إجمالي الخصم<b>'+fmt(t.deduct)+'</b></div>'+
+'<div class="card">إجمالي الحافز<b>'+fmt(t.bonus)+'</b></div>'+
+'<div class="card">إجمالي الصافي<b>'+fmt(t.net)+'</b></div>';
+}
+function drawAcc(){
+let q=document.getElementById('q').value.trim();
+let list=joined.filter(x=>JSON.stringify(x).includes(q));
+document.getElementById('accMsg').textContent=joined.length?'عدد المناديب: '+joined.length+' ✅':'ارفع الإكسل الأول';
+document.getElementById('accTable').innerHTML='<tr><th>الآي دي</th><th>اسم المندوب</th><th>رقم الإقامة</th><th>الراتب</th><th>الخصم</th><th>الحافز</th><th>الصافي</th></tr>'+
+list.map(x=>'<tr><td>'+x.id+'</td><td>'+x.name+'</td><td>'+x.iqama+'</td><td>'+fmt(x.salary)+'</td><td>'+fmt(x.deduct)+'</td><td>'+fmt(x.bonus)+'</td><td><b>'+fmt(x.net)+'</b></td></tr>').join('');
+}
+function drawSimple(id){
+let rows=data[id]||[];
+document.getElementById('msg-'+id).textContent=rows.length?'عدد الصفوف: '+(rows.length-1)+' ✅':'الشيت ده فاضي';
+document.getElementById('table-'+id).innerHTML=rows.map((r,i)=>'<tr>'+r.map(c=>i==0?'<th>'+c+'</th>':'<td>'+c+'</td>').join('')+'</tr>').join('');
+}
+let saved=localStorage.getItem('oqabData');
+if(saved){data=JSON.parse(saved);show();}else{drawAcc();drawSummary();}
+</script></body></html>
