@@ -74,4 +74,48 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;text-align:right;bo
 <section id="inst" class="page">
 <div class="card"><h3>إضافة قسط</h3>
 <label>الاسم</label><input id="iName" placeholder="مثال: قسط سيارة">
-<label>المبلغ الم
+<label>المبلغ المتبقي</label><input id="iAmt" type="number">
+<label>تاريخ الاستحقاق</label><input id="iDate" type="date">
+<button class="btn" onclick="addInst()">إضافة القسط</button></div>
+<div class="card"><h3>الأقساط</h3><div id="instList"></div></div>
+</section>
+
+<section id="iqama" class="page">
+<div class="card"><h3>انتهاء الإقامة</h3>
+<label>تاريخ الانتهاء</label><input id="iqDate" type="date">
+<button class="btn" onclick="saveIqama()">حفظ</button>
+<p id="iqInfo" style="font-size:20px;font-weight:800"></p></div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('ar-SA')+' ر.س';
+let db=JSON.parse(localStorage.getItem('myAccounts')||'{"acc":[],"trans":[],"inst":[],"iqama":""}');
+function save(){localStorage.setItem('myAccounts',JSON.stringify(db));render()}
+function openPage(id,b){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+function addAcc(){if(!$('accName').value)return alert('اكتب اسم الحساب');db.acc.push({name:$('accName').value,bal:+$('accBal').value||0});$('accName').value='';save()}
+function addTrans(){if(!$('tName').value||!$('tAmt').value)return alert('اكتب الوصف والمبلغ');db.trans.push({type:$('tType').value,name:$('tName').value,amt:+$('tAmt').value,acc:$('tAcc').value,date:$('tDate').value||new Date().toISOString().slice(0,10)});$('tName').value='';$('tAmt').value='';save()}
+function addInst(){if(!$('iName').value||!$('iAmt').value)return alert('اكتب الاسم والمبلغ');db.inst.push({name:$('iName').value,amt:+$('iAmt').value,date:$('iDate').value});$('iName').value='';$('iAmt').value='';save()}
+function saveIqama(){db.iqama=$('iqDate').value;save()}
+function del(kind,i){if(confirm('حذف؟')){db[kind].splice(i,1);save()}}
+function render(){
+let inc=db.trans.filter(t=>t.type=='in').reduce((s,t)=>s+t.amt,0);
+let exp=db.trans.filter(t=>t.type=='out').reduce((s,t)=>s+t.amt,0);
+let base=db.acc.reduce((s,a)=>s+a.bal,0);
+$('total').textContent=fmt(base+inc-exp);$('income').textContent=fmt(inc);$('expense').textContent=fmt(exp);
+$('instTotal').textContent=fmt(db.inst.reduce((s,x)=>s+x.amt,0));
+$('accList').innerHTML=db.acc.map((a,i)=>{let v=a.bal+db.trans.filter(t=>t.acc==a.name).reduce((s,t)=>s+(t.type=='in'?t.amt:-t.amt),0);return `<div class="row"><span>${a.name}</span><b>${fmt(v)}</b><button class="del" onclick="del('acc',${i})">حذف</button></div>`}).join('')||'لا توجد حسابات';
+$('tAcc').innerHTML=db.acc.map(a=>`<option>${a.name}</option>`).join('');
+let rows=db.trans.slice().reverse().map((t,ri)=>{let i=db.trans.length-1-ri;return `<div class="row"><span>${t.name}<br><small>${t.date} ${t.acc||''}</small></span><span class="${t.type=='in'?'plus':'minus'}">${t.type=='in'?'+':'-'} ${fmt(t.amt)}</span><button class="del" onclick="del('trans',${i})">حذف</button></div>`}).join('');
+$('transList').innerHTML=rows||'لا توجد معاملات';$('last').innerHTML=rows||'لا توجد معاملات بعد';
+let m={};db.trans.forEach(t=>{let k=t.date.slice(0,7);m[k]=m[k]||{i:0,e:0};t.type=='in'?m[k].i+=t.amt:m[k].e+=t.amt});
+$('monthRows').innerHTML=Object.keys(m).sort().reverse().map(k=>`<tr><td>${k}</td><td>${fmt(m[k].i)}</td><td>${fmt(m[k].e)}</td><td>${fmt(m[k].i-m[k].e)}</td></tr>`).join('');
+$('instList').innerHTML=db.inst.map((x,i)=>`<div class="row"><span>${x.name}<br><small>${x.date||''}</small></span><b>${fmt(x.amt)}</b><button class="del" onclick="del('inst',${i})">حذف</button></div>`).join('')||'لا توجد أقساط';
+if(db.iqama){$('iqDate').value=db.iqama;let d=Math.ceil((new Date(db.iqama)-new Date())/86400000);$('iqInfo').textContent=d>=0?'متبقي '+d+' يوم على الانتهاء':'انتهت من '+Math.abs(d)+' يوم'}
+}
+$('tDate').value=new Date().toISOString().slice(0,10);
+render();
+</script>
+</body>
+</html>
