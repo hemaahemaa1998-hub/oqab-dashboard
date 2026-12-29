@@ -1,36 +1,51 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة تحكم oqab</title>
+<title>oqab | Hunger Dashboard</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
-body{margin:0;font-family:Arial;background:#0f172a;color:#e2e8f0;font-size:15px}
-header,nav{background:#020617;text-align:center;padding:12px}
-h1{color:#22c55e;margin:0;font-size:26px}h2{color:#facc15}h3{color:#22c55e}
-nav{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;position:sticky;top:0;z-index:5}
-button{padding:10px 13px;border:0;border-radius:10px;background:#1e293b;color:#fff;cursor:pointer}
-button.active{background:#22c55e;color:#000;font-weight:bold}
-main{padding:14px;max-width:1150px;margin:auto}
-.page{display:none}.page.active{display:block}
-.card{background:#1e293b;border-radius:14px;padding:15px;margin:12px 0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:radial-gradient(circle at top,#3b0764,#0f172a 55%);color:#f8fafc;font-size:15px;min-height:100vh}
+header{background:linear-gradient(135deg,#facc15,#f97316);color:#111827;text-align:center;padding:26px 14px;border-radius:0 0 28px 28px;box-shadow:0 12px 35px #0008}
+h1{margin:0;font-size:34px;font-weight:900}h2{color:#facc15;font-size:27px}h3{color:#fdba74}
+header p{font-weight:bold}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;position:sticky;top:0;z-index:20;background:#020617e8;backdrop-filter:blur(8px);padding:12px}
+button,select{padding:11px 15px;border:0;border-radius:999px;background:#1e293b;color:#fff;cursor:pointer;font-weight:bold;transition:.2s}
+button:hover{transform:translateY(-2px);background:#334155}
+button.active{background:linear-gradient(135deg,#facc15,#f97316);color:#111827}
+#langBtn{position:fixed;top:12px;left:12px;z-index:99;background:#111827;color:#facc15;border:2px solid #facc15}
+main{padding:16px;max-width:1200px;margin:auto}
+.page{display:none;animation:fade .25s}.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.card{background:linear-gradient(145deg,#1e293b,#111827);border:1px solid #ffffff22;border-radius:20px;padding:17px;margin:13px 0;box-shadow:0 10px 25px #0006}
 .alert{border:1px solid #facc15}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:11px}
-.grid b{font-size:22px;color:#22c55e;display:block}
-input{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#020617;color:#fff;box-sizing:border-box;font-size:16px;margin:5px 0}
-table{width:100%;border-collapse:collapse;background:#1e293b}
-th,td{padding:9px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
-th{background:#020617;color:#22c55e}
-.upload{background:#22c55e;color:#000;font-weight:bold;padding:13px;border-radius:10px;display:block;cursor:pointer;max-width:440px;margin:11px auto}
-.wrap{overflow:auto;max-height:65vh}
-label{color:#facc15}
-.barRow{display:flex;align-items:center;gap:10px;margin:8px 0}
-.barName{width:190px}.bar{height:22px;background:#22c55e;border-radius:6px;min-width:3px}
-@media print{header,nav,button,input{display:none}body{background:#fff;color:#000}.card{background:#fff;border:1px solid #ccc}.page{display:none}.page.active{display:block}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.grid .card{text-align:center;margin:0}
+.grid b{font-size:27px;color:#facc15;display:block;margin-top:7px}
+input,select{width:100%;padding:13px;border-radius:14px;border:1px solid #475569;background:#020617;color:#fff;font-size:16px;margin:6px 0}
+table{width:100%;border-collapse:collapse;background:#111827}
+th,td{padding:10px;border-bottom:1px solid #334155;text-align:right;white-space:nowrap}
+html[dir=ltr] th,html[dir=ltr] td{text-align:left}
+th{background:#f97316;color:#111827;position:sticky;top:0}
+tr:hover td{background:#1e293b}
+.upload{background:#111827;color:#facc15;font-weight:900;padding:15px;border-radius:999px;display:block;cursor:pointer;max-width:460px;margin:14px auto;box-shadow:0 8px 20px #0007}
+.wrap{overflow:auto;max-height:65vh;border-radius:16px}
+label{color:#facc15;font-weight:bold}
+.barRow{display:flex;align-items:center;gap:10px;margin:9px 0}
+.barName{width:200px}.bar{height:23px;background:linear-gradient(90deg,#facc15,#f97316);border-radius:999px;min-width:3px}
+.ok{color:#4ade80;font-weight:bold}.warn{color:#facc15;font-weight:bold}.bad{color:#f87171;font-weight:bold}
+.danger{background:#dc2626!important;color:#fff!important}
+.gold{background:#facc15!important;color:#111827!important}
+footer{text-align:center;color:#94a3b8;padding:25px}
+@media(max-width:650px){h1{font-size:25px}button{padding:9px 11px;font-size:13px}.barName{width:130px}}
+@media print{header,nav,button,input,footer{display:none}body{background:#fff;color:#000}.card{background:#fff;border:1px solid #ccc;box-shadow:none}.page{display:none}.page.active{display:block}}
 </style></head><body>
-<header><h1>🚚 لوحة تحكم oqab اللوجستية</h1><p id="status">ارفع أي عدد ملفات إكسل</p>
+<button id="langBtn" onclick="toggleLang()">EN</button>
+<header><h1>🍔 لوحة تحكم oqab لهنقر</h1><p id="status">ارفع أي عدد ملفات إكسل</p>
 <label class="upload">📁 رفع أي عدد ملفات إكسل<input type="file" id="file" accept=".xlsx,.xls,.csv" multiple hidden></label></header>
 <nav>
 <button class="active" onclick="openPage('home',this)">🏠 نظرة عامة</button>
+<button onclick="openPage('current',this)">🟢 الحالة الحالية</button>
 <button onclick="openPage('ops',this)">🚚 التشغيل</button>
 <button onclick="openPage('acc',this)">💰 المحاسبة</button>
 <button onclick="openPage('inv',this)">🧾 الفواتير</button>
@@ -38,30 +53,58 @@ label{color:#facc15}
 <button onclick="openPage('perf',this)">📈 الأداء</button>
 <button onclick="openPage('store',this)">🏭 المخازن</button>
 <button onclick="openPage('reports',this)">📊 التقارير</button>
+<button onclick="openPage('manage',this)">✏️ حذف وتعديل</button>
 <button onclick="openPage('settings',this)">⚙️ الإعدادات</button>
 </nav>
 <main>
 <section id="home" class="page active"><h2>🏠 نظرة عامة</h2>
 <div class="card"><h3>🔎 بحث عن مندوب</h3>
-<input placeholder="ابحث بالاسم أو الآي دي أو رقم الإقامة أو الليفيل أو التاريخ..." oninput="searchDelegate(this.value)">
+<input placeholder="ابحث بالاسم أو الآي دي أو رقم الإقامة أو الليفيل أو الشهر..." oninput="searchDelegate(this.value)">
 <div id="delegateResult"></div></div>
-<div class="card"><h3>📅 فترات الشغل المرفوعة</h3><div id="periods"></div></div>
+<div class="card"><h3>🔗 حالة ربط الأسماء بالآي دي</h3><div id="linkStatus"></div></div>
+<div class="card"><h3>📅 فترات العمل الشهرية</h3><div id="periods"></div></div>
 <div class="grid" id="summary"></div>
 <div class="card alert"><h3>⚠️ تنبيهات الشغل</h3><div id="alerts"></div></div>
 <div class="card"><h3>🏆 أعلى المناديب وأقل أداء</h3><div id="tops"></div></div>
 <div class="card"><h3>الربح والخسارة</h3><p id="report"></p></div></section>
-<section id="ops" class="page"><h2>🚚 التشغيل والحركة والمركبات والمسافات</h2><div class="card"><input placeholder="ابحث أو اكتب تاريخ..." oninput="draw('ops',this.value)"><p id="msg-ops"></p><button onclick="exportCSV('ops')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-ops"></div></section>
-<section id="acc" class="page"><h2>💰 المحاسبة والرواتب</h2><div class="card"><input placeholder="ابحث أو اكتب تاريخ..." oninput="draw('acc',this.value)"><p id="msg-acc"></p><button onclick="exportCSV('acc')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-acc"></div>
+<section id="current" class="page"><h2>🟢 الحالة الحالية للشغل</h2>
+<div class="card"><label>اختار الشهر</label>
+<input type="month" id="currentMonth" onchange="buildCurrent();translatePage()">
+<p id="currentPeriod"></p></div>
+<div class="grid" id="currentSummary"></div>
+<div class="card"><h3>حالة كل مندوب في الشهر ده</h3>
+<input placeholder="ابحث عن مندوب أو حالة..." oninput="buildCurrent(this.value);translatePage()">
+<div class="wrap" id="currentBox"></div></div>
+<div class="card"><h3>ملخص الأقسام في الشهر ده</h3><div id="currentSections"></div></div></section>
+<section id="ops" class="page"><h2>🚚 التشغيل والحركة والمركبات والمسافات</h2><div class="card"><input placeholder="ابحث أو اكتب شهر 2026-11..." oninput="draw('ops',this.value);translatePage()"><p id="msg-ops"></p><button onclick="exportCSV('ops')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-ops"></div></section>
+<section id="acc" class="page"><h2>💰 المحاسبة والرواتب</h2><div class="card"><input placeholder="ابحث أو اكتب شهر 2026-11..." oninput="draw('acc',this.value);translatePage()"><p id="msg-acc"></p><button onclick="exportCSV('acc')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-acc"></div>
 <div class="card"><h3>💵 جدول الرواتب التقديرية للمناديب</h3><div class="wrap" id="salaryBox"></div></div></section>
-<section id="inv" class="page"><h2>🧾 الفواتير</h2><div class="card"><input placeholder="ابحث أو اكتب تاريخ..." oninput="draw('inv',this.value)"><p id="msg-inv"></p><button onclick="exportCSV('inv')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-inv"></div></section>
-<section id="hr" class="page"><h2>👥 الموارد البشرية والإقامات</h2><div class="card"><input placeholder="ابحث بالاسم أو الآي دي أو الإقامة أو الليفيل..." oninput="draw('hr',this.value)"><p id="msg-hr"></p><button onclick="exportCSV('hr')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-hr"></div></section>
-<section id="perf" class="page"><h2>📈 أداء وجودة المناديب</h2><div class="card"><input placeholder="ابحث أو اكتب تاريخ..." oninput="draw('perf',this.value)"><p id="msg-perf"></p><button onclick="exportCSV('perf')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-perf"></div></section>
-<section id="store" class="page"><h2>🏭 المخازن</h2><div class="card"><input placeholder="ابحث..." oninput="draw('store',this.value)"><p id="msg-store"></p><button onclick="exportCSV('store')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-store"></div></section>
+<section id="inv" class="page"><h2>🧾 الفواتير</h2><div class="card"><input placeholder="ابحث أو اكتب شهر 2026-11..." oninput="draw('inv',this.value);translatePage()"><p id="msg-inv"></p><button onclick="exportCSV('inv')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-inv"></div></section>
+<section id="hr" class="page"><h2>👥 الموارد البشرية والإقامات</h2><div class="card"><input placeholder="ابحث بالاسم أو الآي دي أو الإقامة أو الليفيل..." oninput="draw('hr',this.value);translatePage()"><p id="msg-hr"></p><button onclick="exportCSV('hr')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-hr"></div></section>
+<section id="perf" class="page"><h2>📈 أداء وجودة المناديب</h2><div class="card"><input placeholder="ابحث أو اكتب شهر 2026-11..." oninput="draw('perf',this.value);translatePage()"><p id="msg-perf"></p><button onclick="exportCSV('perf')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-perf"></div></section>
+<section id="store" class="page"><h2>🏭 المخازن</h2><div class="card"><input placeholder="ابحث..." oninput="draw('store',this.value);translatePage()"><p id="msg-store"></p><button onclick="exportCSV('store')">⬇️ تصدير إكسل</button></div><div class="wrap" id="box-store"></div></section>
 <section id="reports" class="page"><h2>📊 تقارير الشغل</h2>
 <div class="card"><h3>حجم الداتا في كل قسم</h3><div id="chart"></div></div>
-<div class="card"><h3>الشغل حسب الفترة</h3><div id="periodReport"></div></div>
+<div class="card"><h3>الشغل حسب الشهر</h3><div id="periodReport"></div></div>
 <div class="card"><h3>ملخص تنفيذي</h3><div id="execReport"></div>
 <button class="active" onclick="window.print()">🖨️ طباعة / حفظ PDF</button></div></section>
+<section id="manage" class="page"><h2>✏️ حذف وتعديل أي خانة</h2>
+<div class="card">
+<label>اختار الخانة</label>
+<select id="mgSec" onchange="buildManage()">
+<option value="ops">🚚 التشغيل</option><option value="acc">💰 المحاسبة</option>
+<option value="inv">🧾 الفواتير</option><option value="hr">👥 الموارد البشرية</option>
+<option value="perf">📈 الأداء</option><option value="store">🏭 المخازن</option>
+</select>
+<label>اختار الشهر</label><select id="mgMonth" onchange="buildManage()"></select>
+<label>اختار الملف</label><select id="mgFile" onchange="buildManage()"></select>
+<input id="mgSearch" placeholder="ابحث بالاسم أو الآي دي..." oninput="buildManage()">
+<p id="mgCount"></p>
+<button class="gold" onclick="deleteFiltered()">🗑️ حذف اللي ظاهر دلوقتي بس</button>
+<button class="danger" onclick="deleteSection()">🗑️ حذف الخانة كلها</button>
+</div>
+<div class="card" id="editBox" style="display:none"></div>
+<div class="wrap" id="mgTable"></div></section>
 <section id="settings" class="page"><h2>⚙️ إعدادات الشغل</h2>
 <div class="card">
 <label>سعر الطلب الواحد من العميل</label><input id="setPrice" type="number">
@@ -72,320 +115,25 @@ label{color:#facc15}
 <label>تنبيه انتهاء الإقامة قبل كام يوم</label><input id="setIqama" type="number">
 <button class="active" onclick="saveSettings()">💾 حفظ الإعدادات</button>
 <button onclick="exportData()">⬇️ نسخة احتياطية</button>
-<button onclick="clearData()">🗑️ مسح كل الداتا</button>
+<button class="danger" onclick="clearData()">🗑️ مسح كل الداتا</button>
 <p id="setMsg"></p></div></section>
 </main>
+<footer>oqab Logistics Dashboard 🍔🚚</footer>
 <script>
 const cats={
-ops:{t:'🚚 التشغيل',k:['تشغيل','رحلة','طلب','توصيل','سيارة','مركبة','سائق','حركة','شحنة','vehicle','vehicles','delivery','distance','trip','order']},
+ops:{t:'🚚 التشغيل',k:['تشغيل','رحلة','طلب','توصيل','سيارة','مركبة','سائق','حركة','شحنة','vehicle','vehicles','delivery','distance','trip','order','hunger','هنقر']},
 acc:{t:'💰 المحاسبة',k:['محاسب','راتب','رواتب','خصم','حافز','مصروف','ايراد','إيراد','دخل','ربح','خسارة','تكلفة','salary','payroll','deduction','bonus','expense','revenue']},
 inv:{t:'🧾 الفواتير',k:['فاتورة','فواتير','عميل','مبيعات','ضريبة','invoice','ftr','billing','vat','client']},
 hr:{t:'👥 الموارد البشرية',k:['موارد','بشرية','موظف','اقامة','إقامة','جنسية','وظيفة','ليفيل','level','worker','workers','iqama','iqamaa','employee','nationality']},
-perf:{t:'📈 الأداء',k:['اداء','أداء','تقييم','نسبة','هدف','انجاز','إنجاز','تأخير','شكوى','performance','perform','quality','3pl','score','rating','target']},
+perf:{t:'📈 الأداء',k:['اداء','أداء','تقييم','نسبة','هدف','انجاز','إنجاز','تأخير','شكوى','performance','perform','quality','3pl','score','rating','target','acceptance','قبول','إلغاء']},
 store:{t:'🏭 المخازن',k:['مخزن','مخازن','صنف','كمية','رصيد','منتج','مخزون','store','warehouse','stock','inventory']}
 };
-const metaCols=['فترة الشغل','من تاريخ','إلى تاريخ','عدد الأيام','اسم الملف','تاريخ الرفع'];
+const metaCols=['فترة العمل','من تاريخ','إلى تاريخ','عدد الأيام','اسم الملف','تاريخ الرفع','اسم المندوب','الآي دي المرتبط','الليفيل المرتبط','الإقامة المرتبطة','حالة الربط'];
+const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const idWords=['rider id','rider_id','driver id','driver_id','employee id','worker id','staff id','user id','delegate id','courier id','hunger id','id','كود المندوب','رقم المندوب','الآي دي','اي دي','كود'];
+const nameWords=['rider name','driver name','employee name','worker name','full name','name','اسم المندوب','الاسم','اسم'];
+const iqamaWords=['iqama number','iqama no','iqama','iqamaa','رقم الإقامة','رقم الاقامة','الإقامة','الاقامة'];
+const levelWords=['level','ليفيل','المستوى','مستوى'];
 let data={},seen=new Set();
 let settings=JSON.parse(localStorage.getItem('oqabSettings2')||'{"price":0,"cost":0,"bonus":0,"km":0,"target":90,"iqama":30}');
-Object.keys(cats).forEach(id=>data[id]={head:[],rows:[]});
-function openPage(id,btn){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-document.getElementById(id).classList.add('active');btn.classList.add('active');
-window.scrollTo(0,0);
-}
-function num(v){let n=parseFloat(String(v).replace(/[^0-9.-]/g,''));return isNaN(n)?0:n}
-function fmt(n){return Math.round(n).toLocaleString('en-US')}
-function fmtDate(d){return d.toISOString().slice(0,10)}
-function parseDate(v){
-let s=String(v).trim();
-let m=s.match(/(20\d{2})[-/](\d{1,2})[-/](\d{1,2})/);
-if(m)return new Date(+m[1],+m[2]-1,+m[3]);
-m=s.match(/(\d{1,2})[-/](\d{1,2})[-/](20\d{2})/);
-if(m)return new Date(+m[3],+m[2]-1,+m[1]);
-return null;
-}
-function detectPeriod(rows,fileName){
-let dates=[];
-rows.forEach(r=>r.forEach(c=>{let d=parseDate(c);if(d&&d.getFullYear()>=2020&&d.getFullYear()<=2035)dates.push(d)}));
-let fd=parseDate(fileName);if(fd)dates.push(fd);
-let months={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11,jan:0,feb:1,mar:2,apr:3,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
-let low=fileName.toLowerCase();
-if(!dates.length){
-for(let name in months){
-if(low.includes(name)){
-let y=(low.match(/20\d{2}/)||[new Date().getFullYear()])[0];
-let from=new Date(+y,months[name],1);
-let to=new Date(+y,months[name]+1,0);
-dates=[from,to];break;
-}
-}
-}
-if(!dates.length){
-let today=new Date();
-return {from:fmtDate(today),to:fmtDate(today),days:1,label:fmtDate(today)+' (يوم الرفع، مفيش تاريخ في الشيت)'};
-}
-dates.sort((a,b)=>a-b);
-let from=dates[0],to=dates[dates.length-1];
-let days=Math.round((to-from)/86400000)+1;
-return {from:fmtDate(from),to:fmtDate(to),days:days,label:fmtDate(from)+' إلى '+fmtDate(to)+' ('+days+' يوم)'};
-}
-function classify(text){
-text=text.toLowerCase();let best=null,score=0;
-for(let id in cats){let s=0;
-cats[id].k.forEach(k=>{if(text.includes(k.toLowerCase()))s+=k.length>4?3:1});
-if(s>score){score=s;best=id;}}
-return score?best:null;
-}
-function findHeader(rows){
-let best=0,bestScore=-1;
-rows.slice(0,12).forEach((r,i)=>{
-let score=r.filter(c=>String(c).trim()!=='').length;
-let text=r.join(' ').toLowerCase();
-['id','name','اسم','اقامة','iqama','level','ليفيل','invoice','فاتورة','salary','راتب','vehicle','مركبة','rider','مندوب','amount','مبلغ','date','تاريخ'].forEach(k=>{if(text.includes(k))score+=5});
-if(score>bestScore){bestScore=score;best=i;}
-});
-return best;
-}
-function merge(id,rows,fileName){
-rows=rows.filter(r=>r.some(c=>String(c).trim()!==''));
-if(rows.length<2)return {added:0,period:null};
-let period=detectPeriod(rows,fileName);
-let hi=findHeader(rows);
-let head=rows[hi].map((x,i)=>String(x).trim()||('عمود '+(i+1)));
-let d=data[id],added=0;
-metaCols.concat(head).forEach(h=>{if(!d.head.includes(h))d.head.push(h)});
-rows.slice(hi+1).forEach(r=>{
-let obj={};
-obj['فترة الشغل']=period.label;
-obj['من تاريخ']=period.from;
-obj['إلى تاريخ']=period.to;
-obj['عدد الأيام']=period.days;
-obj['اسم الملف']=fileName;
-obj['تاريخ الرفع']=fmtDate(new Date());
-head.forEach((h,i)=>obj[h]=r[i]===undefined?'':r[i]);
-let key=id+period.from+period.to+JSON.stringify(head.map(h=>obj[h]));
-if(seen.has(key))return;
-seen.add(key);d.rows.push(obj);added++;
-});
-return {added:added,period:period};
-}
-document.getElementById('file').onchange=async function(e){
-let files=Array.from(e.target.files);if(!files.length)return;
-let ok=0,ignored=0,added=0,names=[];
-for(let f of files){
-try{
-let wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
-let used=false;
-wb.SheetNames.forEach(sheet=>{
-let rows=XLSX.utils.sheet_to_json(wb.Sheets[sheet],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'});
-let hi=findHeader(rows);
-let id=classify(f.name+' '+sheet+' '+(rows[hi]||[]).join(' '));
-if(!id){ignored++;return;}
-let res=merge(id,rows,f.name);added+=res.added;
-if(res.added){used=true;names.push(f.name+' ← '+cats[id].t+' | '+res.period.label);}
-});
-if(used)ok++;else ignored++;
-}catch(err){ignored++;}
-}
-try{localStorage.setItem('oqabSmart4',JSON.stringify(data));}catch(err){}
-show();
-alert('اتقبل '+ok+' ملف، اتضاف '+added+' صف جديد، واترفض أو مكرر '+ignored+'\n\n'+names.join('\n'));
-};
-function tableHTML(d,rows){
-if(!d.head.length)return '<p>لسه مفيش داتا هنا، ارفع الإكسل الأول</p>';
-return '<table><tr>'+d.head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+
-rows.slice(0,300).map(r=>'<tr>'+d.head.map(h=>'<td>'+(r[h]||'')+'</td>').join('')+'</tr>').join('')+'</table>';
-}
-function draw(id,q){
-q=(q||'').trim().toLowerCase();
-let d=data[id];
-let rows=d.rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
-document.getElementById('msg-'+id).textContent='عدد الصفوف: '+d.rows.length+(q?'، نتيجة البحث: '+rows.length:'');
-document.getElementById('box-'+id).innerHTML=tableHTML(d,rows);
-}
-function searchDelegate(q){
-q=q.trim().toLowerCase();
-let box=document.getElementById('delegateResult');
-if(!q){box.innerHTML='';return;}
-let html='',found=0,totals={};
-Object.keys(data).forEach(id=>{
-let d=data[id];
-let rows=d.rows.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(q)));
-if(!rows.length)return;
-found+=rows.length;
-rows.forEach(r=>Object.keys(r).forEach(h=>{
-let hl=h.toLowerCase();
-if(['راتب','خصم','حافز','مبلغ','ايراد','إيراد','مصروف','صافي','salary','amount','bonus','deduction','distance','مسافة','order','طلب'].some(w=>hl.includes(w)))
-totals[h]=(totals[h]||0)+num(r[h]);
-}));
-html+='<h3>'+cats[id].t+' ('+rows.length+')</h3><div class="wrap">'+tableHTML(d,rows)+'</div>';
-});
-let totalHTML=Object.keys(totals).map(h=>'<div class="card">إجمالي '+h+'<b>'+fmt(totals[h])+'</b></div>').join('');
-box.innerHTML=found?'<p>لقينا '+found+' سجل مربوط بالبحث ده ✅</p><div class="grid">'+totalHTML+'</div>'+html:'<p>مش لاقي مندوب بالبيانات دي.</p>';
-}
-function sumWords(words){
-let total=0;
-Object.values(data).forEach(d=>d.rows.forEach(r=>{
-Object.keys(r).forEach(h=>{
-if(metaCols.includes(h))return;
-let hl=h.toLowerCase();if(words.some(w=>hl.includes(w)))total+=num(r[h]);
-});
-}));
-return total;
-}
-function pick(row,words){
-for(let h in row){if(metaCols.includes(h))continue;let hl=h.toLowerCase();if(words.some(w=>hl.includes(w)))return row[h];}
-return '';
-}
-function perfScore(r){
-let v=num(pick(r,['quality','performance','score','rating','نسبة','اداء','أداء','تقييم']));
-if(v>0&&v<=1)v=v*100;
-return v;
-}
-function periodGroups(){
-let groups={};
-Object.keys(data).forEach(id=>data[id].rows.forEach(r=>{
-let p=r['فترة الشغل']||'من غير تاريخ';
-if(!groups[p])groups[p]={rows:0,sections:{}};
-groups[p].rows++;
-groups[p].sections[id]=(groups[p].sections[id]||0)+1;
-}));
-return groups;
-}
-function buildPeriods(){
-let groups=periodGroups(),keys=Object.keys(groups).sort();
-let html=keys.length?keys.map(p=>'<p>📅 <b>'+p+'</b> — '+groups[p].rows+' صف ('+
-Object.keys(groups[p].sections).map(id=>cats[id].t+': '+groups[p].sections[id]).join('، ')+')</p>').join('')
-:'<p>لسه ما رفعتش حاجة</p>';
-document.getElementById('periods').innerHTML=html;
-document.getElementById('periodReport').innerHTML=html;
-}
-function buildAlerts(){
-let out=[],today=new Date(),expired=0;
-data.hr.rows.forEach(r=>{
-let exp=pick(r,['expiry','expire','end date','انتهاء','ينتهي','صلاحية']);
-let d=new Date(exp);
-if(exp&&!isNaN(d)){
-let days=Math.ceil((d-today)/86400000);
-if(days<0)expired++;
-else if(days<=settings.iqama)out.push('⚠️ إقامة '+(pick(r,['name','اسم'])||pick(r,['iqama','اقامة','إقامة']))+' هتخلص بعد '+days+' يوم');
-}
-});
-if(expired)out.unshift('🚨 فيه '+expired+' إقامة منتهية');
-let low=data.perf.rows.filter(r=>{let n=perfScore(r);return n>0&&n<settings.target}).length;
-if(low)out.push('📉 فيه '+low+' سجل أداء أقل من الهدف '+settings.target+'%');
-let unpaid=data.inv.rows.filter(r=>/unpaid|pending|overdue|غير مدفوع|لم تدفع|متأخر/.test(JSON.stringify(r).toLowerCase())).length;
-if(unpaid)out.push('🧾 فيه '+unpaid+' فاتورة لسه ما اتدفعتش أو متأخرة');
-Object.keys(data).forEach(id=>{if(!data[id].rows.length)out.push('📂 خانة '+cats[id].t+' لسه فاضية')});
-document.getElementById('alerts').innerHTML=out.length?out.slice(0,30).map(x=>'<p>'+x+'</p>').join(''):'<p>مفيش تنبيهات، الشغل تمام ✅</p>';
-}
-function buildTops(){
-let scored=data.perf.rows.map(r=>({
-name:pick(r,['name','اسم','rider','مندوب'])||pick(r,['id','كود']),
-v:perfScore(r)||num(pick(r,['order','طلب','distance','مسافة']))
-})).filter(x=>x.name&&x.v>0).sort((a,b)=>b.v-a.v);
-if(!scored.length){document.getElementById('tops').innerHTML='<p>ارفع ملف الأداء وهيظهر الترتيب هنا</p>';return;}
-document.getElementById('tops').innerHTML='<h3>الأعلى</h3>'+
-scored.slice(0,5).map((x,i)=>'<p>'+(i+1)+'. '+x.name+' — '+fmt(x.v)+'</p>').join('')+
-'<h3>الأقل</h3>'+scored.slice(-5).reverse().map(x=>'<p>⬇️ '+x.name+' — '+fmt(x.v)+'</p>').join('');
-}
-function buildSalaries(){
-let people={};
-data.perf.rows.concat(data.ops.rows).forEach(r=>{
-let name=pick(r,['name','اسم','rider','مندوب'])||pick(r,['id','كود']);
-if(!name)return;
-let key=name+'|'+(r['فترة الشغل']||'');
-if(!people[key])people[key]={name:name,period:r['فترة الشغل']||'',orders:0,distance:0};
-people[key].orders+=num(pick(r,['orders','order count','عدد الطلبات','طلبات']))||0;
-people[key].distance+=num(pick(r,['distance','مسافة','km','كيلو']))||0;
-});
-let list=Object.values(people).map(p=>({...p,bonus:p.orders*settings.bonus,net:settings.cost+(p.orders*settings.bonus)})).sort((a,b)=>b.net-a.net);
-document.getElementById('salaryBox').innerHTML=list.length?
-'<table><tr><th>المندوب</th><th>فترة الشغل</th><th>الطلبات</th><th>المسافة</th><th>الأساسي</th><th>الحافز</th><th>الصافي التقديري</th></tr>'+
-list.slice(0,300).map(p=>'<tr><td>'+p.name+'</td><td>'+p.period+'</td><td>'+fmt(p.orders)+'</td><td>'+fmt(p.distance)+'</td><td>'+fmt(settings.cost)+'</td><td>'+fmt(p.bonus)+'</td><td><b>'+fmt(p.net)+'</b></td></tr>').join('')+'</table>'
-:'<p>ظبط الراتب والحافز من الإعدادات وارفع ملفات الأداء والتشغيل</p>';
-}
-function buildReports(revenue,expense,profit,totalOrders,totalDistance,avgPerf){
-let max=Math.max(1,...Object.values(data).map(d=>d.rows.length));
-document.getElementById('chart').innerHTML=Object.keys(data).map(id=>
-'<div class="barRow"><div class="barName">'+cats[id].t+'</div><div class="bar" style="width:'+Math.max(2,data[id].rows.length/max*55)+'%"></div><b>'+data[id].rows.length+'</b></div>').join('');
-document.getElementById('execReport').innerHTML=
-'<p>المناديب والموظفين: <b>'+data.hr.rows.length+'</b></p>'+
-'<p>إجمالي الطلبات: <b>'+fmt(totalOrders)+'</b></p>'+
-'<p>إجمالي المسافات: <b>'+fmt(totalDistance)+'</b></p>'+
-'<p>متوسط الأداء: <b>'+(avgPerf?avgPerf.toFixed(1)+'%':'لسه مفيش')+'</b></p>'+
-'<p>الإيرادات: <b>'+fmt(revenue)+'</b>، المصروفات: <b>'+fmt(expense)+'</b>، '+(profit>=0?'الربح':'الخسارة')+': <b>'+fmt(Math.abs(profit))+'</b></p>';
-}
-function show(){
-Object.keys(data).forEach(id=>draw(id,''));
-let totalOrders=sumWords(['orders','order count','عدد الطلبات','طلبات']);
-let totalDistance=sumWords(['distance','مسافة','km','كيلو']);
-let scores=data.perf.rows.map(perfScore).filter(x=>x>0);
-let avgPerf=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:0;
-let revenue=sumWords(['ايراد','إيراد','دخل','مبيعات','قيمة الفاتورة','اجمالي الفاتورة','إجمالي الفاتورة','invoice amount','total amount','revenue']);
-let expense=sumWords(['مصروف','تكلفة','راتب','خصم','وقود','صيانة','salary','expense','deduction']);
-let estRevenue=settings.price?totalOrders*settings.price:0;
-let estCost=(settings.cost?data.hr.rows.length*settings.cost:0)+(settings.km?totalDistance*settings.km:0);
-revenue=revenue||estRevenue;expense=expense||estCost;
-let profit=revenue-expense;
-let totalRows=Object.values(data).reduce((s,d)=>s+d.rows.length,0);
-document.getElementById('summary').innerHTML=
-'<div class="card">المناديب والموظفين<b>'+data.hr.rows.length+'</b></div>'+
-'<div class="card">التشغيل والمركبات<b>'+data.ops.rows.length+'</b></div>'+
-'<div class="card">الفواتير<b>'+data.inv.rows.length+'</b></div>'+
-'<div class="card">إجمالي الطلبات<b>'+fmt(totalOrders)+'</b></div>'+
-'<div class="card">إجمالي المسافات<b>'+fmt(totalDistance)+'</b></div>'+
-'<div class="card">متوسط الأداء<b>'+(avgPerf?avgPerf.toFixed(1)+'%':'0')+'</b></div>'+
-'<div class="card">الإيرادات<b>'+fmt(revenue)+'</b></div>'+
-'<div class="card">المصروفات<b>'+fmt(expense)+'</b></div>'+
-'<div class="card">'+(profit>=0?'الربح':'الخسارة')+'<b>'+fmt(Math.abs(profit))+'</b></div>'+
-'<div class="card">إجمالي الصفوف<b>'+totalRows+'</b></div>';
-document.getElementById('report').textContent='الإيرادات '+fmt(revenue)+'، المصروفات '+fmt(expense)+'، '+(profit>=0?'الربح ':'الخسارة ')+fmt(Math.abs(profit));
-document.getElementById('status').textContent=totalRows?'تم الربط ✅':'ارفع أي عدد ملفات إكسل';
-buildPeriods();buildAlerts();buildTops();buildSalaries();buildReports(revenue,expense,profit,totalOrders,totalDistance,avgPerf);
-}
-function saveSettings(){
-settings={price:num(document.getElementById('setPrice').value),cost:num(document.getElementById('setCost').value),bonus:num(document.getElementById('setBonus').value),km:num(document.getElementById('setKm').value),target:num(document.getElementById('setTarget').value),iqama:num(document.getElementById('setIqama').value)};
-localStorage.setItem('oqabSettings2',JSON.stringify(settings));
-document.getElementById('setMsg').textContent='اتحفظت الإعدادات ✅';
-show();
-}
-function exportCSV(id){
-let d=data[id];if(!d.rows.length)return alert('الخانة فاضية');
-let csv='\ufeff'+d.head.join(',')+'\n'+d.rows.map(r=>d.head.map(h=>'"'+String(r[h]||'').replace(/"/g,'""')+'"').join(',')).join('\n');
-let a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-a.download=id+'.csv';a.click();
-}
-function exportData(){
-let a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-a.download='oqab-backup.json';a.click();
-}
-function clearData(){
-if(!confirm('متأكد تمسح كل الداتا؟'))return;
-Object.keys(cats).forEach(id=>data[id]={head:[],rows:[]});
-seen.clear();localStorage.removeItem('oqabSmart4');show();
-}
-document.getElementById('setPrice').value=settings.price;
-document.getElementById('setCost').value=settings.cost;
-document.getElementById('setBonus').value=settings.bonus;
-document.getElementById('setKm').value=settings.km;
-document.getElementById('setTarget').value=settings.target;
-document.getElementById('setIqama').value=settings.iqama;
-try{
-let saved=localStorage.getItem('oqabSmart4');
-if(saved){
-let parsed=JSON.parse(saved);
-Object.keys(cats).forEach(id=>{
-if(parsed[id]&&parsed[id].head&&parsed[id].rows)data[id]=parsed[id];
-data[id].rows.forEach(r=>{
-let head=data[id].head.filter(h=>!metaCols.includes(h));
-seen.add(id+(r['من تاريخ']||'')+(r['إلى تاريخ']||'')+JSON.stringify(head.map(h=>r[h])));
-});
-});
-}
-}catch(err){}
-show();
-</script></body></html>
+Object.keys(cats).forEach(id=>data
